@@ -1,6 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { formatDate } from '../../functions/date-utils';
 
 @Component({
   selector: 'app-navbar',
@@ -10,6 +11,9 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 })
 export class Navbar {
   private readonly translate = inject(TranslateService);
+
+  // Indirizzo della pagina di oggi, per la voce "Oggi".
+  readonly todayLink = ['/day', formatDate(new Date())];
 
   availableLangs = ['en', 'it'];
   // Lingua mostrata nel selettore: quella già scelta da App all'avvio, poi quella scelta dall'utente.
