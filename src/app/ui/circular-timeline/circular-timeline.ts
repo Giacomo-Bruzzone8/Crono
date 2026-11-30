@@ -5,13 +5,12 @@ import { TimelineEvent } from '../../models/calendar-event.model';
 import { EVENT_COLORS } from '../../models/event-presentation';
 import { dayEventPortions } from '../../functions/timeline-portions';
 
-// Geometria del quadrante, in pixel dell'immagine public/img/timeline/timeline-dial.png (128×128).
+// 3.1
 const DIAL = { size: 128, center: 64, trackInner: 52.5, trackOuter: 57.5, maxWidth: 320 };
 
 type TrackPixel = { x: number; y: number; hour: number };
 
-// Pixel della pista degli archi, con l'ora del giorno (0-24) che ciascuno rappresenta:
-// 00:00 in basso, 06:00 a sinistra, 12:00 in alto, 18:00 a destra.
+// 3.2
 function trackPixels(): TrackPixel[] {
   const pixels: TrackPixel[] = [];
   for (let y = 0; y < DIAL.size; y++) {
@@ -41,11 +40,10 @@ export class CircularTimeline {
 
   private readonly pixels = trackPixels();
 
-  // Larghezza del quadrante in px CSS: il più grande ingrandimento intero, in pixel reali dello schermo,
-  // che resta entro maxWidth. Così ogni pixel del disegno ha la stessa misura anche con la scala di Windows (es. 125%).
+  // 3.3
   readonly dialWidth = DIAL.size * Math.max(1, Math.floor(DIAL.maxWidth * devicePixelRatio / DIAL.size)) / devicePixelRatio;
 
-  // Archi da disegnare: un percorso SVG per colore, fatto dei pixel della pista che cadono in un'attività.
+  // 3.4
   arcs = computed(() => {
     const dayStart = dayjs(this.date()).startOf('day');
     const ranges = dayEventPortions(this.events(), this.date()).map(portion => ({
