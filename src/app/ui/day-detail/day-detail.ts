@@ -71,19 +71,20 @@ export class DayDetailComponent {
   }
 
   activityTime(event: TimelineEvent): string {
-    const dayStart = this.currentDate().startOf('day');
-    const dayEnd = dayStart.add(1, 'day');
-    const start = dayjs(event.start);
-    const end = dayjs(event.end);
-    const visibleStart = start.isAfter(dayStart) ? start : dayStart;
-    const visibleEnd = end.isBefore(dayEnd) ? end : dayEnd;
-    const endLabel = visibleEnd.isSame(dayEnd) ? '24:00' : visibleEnd.format('HH:mm');
-    return `${visibleStart.format('HH:mm')} – ${endLabel}`;
+    const portions = this.portionsOf(event);
+    const start = portions[0].start;
+    const end = portions[portions.length - 1].end;
+    const endLabel = end.isSame(start, 'day') ? end.format('HH:mm') : '24:00';
+    return `${start.format('HH:mm')} – ${endLabel}`;
   }
 
   activityMinutes(event: TimelineEvent): number {
-    return this.activityPortions().filter(portion => portion.event === event)
-      .reduce((total, portion) => total + portion.end.diff(portion.start, 'minute'), 0);
+    return this.portionsOf(event).reduce((total, portion) => total + portion.end.diff(portion.start, 'minute'), 0);
+  }
+
+  // Porzioni di un'attività nel giorno mostrato, già tagliate ai confini del giorno da `dayEventPortions`.
+  private portionsOf(event: TimelineEvent) {
+    return this.activityPortions().filter(portion => portion.event === event);
   }
 
   activityDescription(event: TimelineEvent): string {
