@@ -28,7 +28,7 @@ export class DayDetailComponent implements OnDestroy {
   private readonly storage = inject(StorageService);
   private readonly params = toSignal(this.route.paramMap, { initialValue: this.route.snapshot.paramMap });
   date = computed(() => parseDate(this.params().get('date') ?? '') ?? new Date());
-  detail = computed(() => this.storage.getDay(formatDate(this.date())));
+  dateKey = computed(() => formatDate(this.date()));
   backLink = input<string>('/calendar');
 
   // SIGNAL
@@ -45,13 +45,8 @@ export class DayDetailComponent implements OnDestroy {
   previousDay = computed(() => this.currentDate().subtract(1, 'day'));
   nextDay = computed(() => this.currentDate().add(1, 'day'));
 
-  // Evita di mostrare un record di un'altra data durante la navigazione.
-  dayDetail = computed(() => {
-    const detail = this.detail();
-    return detail?.date === formatDate(this.date()) ? detail : null;
-  });
-  timeline = computed(() => eventsOnDay(this.storage.days(), formatDate(this.date())));
-  extra = computed(() => this.dayDetail()?.extra ?? []);
+  timeline = computed(() => eventsOnDay(this.storage.days(), this.dateKey()));
+  extra = computed(() => this.storage.getDay(this.dateKey())?.extra ?? []);
   activityPortions = computed(() => dayEventPortions(this.timeline(), this.date()));
   activities = computed(() => [...new Set(this.activityPortions().map(portion => portion.event))]);
   totalMinutes = computed(() => this.activityPortions()
