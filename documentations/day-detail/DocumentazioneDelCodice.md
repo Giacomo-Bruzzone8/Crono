@@ -21,7 +21,7 @@ salvataggio, perché legge le giornate da `StorageService` tramite signal.
 | Import | A cosa serve qui |
 |---|---|
 | `Component` | Dichiara la classe come componente Angular (selettore, template, stili). |
-| `signal`, `computed` | Stato reattivo della pagina e valori derivati dalla data (es. `dateKey`, `timeline`, `activities`). |
+| `signal`, `computed` | Stato reattivo della pagina e valori derivati dalla data (es. `dateKey`, `timeline`, `activityPortions`). |
 | `inject` | Ottiene i servizi necessari (`ActivatedRoute`, `StorageService`). |
 
 ### Angular — `@angular/core/rxjs-interop`
@@ -53,7 +53,7 @@ salvataggio, perché legge le giornate da `StorageService` tramite signal.
 |---|---|---|
 | `TimelineEvent`, `NonTimelineEvent` | `models/calendar-event.model` | Tipi delle attività con orario e delle informazioni senza orario. |
 | `EVENT_COLORS`, `eventTitle` | `models/event-presentation` | Colore di ogni tipo di attività e titolo da mostrare nell'elenco (`eventColors`, `activityTitle`). |
-| `dayEventPortions` | `functions/timeline-portions` | Taglia le attività ai confini del giorno mostrato, in porzioni. |
+| `dayEventPortions`, `EventPortion` | `functions/timeline-portions` | Taglia le attività ai confini del giorno mostrato, in porzioni; `EventPortion` è il tipo di una porzione. |
 | `formatDate`, `parseDate` | `functions/date-utils` | Trasformano una data nel testo `YYYY-MM-DD` e viceversa, controllando che sia valida. |
 | `eventsOnDay` | `functions/day-events` | Restituisce le attività del giorno, incluse quelle iniziate il giorno prima. |
 | `StorageService` | `services/storage.service` | Fornisce le giornate salvate. |
@@ -180,33 +180,34 @@ nel template; `extra` dal pannello "Note e altre informazioni".
   funzione usata dal calendario e dalla finestra delle attività.
 - In vista di un database: sono gli unici due punti in cui la pagina legge i dati.
 
-### 4.5 — activityPortions / activities / totalMinutes
+### 4.5 — activityPortions / totalMinutes
 
 ```ts
 activityPortions = computed(() => dayEventPortions(this.timeline(), this.date()));
-activities = computed(() => [...new Set(this.activityPortions().map(portion => portion.event))]);
 totalMinutes = computed(() => this.activityPortions()
-  .reduce((total, portion) => total + portion.end.diff(portion.start, 'minute'), 0));
+  .reduce((total, portion) => total + this.activityMinutes(portion), 0));
 ```
 
 **Scopo**
-Preparano l'elenco delle attività del pannello "Attività della giornata" e il suo
-riepilogo: quante attività e quanti minuti cadono nel giorno mostrato.
+Preparano l'elenco del pannello "Attività della giornata" e il suo riepilogo:
+le attività che cadono nel giorno mostrato e quanti minuti occupano in tutto.
 
 **Quando viene chiamato**
 Sono `computed`: Angular li ricalcola quando cambiano le attività (`timeline`, 4.4)
-o la data (4.1). `activities` e `totalMinutes` li legge il template; `activityPortions`
-è usato anche da `portionsOf` (4.10).
+o la data (4.1). Li legge il template: l'elenco scorre `activityPortions`, il riepilogo
+ne usa il numero e `totalMinutes`.
 
 **Come funziona**
-1. `dayEventPortions` taglia ogni attività ai confini del giorno e la divide in
-   porzioni, una per ogni fascia del giorno (notte o giorno) che attraversa.
-   Le attività che non toccano il giorno non producono porzioni.
-2. `activities` prende l'attività di ogni porzione e toglie i doppioni con `Set`:
-   un'attività divisa in più porzioni compare una sola volta nell'elenco.
-3. `totalMinutes` somma la durata in minuti di tutte le porzioni.
+1. `dayEventPortions` taglia ogni attività ai confini del giorno: per ogni attività
+   che tocca il giorno restituisce una porzione, cioè la sua parte compresa tra
+   mezzanotte e mezzanotte, in ordine di inizio. Le attività che non toccano il giorno
+   non producono porzioni.
+2. `totalMinutes` somma la durata di tutte le porzioni, calcolata da `activityMinutes` (4.9).
 
 **Note**
+- Ogni porzione contiene l'attività (`event`) e il suo inizio e fine nel giorno
+  (`start`, `end`): nel template `@let activity = portion.event` dà il nome `activity`
+  all'attività di ogni riga.
 - Le porzioni sono le stesse che la timeline circolare usa per disegnare gli archi:
   elenco e disegno contano quindi le stesse ore.
 - Un sonno 22:34 → 09:00 conta solo i minuti dalle 00:00 alle 09:00 nel giorno
@@ -279,15 +280,12 @@ Aprono e chiudono la finestra delle attività (`DayActivityEditor`) del giorno m
 - Non serve aggiornare nulla dopo la chiusura: timeline ed elenchi leggono i dati
   tramite signal (4.4) e mostrano già le modifiche.
 
-### 4.8 — activityTime(event)
+### 4.8 — activityTime(portion)
 
 ```ts
-activityTime(event: TimelineEvent): string {
-  const portions = this.portionsOf(event);
-  const start = portions[0].start;
-  const end = portions[portions.length - 1].end;
-  const endLabel = end.isSame(start, 'day') ? end.format('HH:mm') : '24:00';
-  return `${start.format('HH:mm')} – ${endLabel}`;
+activityTime(portion: EventPortion): string {
+  const endLabel = portion.end.isSame(portion.start, 'day') ? portion.end.format('HH:mm') : '24:00';
+  return `${portion.start.format('HH:mm')} – ${endLabel}`;
 }
 ```
 
@@ -299,23 +297,20 @@ già limitata alle ore del giorno.
 Dal template, accanto al titolo di ogni attività dell'elenco.
 
 **Come funziona**
-1. `portionsOf` (4.10) restituisce le porzioni dell'attività nel giorno, in ordine.
-2. L'inizio è quello della prima porzione, la fine quella dell'ultima.
-3. Se la fine cade nel giorno successivo, cioè esattamente a mezzanotte, si scrive "24:00".
+1. Inizio e fine sono quelli della porzione, già tagliati ai confini del giorno (4.5).
+2. Se la fine cade nel giorno successivo, cioè esattamente a mezzanotte, si scrive "24:00".
 
 **Note**
 - Per un sonno 22:34 → 09:00 mostra "22:34 – 24:00" nel giorno in cui inizia e
   "00:00 – 09:00" nel giorno in cui finisce.
-- `portions[0]` esiste sempre: l'elenco delle attività (4.5) è costruito proprio
-  dalle porzioni, quindi ogni attività mostrata ne ha almeno una.
 - I confini del giorno li decide solo `dayEventPortions`: elenco e timeline
   non possono dare orari diversi.
 
-### 4.9 — activityMinutes(event)
+### 4.9 — activityMinutes(portion)
 
 ```ts
-activityMinutes(event: TimelineEvent): number {
-  return this.portionsOf(event).reduce((total, portion) => total + portion.end.diff(portion.start, 'minute'), 0);
+activityMinutes(portion: EventPortion): number {
+  return portion.end.diff(portion.start, 'minute');
 }
 ```
 
@@ -323,41 +318,18 @@ activityMinutes(event: TimelineEvent): number {
 Restituisce quanti minuti di un'attività cadono nel giorno mostrato.
 
 **Quando viene chiamato**
-Dal template, nella riga sotto il titolo di ogni attività, dentro la traduzione
-`DayDetailComponent.Duration`.
+- dal template, nella riga sotto il titolo di ogni attività, dentro la traduzione
+  `DayDetailComponent.Duration`;
+- da `totalMinutes` (4.5), per il riepilogo.
 
 **Come funziona**
-Somma la durata in minuti di tutte le porzioni dell'attività (4.10).
+Calcola i minuti tra inizio e fine della porzione.
 
 **Note**
 - Conta solo le ore del giorno mostrato: un sonno 22:34 → 09:00 vale i minuti
   fino a mezzanotte nel primo giorno e quelli dalla mezzanotte nel secondo.
 
-### 4.10 — portionsOf(event)
-
-```ts
-private portionsOf(event: TimelineEvent) {
-  return this.activityPortions().filter(portion => portion.event === event);
-}
-```
-
-**Scopo**
-Restituisce le porzioni di una sola attività nel giorno mostrato, già tagliate
-ai confini del giorno da `dayEventPortions`.
-
-**Quando viene chiamato**
-Solo dall'interno del componente (`private`): da `activityTime` (4.8)
-e da `activityMinutes` (4.9).
-
-**Come funziona**
-Filtra `activityPortions` (4.5) tenendo solo le porzioni che appartengono all'attività.
-
-**Note**
-- Le porzioni restano nell'ordine in cui le restituisce `dayEventPortions`,
-  cioè dalla più presto alla più tardi: per questo `activityTime` può usare
-  la prima e l'ultima.
-
-### 4.11 — activityDescription(event)
+### 4.10 — activityDescription(event)
 
 ```ts
 activityDescription(event: TimelineEvent): string {
@@ -392,7 +364,7 @@ solo se il testo non è vuoto.
   `activityTitle`, cioè `eventTitle` di `models/event-presentation`.
 - `Work` e `FreeTime` hanno solo la nota.
 
-### 4.12 — extraDescription(event)
+### 4.11 — extraDescription(event)
 
 ```ts
 extraDescription(event: NonTimelineEvent): string {
@@ -422,11 +394,11 @@ Lo `switch` sceglie il testo in base al tipo:
 - `Income`: categoria e importo ricevuto.
 
 **Note**
-- Gli importi passano da `formatAmount` (4.13), che li scrive nel formato della lingua.
+- Gli importi passano da `formatAmount` (4.12), che li scrive nel formato della lingua.
 - Lo `switch` copre tutti i tipi di `NonTimelineEvent`: se in futuro se ne aggiunge
   uno nuovo, TypeScript segnala che manca il suo caso.
 
-### 4.13 — formatAmount(amount)
+### 4.12 — formatAmount(amount)
 
 ```ts
 private formatAmount(amount: number): string {
@@ -439,7 +411,7 @@ Scrive un importo nel formato della lingua corrente (es. "1.234,5" in italiano,
 "1,234.5" in inglese).
 
 **Quando viene chiamato**
-Solo dall'interno del componente (`private`): da `extraDescription` (4.12),
+Solo dall'interno del componente (`private`): da `extraDescription` (4.11),
 per spese ed entrate.
 
 **Come funziona**

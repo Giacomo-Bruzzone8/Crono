@@ -7,7 +7,7 @@ import 'dayjs/locale/it';
 import 'dayjs/locale/en';
 import { TimelineEvent, NonTimelineEvent } from '../../models/calendar-event.model';
 import { EVENT_COLORS, eventTitle } from '../../models/event-presentation';
-import { dayEventPortions } from '../../functions/timeline-portions';
+import { dayEventPortions, EventPortion } from '../../functions/timeline-portions';
 import { formatDate, parseDate } from '../../functions/date-utils';
 import { eventsOnDay } from '../../functions/day-events';
 import { StorageService } from '../../services/storage.service';
@@ -49,9 +49,8 @@ export class DayDetailComponent {
   extra = computed(() => this.storage.getDay(this.dateKey())?.extra ?? []);
   // 4.5
   activityPortions = computed(() => dayEventPortions(this.timeline(), this.date()));
-  activities = computed(() => [...new Set(this.activityPortions().map(portion => portion.event))]);
   totalMinutes = computed(() => this.activityPortions()
-    .reduce((total, portion) => total + portion.end.diff(portion.start, 'minute'), 0));
+    .reduce((total, portion) => total + this.activityMinutes(portion), 0));
 
   eventColors = EVENT_COLORS;
   activityTitle = eventTitle;
@@ -76,25 +75,17 @@ export class DayDetailComponent {
   }
 
   // 4.8
-  activityTime(event: TimelineEvent): string {
-    const portions = this.portionsOf(event);
-    const start = portions[0].start;
-    const end = portions[portions.length - 1].end;
-    const endLabel = end.isSame(start, 'day') ? end.format('HH:mm') : '24:00';
-    return `${start.format('HH:mm')} – ${endLabel}`;
+  activityTime(portion: EventPortion): string {
+    const endLabel = portion.end.isSame(portion.start, 'day') ? portion.end.format('HH:mm') : '24:00';
+    return `${portion.start.format('HH:mm')} – ${endLabel}`;
   }
 
   // 4.9
-  activityMinutes(event: TimelineEvent): number {
-    return this.portionsOf(event).reduce((total, portion) => total + portion.end.diff(portion.start, 'minute'), 0);
+  activityMinutes(portion: EventPortion): number {
+    return portion.end.diff(portion.start, 'minute');
   }
 
   // 4.10
-  private portionsOf(event: TimelineEvent) {
-    return this.activityPortions().filter(portion => portion.event === event);
-  }
-
-  // 4.11
   activityDescription(event: TimelineEvent): string {
     const details: string[] = [];
     if (event.type === 'Sleep' && event.dream) details.push(event.dream);
@@ -106,7 +97,7 @@ export class DayDetailComponent {
     return details.filter(Boolean).join(' · ');
   }
 
-  // 4.12
+  // 4.11
   extraDescription(event: NonTimelineEvent): string {
     switch (event.type) {
       case 'Memo': return event.note;
@@ -118,7 +109,7 @@ export class DayDetailComponent {
     }
   }
 
-  // 4.13
+  // 4.12
   private formatAmount(amount: number): string {
     return new Intl.NumberFormat(this.currentLang(), { maximumFractionDigits: 2 }).format(amount);
   }

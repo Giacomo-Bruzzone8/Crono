@@ -31,16 +31,17 @@
 
     <section class="activities-panel">
       <h2>{{ 'DayDetailComponent.Activities' | translate }}</h2>
-      @if (activities().length) {
-        <p class="summary">{{ 'DayDetailComponent.Summary' | translate: { count: activities().length, minutes: totalMinutes() } }}</p>
+      @if (activityPortions().length) {
+        <p class="summary">{{ 'DayDetailComponent.Summary' | translate: { count: activityPortions().length, minutes: totalMinutes() } }}</p>
         <ul class="activity-list">
-          @for (activity of activities(); track $index) {
+          @for (portion of activityPortions(); track $index) {
+            @let activity = portion.event;
             <li class="activity" [style.--event-color]="eventColors[activity.type]">
               <div class="activity-header">
                 <h3>{{ activityTitle(activity) || ('EventTypes.' + activity.type | translate) }}</h3>
-                <span>{{ activityTime(activity) }}</span>
+                <span>{{ activityTime(portion) }}</span>
               </div>
-              <p class="activity-category">{{ 'EventTypes.' + activity.type | translate }} · {{ 'DayDetailComponent.Duration' | translate: { minutes: activityMinutes(activity) } }}</p>
+              <p class="activity-category">{{ 'EventTypes.' + activity.type | translate }} · {{ 'DayDetailComponent.Duration' | translate: { minutes: activityMinutes(portion) } }}</p>
               @if (activityDescription(activity)) {
                 <p>{{ activityDescription(activity) }}</p>
               }

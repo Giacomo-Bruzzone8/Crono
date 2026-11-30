@@ -21,7 +21,7 @@ It is designed to be usable with the keyboard and with a screen reader.
 | Import | What it is used for here |
 |---|---|
 | `Component` | Declares the class as an Angular component (selector, template, styles). |
-| `signal`, `computed` | Reactive state of the page and values derived from the date (e.g. `dateKey`, `timeline`, `activities`). |
+| `signal`, `computed` | Reactive state of the page and values derived from the date (e.g. `dateKey`, `timeline`, `activityPortions`). |
 | `inject` | Obtains the required services (`ActivatedRoute`, `StorageService`). |
 
 ### Angular — `@angular/core/rxjs-interop`
@@ -53,7 +53,7 @@ It is designed to be usable with the keyboard and with a screen reader.
 |---|---|---|
 | `TimelineEvent`, `NonTimelineEvent` | `models/calendar-event.model` | Types of the timed activities and of the information without a time. |
 | `EVENT_COLORS`, `eventTitle` | `models/event-presentation` | Colour of each activity type and title to show in the list (`eventColors`, `activityTitle`). |
-| `dayEventPortions` | `functions/timeline-portions` | Cuts the activities at the boundaries of the day shown, into portions. |
+| `dayEventPortions`, `EventPortion` | `functions/timeline-portions` | Cuts the activities at the boundaries of the day shown, into portions; `EventPortion` is the type of a portion. |
 | `formatDate`, `parseDate` | `functions/date-utils` | Turn a date into the `YYYY-MM-DD` text and back, checking that it is valid. |
 | `eventsOnDay` | `functions/day-events` | Returns the activities of the day, including those started the day before. |
 | `StorageService` | `services/storage.service` | Provides the saved days. |
@@ -180,33 +180,34 @@ in the template; `extra` by the "Notes and other information" panel.
   function used by the calendar and by the activity window.
 - Looking ahead to a database: these are the only two places where the page reads data.
 
-### 4.5 — activityPortions / activities / totalMinutes
+### 4.5 — activityPortions / totalMinutes
 
 ```ts
 activityPortions = computed(() => dayEventPortions(this.timeline(), this.date()));
-activities = computed(() => [...new Set(this.activityPortions().map(portion => portion.event))]);
 totalMinutes = computed(() => this.activityPortions()
-  .reduce((total, portion) => total + portion.end.diff(portion.start, 'minute'), 0));
+  .reduce((total, portion) => total + this.activityMinutes(portion), 0));
 ```
 
 **Purpose**
-They prepare the activity list of the "Daily activities" panel and its
-summary: how many activities and how many minutes fall on the day shown.
+They prepare the list of the "Daily activities" panel and its summary:
+the activities that fall on the day shown and how many minutes they take in total.
 
 **When it is called**
 They are `computed`: Angular recalculates them when the activities (`timeline`, 4.4)
-or the date (4.1) change. The template reads `activities` and `totalMinutes`; `activityPortions`
-is also used by `portionsOf` (4.10).
+or the date (4.1) change. The template reads them: the list goes through `activityPortions`,
+the summary uses their number and `totalMinutes`.
 
 **How it works**
-1. `dayEventPortions` cuts each activity at the boundaries of the day and splits it into
-   portions, one for each part of the day (night or day) it crosses.
-   Activities that do not touch the day produce no portions.
-2. `activities` takes the activity of each portion and removes duplicates with `Set`:
-   an activity split into several portions appears only once in the list.
-3. `totalMinutes` adds up the duration in minutes of all the portions.
+1. `dayEventPortions` cuts each activity at the boundaries of the day: for each activity
+   that touches the day it returns one portion, that is its part between
+   midnight and midnight, in order of start. Activities that do not touch the day
+   produce no portions.
+2. `totalMinutes` adds up the duration of all the portions, calculated by `activityMinutes` (4.9).
 
 **Notes**
+- Each portion contains the activity (`event`) and its start and end on the day
+  (`start`, `end`): in the template `@let activity = portion.event` gives the name `activity`
+  to the activity of each row.
 - The portions are the same ones the circular timeline uses to draw the arcs:
   list and drawing therefore count the same hours.
 - A sleep 22:34 → 09:00 counts only the minutes from 00:00 to 09:00 on the day
@@ -279,15 +280,12 @@ They open and close the activity window (`DayActivityEditor`) of the day shown.
 - Nothing needs updating after closing: timeline and lists read the data
   through signals (4.4) and already show the changes.
 
-### 4.8 — activityTime(event)
+### 4.8 — activityTime(portion)
 
 ```ts
-activityTime(event: TimelineEvent): string {
-  const portions = this.portionsOf(event);
-  const start = portions[0].start;
-  const end = portions[portions.length - 1].end;
-  const endLabel = end.isSame(start, 'day') ? end.format('HH:mm') : '24:00';
-  return `${start.format('HH:mm')} – ${endLabel}`;
+activityTime(portion: EventPortion): string {
+  const endLabel = portion.end.isSame(portion.start, 'day') ? portion.end.format('HH:mm') : '24:00';
+  return `${portion.start.format('HH:mm')} – ${endLabel}`;
 }
 ```
 
@@ -299,23 +297,20 @@ already limited to the hours of the day.
 From the template, next to the title of each activity in the list.
 
 **How it works**
-1. `portionsOf` (4.10) returns the portions of the activity on the day, in order.
-2. The start is the one of the first portion, the end the one of the last.
-3. If the end falls on the next day, that is exactly at midnight, "24:00" is written.
+1. Start and end are those of the portion, already cut at the boundaries of the day (4.5).
+2. If the end falls on the next day, that is exactly at midnight, "24:00" is written.
 
 **Notes**
 - For a sleep 22:34 → 09:00 it shows "22:34 – 24:00" on the day it starts and
   "00:00 – 09:00" on the day it ends.
-- `portions[0]` always exists: the activity list (4.5) is built from the portions
-  themselves, so every activity shown has at least one.
 - The day boundaries are decided only by `dayEventPortions`: list and timeline
   cannot give different times.
 
-### 4.9 — activityMinutes(event)
+### 4.9 — activityMinutes(portion)
 
 ```ts
-activityMinutes(event: TimelineEvent): number {
-  return this.portionsOf(event).reduce((total, portion) => total + portion.end.diff(portion.start, 'minute'), 0);
+activityMinutes(portion: EventPortion): number {
+  return portion.end.diff(portion.start, 'minute');
 }
 ```
 
@@ -323,41 +318,18 @@ activityMinutes(event: TimelineEvent): number {
 Returns how many minutes of an activity fall on the day shown.
 
 **When it is called**
-From the template, in the line under the title of each activity, inside the
-`DayDetailComponent.Duration` translation.
+- from the template, in the line under the title of each activity, inside the
+  `DayDetailComponent.Duration` translation;
+- from `totalMinutes` (4.5), for the summary.
 
 **How it works**
-Adds up the duration in minutes of all the portions of the activity (4.10).
+Calculates the minutes between the start and the end of the portion.
 
 **Notes**
 - It counts only the hours of the day shown: a sleep 22:34 → 09:00 is worth the minutes
   up to midnight on the first day and those from midnight on the second.
 
-### 4.10 — portionsOf(event)
-
-```ts
-private portionsOf(event: TimelineEvent) {
-  return this.activityPortions().filter(portion => portion.event === event);
-}
-```
-
-**Purpose**
-Returns the portions of a single activity on the day shown, already cut
-at the boundaries of the day by `dayEventPortions`.
-
-**When it is called**
-Only from inside the component (`private`): from `activityTime` (4.8)
-and from `activityMinutes` (4.9).
-
-**How it works**
-Filters `activityPortions` (4.5), keeping only the portions that belong to the activity.
-
-**Notes**
-- The portions stay in the order in which `dayEventPortions` returns them,
-  that is from the earliest to the latest: this is why `activityTime` can use
-  the first and the last.
-
-### 4.11 — activityDescription(event)
+### 4.10 — activityDescription(event)
 
 ```ts
 activityDescription(event: TimelineEvent): string {
@@ -392,7 +364,7 @@ only if the text is not empty.
   `activityTitle`, that is `eventTitle` from `models/event-presentation`.
 - `Work` and `FreeTime` only have the note.
 
-### 4.12 — extraDescription(event)
+### 4.11 — extraDescription(event)
 
 ```ts
 extraDescription(event: NonTimelineEvent): string {
@@ -422,11 +394,11 @@ The `switch` chooses the text depending on the type:
 - `Income`: category and amount received.
 
 **Notes**
-- The amounts go through `formatAmount` (4.13), which writes them in the format of the language.
+- The amounts go through `formatAmount` (4.12), which writes them in the format of the language.
 - The `switch` covers all the `NonTimelineEvent` types: if a new one is added in the future,
   TypeScript reports that its case is missing.
 
-### 4.13 — formatAmount(amount)
+### 4.12 — formatAmount(amount)
 
 ```ts
 private formatAmount(amount: number): string {
@@ -439,7 +411,7 @@ Writes an amount in the format of the current language (e.g. "1.234,5" in Italia
 "1,234.5" in English).
 
 **When it is called**
-Only from inside the component (`private`): from `extraDescription` (4.12),
+Only from inside the component (`private`): from `extraDescription` (4.11),
 for expenses and incomes.
 
 **How it works**
