@@ -1,9 +1,31 @@
-import { Component, computed, input, signal } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
+import dayjs from 'dayjs';
 import { TimelineEvent } from '../../models/calendar-event.model';
-import { CYCLES, CycleType } from '../../models/cycle.model';
 import { EVENT_COLORS } from '../../models/event-presentation';
-import { dayEventPortions, EventPortion } from '../../functions/timeline-portions';
+import { dayEventPortions } from '../../functions/timeline-portions';
+
+// Geometria del quadrante, in pixel dell'immagine public/img/timeline/timeline-dial.png (128×128).
+const DIAL = { size: 128, center: 64, trackInner: 52.5, trackOuter: 57.5, maxWidth: 320 };
+
+type TrackPixel = { x: number; y: number; hour: number };
+
+// Pixel della pista degli archi, con l'ora del giorno (0-24) che ciascuno rappresenta:
+// 00:00 in basso, 06:00 a sinistra, 12:00 in alto, 18:00 a destra.
+function trackPixels(): TrackPixel[] {
+  const pixels: TrackPixel[] = [];
+  for (let y = 0; y < DIAL.size; y++) {
+    for (let x = 0; x < DIAL.size; x++) {
+      const dx = x + 0.5 - DIAL.center;
+      const dy = y + 0.5 - DIAL.center;
+      const radius = Math.hypot(dx, dy);
+      if (radius < DIAL.trackInner || radius > DIAL.trackOuter) continue;
+      const degrees = (Math.atan2(dx, -dy) * 180 / Math.PI + 360) % 360; // 0° in alto, senso orario
+      pixels.push({ x, y, hour: ((degrees + 180) % 360) / 15 });
+    }
+  }
+  return pixels;
+}
 
 @Component({
   selector: 'app-circular-timeline',
@@ -17,63 +39,26 @@ export class CircularTimeline {
   events = input<readonly TimelineEvent[]>([]);
   date = input<Date>(new Date());
 
-  // SIGNAL
-  visibleCycle = signal<CycleType>('day');
+  private readonly pixels = trackPixels();
 
-  // COMPUTED SIGNAL
-  activityArcs = computed(() => dayEventPortions(this.events(), this.date())
-    .filter(portion => portion.cycle === this.visibleCycle()));
-  ticks = computed(() => {
-    const config = CYCLES[this.visibleCycle()];
-    const duration = this.cycleHours(this.visibleCycle());
-    return Array.from({ length: duration }, (_, index) => ({
-      angle: index * 360 / duration,
-      hour: (config.startHour + index) % 24,
+  // Larghezza del quadrante in px CSS: il più grande ingrandimento intero, in pixel reali dello schermo,
+  // che resta entro maxWidth. Così ogni pixel del disegno ha la stessa misura anche con la scala di Windows (es. 125%).
+  readonly dialWidth = DIAL.size * Math.max(1, Math.floor(DIAL.maxWidth * devicePixelRatio / DIAL.size)) / devicePixelRatio;
+
+  // Archi da disegnare: un percorso SVG per colore, fatto dei pixel della pista che cadono in un'attività.
+  arcs = computed(() => {
+    const dayStart = dayjs(this.date()).startOf('day');
+    const ranges = dayEventPortions(this.events(), this.date()).map(portion => ({
+      from: portion.start.diff(dayStart, 'minute') / 60,
+      to: portion.end.diff(dayStart, 'minute') / 60,
+      color: EVENT_COLORS[portion.event.type],
     }));
-  });
 
-  setCycle(cycle: CycleType): void {
-    this.visibleCycle.set(cycle);
-  }
-
-  getColorForEvent(event: TimelineEvent): string {
-    return EVENT_COLORS[event.type];
-  }
-
-  polarToCartesian(cx: number, cy: number, radius: number, angle: number) {
-    const radians = (angle - 90) * Math.PI / 180;
-    return {
-      x: cx + radius * Math.cos(radians),
-      y: cy + radius * Math.sin(radians),
-    };
-  }
-
-  buildTickPath(angle: number): string {
-    const start = this.polarToCartesian(100, 100, 85, angle);
-    const end = this.polarToCartesian(100, 100, 90, angle);
-    return `M ${start.x} ${start.y} L ${end.x} ${end.y}`;
-  }
-
-  drawPortionArc(portion: EventPortion): string {
-    const config = CYCLES[portion.cycle];
-    const cycleMinutes = this.cycleHours(portion.cycle) * 60;
-    const clockMinutes = portion.start.hour() * 60 + portion.start.minute();
-    const offset = (clockMinutes - config.startHour * 60 + 1440) % 1440;
-    const startAngle = offset * 360 / cycleMinutes;
-    const sweep = portion.end.diff(portion.start, 'minute') * 360 / cycleMinutes;
-    const start = this.polarToCartesian(100, 100, 98, startAngle);
-    const end = this.polarToCartesian(100, 100, 98, startAngle + sweep);
-
-    // Un ciclo intero richiede due archi SVG, perché inizio e fine coincidono.
-    if (sweep >= 360) {
-      const middle = this.polarToCartesian(100, 100, 98, startAngle + 180);
-      return `M ${start.x} ${start.y} A 98 98 0 0 1 ${middle.x} ${middle.y} A 98 98 0 0 1 ${end.x} ${end.y}`;
+    const paths = new Map<string, string>();
+    for (const pixel of this.pixels) {
+      const range = ranges.find(r => pixel.hour >= r.from && pixel.hour < r.to);
+      if (range) paths.set(range.color, (paths.get(range.color) ?? '') + `M${pixel.x} ${pixel.y}h1v1h-1z`);
     }
-    return `M ${start.x} ${start.y} A 98 98 0 ${sweep > 180 ? 1 : 0} 1 ${end.x} ${end.y}`;
-  }
-
-  private cycleHours(cycle: CycleType): number {
-    const config = CYCLES[cycle];
-    return (config.endHour - config.startHour + 24) % 24;
-  }
+    return [...paths].map(([color, d]) => ({ color, d }));
+  });
 }

@@ -25,8 +25,6 @@
     }
   },
   "CircularTimelineComponent": {
-    "Day": "Day",
-    "Night": "Night",
     "Description": "Circular timeline of daily activities"
   },
   "Pages": {

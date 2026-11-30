@@ -1,72 +1,11 @@
 <div class="timeline-container">
-  <!-- CONTROLS -->
-  <div class="control-buttons">
-    <button type="button" (click)="setCycle('day')" [class.active]="visibleCycle() === 'day'" [attr.aria-pressed]="visibleCycle() === 'day'">{{ 'CircularTimelineComponent.Day' | translate }}</button>
-    <button type="button" (click)="setCycle('night')" [class.active]="visibleCycle() === 'night'" [attr.aria-pressed]="visibleCycle() === 'night'">{{ 'CircularTimelineComponent.Night' | translate }}</button>
+  <div class="timeline-dial" [style.width.px]="dialWidth">
+    <img src="/img/timeline/timeline-dial.png" width="128" height="128"
+         [attr.alt]="'CircularTimelineComponent.Description' | translate">
+    <svg viewBox="0 0 128 128" shape-rendering="crispEdges" aria-hidden="true">
+      @for (arc of arcs(); track arc.color) {
+        <path [attr.d]="arc.d" [style.fill]="arc.color" />
+      }
+    </svg>
   </div>
-
-  <svg [class.day]="visibleCycle() === 'day'" [class.night]="visibleCycle() === 'night'"
-    role="img" [attr.aria-label]="'CircularTimelineComponent.Description' | translate"
-    width="240"
-    height="240"
-    viewBox="0 0 200 200">
-
-    <!-- MAIN CIRCLE -->
-    <circle class="main-circle"
-      cx="100" cy="100" r="90"
-      stroke-width="1.5"
-      fill="none"
-    />
-    
-    <!-- CENTRAL ICON (SUN / MOON) -->
-    <g class="center-icon">
-      @if (visibleCycle() === 'day')
-      {
-        <!-- SUN -->
-        <image href="/img/sun.png" x="75" y="75" width="50" height="50" />
-      }
-      @else
-      {
-        <!-- MOON -->
-        <image href="/img/moon.png" x="81" y="81" width="38" height="38" />
-      }
-    </g>
-
-
-    <!-- HOUR TICKS -->
-    <g class="ticks">
-      @for (t of ticks(); track t.angle)
-      {
-        <path class="tick-path"
-          [attr.d]="buildTickPath(t.angle)"
-          stroke-width="2"
-        />
-
-        <text 
-          [attr.x]="polarToCartesian(100, 100, 72, t.angle).x"
-          [attr.y]="polarToCartesian(100, 100, 72, t.angle).y"
-          text-anchor="middle"
-          alignment-baseline="middle"
-          class="hour-label"
-        >
-          {{ t.hour }}
-        </text>
-      }
-    </g>
-
-    <!-- ACTIVITY ARCS FOR THE SELECTED CYCLE -->
-    <g class="activity-arcs">
-      @for (arc of activityArcs(); track $index)
-      {
-        <path
-          class="arc"
-          [attr.d]="drawPortionArc(arc)"
-          [attr.stroke]="getColorForEvent(arc.event)"
-          stroke-width="7"
-          fill="none"
-          stroke-linecap="round"
-        />
-      }
-    </g>
-  </svg>
 </div>

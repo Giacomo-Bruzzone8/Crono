@@ -25,8 +25,6 @@
     }
   },
   "CircularTimelineComponent": {
-    "Day": "Luce",
-    "Night": "Buio",
     "Description": "Timeline circolare delle attività della giornata"
   },
   "Pages": {
