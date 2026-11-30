@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
@@ -9,23 +9,20 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
   styleUrl: './navbar.scss',
 })
 export class Navbar {
+  private readonly translate = inject(TranslateService);
+
   availableLangs = ['en', 'it'];
-  currentLang: string;
+  // Lingua mostrata nel selettore: quella già scelta da App all'avvio, poi quella scelta dall'utente.
+  currentLang = signal(this.translate.getCurrentLang() || 'it');
   flagMap: Record<string, string> = {
     en: '/img/flag-en.png',
     it: '/img/flag-it.png'
   };
 
-
-  constructor(private translate: TranslateService) {
-    this.currentLang = translate.getCurrentLang() || 'en';
-    translate.use(this.currentLang);
-  }
-
   changeLanguage(event: Event) {
     const lang = (event.target as HTMLSelectElement).value;
     if (!this.availableLangs.includes(lang)) return;
-    this.currentLang = lang;
+    this.currentLang.set(lang);
     this.translate.use(lang);
   }
 }

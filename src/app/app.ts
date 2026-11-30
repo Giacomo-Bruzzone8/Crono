@@ -14,6 +14,8 @@ export class App {
   constructor(private translate: TranslateService) {
     this.translate.addLangs(['it', 'en']);
     this.translate.setFallbackLang('it');
-    this.translate.use('en');
+    // Accessibilità: l'attributo lang della pagina segue la lingua scelta, così lo screen reader legge con la pronuncia giusta.
+    this.translate.onLangChange.subscribe(event => document.documentElement.lang = event.lang);
+    this.translate.use('it');
   }
 }

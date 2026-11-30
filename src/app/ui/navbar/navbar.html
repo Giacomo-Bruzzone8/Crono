@@ -11,11 +11,11 @@
     </ul>
 
     <div class="lang-switcher">
-      <img [src]="flagMap[currentLang]" alt="" class="lang-flag" />
+      <img [src]="flagMap[currentLang()]" alt="" class="lang-flag" />
 
-      <select [attr.aria-label]="'NavbarComponent.Language' | translate" [value]="currentLang" (change)="changeLanguage($event)">
-        @for (lang of availableLangs; track $index) {
-          <option [value]="lang">{{ lang.toUpperCase() }}</option>
+      <select [attr.aria-label]="'NavbarComponent.Language' | translate" (change)="changeLanguage($event)">
+        @for (lang of availableLangs; track lang) {
+          <option [value]="lang" [selected]="lang === currentLang()">{{ lang.toUpperCase() }}</option>
         }
       </select>
     </div>
