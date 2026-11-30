@@ -7,7 +7,6 @@
   gap: 16px;
   padding: 15px 40px;
   background: var(--navbar-background);
-  backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--navbar-border);
 
   .logo
@@ -34,19 +33,6 @@
       flex-wrap: wrap;
       padding: 0;
       margin: 0;
-
-      li
-      {
-        cursor: pointer;
-        opacity: 0.8;
-        transition: 0.2s;
-        color: var(--surface-background);
-
-        &:hover
-        {
-          opacity: 1;
-        }
-      }
     }
   }
 }
