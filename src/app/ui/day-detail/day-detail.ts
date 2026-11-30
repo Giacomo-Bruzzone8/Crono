@@ -1,11 +1,10 @@
-import { Component, computed, inject, input, signal, OnDestroy } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { Component, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import dayjs from 'dayjs';
 import 'dayjs/locale/it';
 import 'dayjs/locale/en';
-import { Subject, takeUntil } from 'rxjs';
 import { TimelineEvent, NonTimelineEvent } from '../../models/calendar-event.model';
 import { EVENT_COLORS, eventTitle } from '../../models/event-presentation';
 import { dayEventPortions } from '../../functions/timeline-portions';
@@ -22,19 +21,17 @@ import { DayActivityEditor } from '../day-activity-editor/day-activity-editor';
   templateUrl: './day-detail.html',
   styleUrl: './day-detail.scss',
 })
-export class DayDetailComponent implements OnDestroy {
+export class DayDetailComponent {
   // DATI DELLA GIORNATA
   private readonly route = inject(ActivatedRoute);
   private readonly storage = inject(StorageService);
   private readonly params = toSignal(this.route.paramMap, { initialValue: this.route.snapshot.paramMap });
   date = computed(() => parseDate(this.params().get('date') ?? '') ?? new Date());
   dateKey = computed(() => formatDate(this.date()));
-  backLink = input<string>('/calendar');
 
   // SIGNAL
   currentLang = signal<string>('en');
   editorOpen = signal(false);
-  private destroy = new Subject<void>();
 
   // COMPUTED SIGNAL
   currentDate = computed(() => dayjs(this.date()).locale(this.currentLang()));
@@ -58,13 +55,9 @@ export class DayDetailComponent implements OnDestroy {
   // LINGUA, COME NEL CALENDARIO
   constructor(private translate: TranslateService) {
     this.currentLang.set(translate.getCurrentLang() || 'en');
-    translate.onLangChange.pipe(takeUntil(this.destroy))
+    // takeUntilDestroyed interrompe l'ascolto della lingua quando Angular rimuove la pagina.
+    translate.onLangChange.pipe(takeUntilDestroyed())
       .subscribe(event => this.currentLang.set(event.lang));
-  }
-
-  ngOnDestroy(): void {
-    this.destroy.next();
-    this.destroy.complete();
   }
 
   openActivityEditor(): void {
