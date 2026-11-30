@@ -41,6 +41,9 @@ export class DayDetailComponent implements OnDestroy {
   weekday = computed(() => this.currentDate().format('dddd'));
   fullDate = computed(() => this.currentDate().format('D MMMM YYYY'));
   isToday = computed(() => this.currentDate().isSame(dayjs(), 'day'));
+  // Giorni vicini, per i link "giorno precedente / successivo".
+  previousDay = computed(() => this.currentDate().subtract(1, 'day'));
+  nextDay = computed(() => this.currentDate().add(1, 'day'));
 
   // Evita di mostrare un record di un'altra data durante la navigazione.
   dayDetail = computed(() => {

@@ -58,7 +58,9 @@ h3 { margin: 0; font-size: 1rem; }
 .activity p, .extra-list p { margin: 8px 0 0; overflow-wrap: anywhere; }
 .activity-header span { font-variant-numeric: tabular-nums; }
 .empty-state { margin: 0; line-height: 1.6; }
-.back:focus-visible { outline: 2px solid var(--focus-color); outline-offset: 4px; }
+.day-nav { display: flex; justify-content: space-between; gap: 16px; margin-top: 12px; }
+.day-nav a { color: var(--accent); }
+.back:focus-visible, .day-nav a:focus-visible { outline: 2px solid var(--focus-color); outline-offset: 4px; }
 
 @media (max-width: 700px) {
   .day-content { grid-template-columns: minmax(0, 1fr); }

@@ -42,7 +42,10 @@
     "Duration": "{{minutes}} min",
     "EmptyActivities": "Nessuna attività registrata per questa giornata.",
     "EmptyExtra": "Nessuna informazione aggiuntiva registrata per questa giornata.",
-    "ManageActivities": "Gestisci attività temporali"
+    "ManageActivities": "Gestisci attività temporali",
+    "DayNavigation": "Giorni vicini",
+    "PreviousDay": "Giorno precedente: {{date}}",
+    "NextDay": "Giorno successivo: {{date}}"
   },
   "DayActivityEditor": {
     "Manage": "Gestisci le attività del giorno",
