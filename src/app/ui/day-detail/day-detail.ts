@@ -26,6 +26,7 @@ export class DayDetailComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly storage = inject(StorageService);
   private readonly params = toSignal(this.route.paramMap, { initialValue: this.route.snapshot.paramMap });
+  // 4.1
   date = computed(() => parseDate(this.params().get('date') ?? '') ?? new Date());
   dateKey = computed(() => formatDate(this.date()));
 
@@ -34,16 +35,19 @@ export class DayDetailComponent {
   editorOpen = signal(false);
 
   // COMPUTED SIGNAL
+  // 4.2
   currentDate = computed(() => dayjs(this.date()).locale(this.currentLang()));
   weekday = computed(() => this.currentDate().format('dddd'));
   fullDate = computed(() => this.currentDate().format('D MMMM YYYY'));
   isToday = computed(() => this.currentDate().isSame(dayjs(), 'day'));
-  // Giorni vicini, per i link "giorno precedente / successivo".
+  // 4.3
   previousDay = computed(() => this.currentDate().subtract(1, 'day'));
   nextDay = computed(() => this.currentDate().add(1, 'day'));
 
+  // 4.4
   timeline = computed(() => eventsOnDay(this.storage.days(), this.dateKey()));
   extra = computed(() => this.storage.getDay(this.dateKey())?.extra ?? []);
+  // 4.5
   activityPortions = computed(() => dayEventPortions(this.timeline(), this.date()));
   activities = computed(() => [...new Set(this.activityPortions().map(portion => portion.event))]);
   totalMinutes = computed(() => this.activityPortions()
@@ -52,7 +56,7 @@ export class DayDetailComponent {
   eventColors = EVENT_COLORS;
   activityTitle = eventTitle;
 
-  // LINGUA, COME NEL CALENDARIO
+  // 4.6
   constructor(private translate: TranslateService) {
     this.currentLang.set(translate.getCurrentLang() || 'en');
     // takeUntilDestroyed interrompe l'ascolto della lingua quando Angular rimuove la pagina.
@@ -60,6 +64,7 @@ export class DayDetailComponent {
       .subscribe(event => this.currentLang.set(event.lang));
   }
 
+  // 4.7
   openActivityEditor(): void {
     this.editorOpen.set(true);
   }
@@ -70,6 +75,7 @@ export class DayDetailComponent {
     document.querySelector<HTMLElement>('.manage-activities')?.focus();
   }
 
+  // 4.8
   activityTime(event: TimelineEvent): string {
     const portions = this.portionsOf(event);
     const start = portions[0].start;
@@ -78,15 +84,17 @@ export class DayDetailComponent {
     return `${start.format('HH:mm')} – ${endLabel}`;
   }
 
+  // 4.9
   activityMinutes(event: TimelineEvent): number {
     return this.portionsOf(event).reduce((total, portion) => total + portion.end.diff(portion.start, 'minute'), 0);
   }
 
-  // Porzioni di un'attività nel giorno mostrato, già tagliate ai confini del giorno da `dayEventPortions`.
+  // 4.10
   private portionsOf(event: TimelineEvent) {
     return this.activityPortions().filter(portion => portion.event === event);
   }
 
+  // 4.11
   activityDescription(event: TimelineEvent): string {
     const details: string[] = [];
     if (event.type === 'Sleep' && event.dream) details.push(event.dream);
@@ -98,6 +106,7 @@ export class DayDetailComponent {
     return details.filter(Boolean).join(' · ');
   }
 
+  // 4.12
   extraDescription(event: NonTimelineEvent): string {
     switch (event.type) {
       case 'Memo': return event.note;
@@ -109,6 +118,7 @@ export class DayDetailComponent {
     }
   }
 
+  // 4.13
   private formatAmount(amount: number): string {
     return new Intl.NumberFormat(this.currentLang(), { maximumFractionDigits: 2 }).format(amount);
   }
