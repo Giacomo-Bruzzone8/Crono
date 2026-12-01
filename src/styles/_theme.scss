@@ -2,7 +2,8 @@
 @mixin tokens {
   --app-background: #1f1f22;
   --app-text: #f2f2f2;
-  --app-font: 'Inter', system-ui, sans-serif;
+  --app-font: 'Pixelify Sans', system-ui, sans-serif;
+  --heading-font: 'Silkscreen', 'Pixelify Sans', system-ui, sans-serif;
   --panel-background: #4c2a85;
   --navbar-background: #2b184b;
   --accent: #d9bbff;
@@ -11,7 +12,7 @@
   --surface-text: #000;
   --surface-muted: #666;
   --surface-border: #aaa;
-  --surface-font: Arial, sans-serif;
+  --surface-font: var(--app-font);
   --previous-month: var(--surface-border);
   --next-month: #5cb85c;
   --today-color: #007bff;

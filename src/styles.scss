@@ -12,4 +12,16 @@ body
   background: var(--app-background);
   color: var(--app-text);
   font-family: var(--app-font);
+  // I font pixel hanno solo i pesi caricati: il browser non deve "inventare" grassetti o corsivi deformando le lettere.
+  font-synthesis: none;
+}
+
+// Intestazioni in Silkscreen, il font pixel "da titolo".
+h1, h2 {
+  font-family: var(--heading-font);
+}
+
+// I controlli dei moduli usano il font della pagina invece di quello predefinito del browser.
+button, input, select, textarea {
+  font: inherit;
 }

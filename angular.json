@@ -26,6 +26,9 @@
               }
             ],
             "styles": [
+              "node_modules/@fontsource/pixelify-sans/400.css",
+              "node_modules/@fontsource/pixelify-sans/700.css",
+              "node_modules/@fontsource/silkscreen/700.css",
               "src/styles.scss"
             ]
           },
