@@ -21,6 +21,12 @@ h1, h2 {
   font-family: var(--heading-font);
 }
 
+// VT323 ha solo il peso 400: i risalti usano Silkscreen 400 al posto del grassetto.
+h3, strong {
+  font-family: var(--heading-font);
+  font-weight: 400;
+}
+
 // I controlli dei moduli usano il font della pagina invece di quello predefinito del browser.
 button, input, select, textarea {
   font: inherit;
