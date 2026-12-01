@@ -18,13 +18,6 @@ export const routes: Routes = [
     loadComponent: () => import('./ui/calendar/calendar').then(m => m.CalendarComponent),
   },
   
-  // Goals
-  {
-    path: 'goals',
-    data: { title: 'NavbarComponent.Goals' },
-    loadComponent: () => import('./pages/coming-soon-page').then(m => m.ComingSoonPage),
-  },
-
   // Profile
   {
     path: 'profile',

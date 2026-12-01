@@ -5,9 +5,8 @@
     <ul class="nav-links">
       <li><a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page">{{ 'NavbarComponent.Home' | translate }}</a></li>
       <li><a routerLink="/calendar" routerLinkActive="active" ariaCurrentWhenActive="page">{{ 'NavbarComponent.Calendar' | translate }}</a></li>
-      <li><a routerLink="/goals" routerLinkActive="active" ariaCurrentWhenActive="page">{{ 'NavbarComponent.Goals' | translate }}</a></li>
-      <li><a routerLink="/profile" routerLinkActive="active" ariaCurrentWhenActive="page">{{ 'NavbarComponent.Profile' | translate }}</a></li>
       <li><a [routerLink]="todayLink" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page">{{ 'NavbarComponent.Today' | translate }}</a></li>
+      <li><a routerLink="/profile" routerLinkActive="active" ariaCurrentWhenActive="page">{{ 'NavbarComponent.Profile' | translate }}</a></li>
     </ul>
 
     <div class="lang-switcher">

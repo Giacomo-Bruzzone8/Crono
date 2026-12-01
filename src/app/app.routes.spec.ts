@@ -21,8 +21,6 @@ describe('Page navigation', () => {
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl('/', Home);
     await harness.navigateByUrl('/calendar', CalendarComponent);
-    const goals = await harness.navigateByUrl('/goals', ComingSoonPage);
-    expect(goals.title).toBe('NavbarComponent.Goals');
     const profile = await harness.navigateByUrl('/profile', ComingSoonPage);
     expect(profile.title).toBe('NavbarComponent.Profile');
     const today = await harness.navigateByUrl('/day', DayDetailComponent);
