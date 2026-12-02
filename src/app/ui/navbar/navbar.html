@@ -3,10 +3,10 @@
 
   <div class="right-section">
     <ul class="nav-links">
-      <li><a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page"><img src="/img/navbar/home.png" alt="" />{{ 'NavbarComponent.Home' | translate }}</a></li>
-      <li><a routerLink="/calendar" routerLinkActive="active" ariaCurrentWhenActive="page"><img src="/img/navbar/calendar.png" alt="" />{{ 'NavbarComponent.Calendar' | translate }}</a></li>
-      <li><a [routerLink]="todayLink" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page"><img src="/img/navbar/today.png" alt="" />{{ 'NavbarComponent.Today' | translate }}</a></li>
-      <li><a routerLink="/profile" routerLinkActive="active" ariaCurrentWhenActive="page"><img src="/img/navbar/profile.png" alt="" />{{ 'NavbarComponent.Profile' | translate }}</a></li>
+      <li><a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page"><img src="/img/navbar/home.png" alt="" /><span>{{ 'NavbarComponent.Home' | translate }}</span></a></li>
+      <li><a routerLink="/calendar" routerLinkActive="active" ariaCurrentWhenActive="page"><img src="/img/navbar/calendar.png" alt="" /><span>{{ 'NavbarComponent.Calendar' | translate }}</span></a></li>
+      <li><a [routerLink]="todayLink" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page"><img src="/img/navbar/today.png" alt="" /><span>{{ 'NavbarComponent.Today' | translate }}</span></a></li>
+      <li><a routerLink="/profile" routerLinkActive="active" ariaCurrentWhenActive="page"><img src="/img/navbar/profile.png" alt="" /><span>{{ 'NavbarComponent.Profile' | translate }}</span></a></li>
     </ul>
 
     <div class="lang-switcher">

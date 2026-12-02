@@ -1,6 +1,13 @@
+@use '../styles/theme';
+
 .app-container
 {
   min-height: 80vh;
   color: var(--app-text);
   font-family: var(--app-font);
+}
+
+// Telefono: spazio in fondo, così l'ultima parte della pagina non resta sotto la barra delle voci.
+@media (max-width: theme.$phone-width) {
+  .app-content { padding-bottom: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom)); }
 }

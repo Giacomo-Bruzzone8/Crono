@@ -1,5 +1,10 @@
+@use '../../../styles/theme';
+
 .navbar
 {
+  // Un pixel del disegno delle icone (16 pixel in 32 px CSS): lo usano icone e linea della voce attiva.
+  --icon-pixel: 2px;
+
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -58,22 +63,28 @@
   color: var(--surface-background);
   text-decoration: none;
   padding: 8px 4px;
-  border-bottom: 2px solid transparent;
 
-  &.active { border-color: var(--accent); }
+  // Spazio sotto il testo per il tratteggio della voce attiva.
+  span { padding-bottom: calc(var(--icon-pixel) * 2); }
+
+  // Voce attiva: tratteggio a quadratini sotto il testo, spesso un pixel del disegno delle icone.
+  &.active span {
+    background: repeating-linear-gradient(90deg, var(--accent) 0 var(--icon-pixel), transparent var(--icon-pixel) calc(var(--icon-pixel) * 2)) left bottom / 100% var(--icon-pixel) no-repeat;
+  }
+
   &:hover { color: var(--accent); }
 }
 
 // Icone 16×16 ingrandite di un numero intero di volte: 32 px CSS sono ×2, ×3, ×4 sugli schermi più comuni.
 .nav-links img {
   display: block;
-  width: 32px;
+  width: calc(var(--icon-pixel) * 16);
   image-rendering: pixelated;
 }
 
-// Con la scala al 125% icone e logo avrebbero ingrandimenti non interi: queste larghezze danno ×2 e ×1 esatti.
+// Con la scala al 125% icone e logo avrebbero ingrandimenti non interi: questi valori danno ×2 e ×1 esatti.
 @media (resolution: 1.25dppx) {
-  .nav-links img { width: 25.6px; }
+  .navbar { --icon-pixel: 1.6px; }
   .navbar .logo img { width: 63.2px; }
 }
 
@@ -82,10 +93,41 @@ a:focus-visible, select:focus-visible {
   outline-offset: 4px;
 }
 
-@media (max-width: 700px) {
-  .navbar { padding: 16px; }
-  .navbar .right-section { width: 100%; gap: 16px; }
-  .navbar .right-section .nav-links { gap: 8px 16px; }
+// Telefono: in alto restano logo e lingua, le voci diventano una barra fissa in fondo allo schermo.
+@media (max-width: theme.$phone-width) {
+  .navbar { padding: 12px 16px; }
+
+  .navbar .right-section .nav-links {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 10;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    // Altezza della barra più la zona di sistema in fondo allo schermo (0 dove non c'è).
+    height: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom));
+    padding-bottom: env(safe-area-inset-bottom);
+    box-sizing: border-box;
+    background: var(--navbar-background);
+    border-top: 1px solid var(--navbar-border);
+  }
+
+  // Icona sopra e testo sotto: la voce riempie la sua colonna, così è facile da toccare.
+  .nav-links a {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    height: 100%;
+    box-sizing: border-box;
+    padding: 0;
+
+    span { line-height: 1; }
+
+    &:focus-visible { outline-offset: -4px; }
+  }
 }
 
 .lang-switcher {
