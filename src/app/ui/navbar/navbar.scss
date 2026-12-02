@@ -38,7 +38,9 @@
 }
 
 .nav-links a {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   color: var(--surface-background);
   text-decoration: none;
   padding: 8px 4px;
@@ -46,6 +48,18 @@
 
   &.active { border-color: var(--accent); }
   &:hover { color: var(--accent); }
+}
+
+// Icone 16×16 ingrandite di un numero intero di volte: 32 px CSS sono ×2, ×3, ×4 sugli schermi più comuni.
+.nav-links img {
+  display: block;
+  width: 32px;
+  image-rendering: pixelated;
+}
+
+// Con la scala al 125% 32 px CSS diventerebbero ×2,5: 25.6 px CSS danno ×2 esatto.
+@media (resolution: 1.25dppx) {
+  .nav-links img { width: 25.6px; }
 }
 
 a:focus-visible, select:focus-visible {
