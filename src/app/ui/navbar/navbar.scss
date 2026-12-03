@@ -2,8 +2,14 @@
 
 .navbar
 {
-  // Un pixel del disegno delle icone (16 pixel in 32 px CSS): lo usano icone e linea della voce attiva.
+  // Un pixel del disegno delle icone (16 pixel in 32 px CSS): lo usano icone, linea della voce attiva, bordo e stelline.
   --icon-pixel: 2px;
+  // Cielo di stelline: tre piastrelle di larghezze diverse sovrapposte, così lo schema non si ripete in modo visibile.
+  --navbar-sky:
+    url('/img/navbar/stars-37.png') 0 0 / calc(var(--icon-pixel) * 37) calc(var(--icon-pixel) * 48),
+    url('/img/navbar/stars-53.png') 0 0 / calc(var(--icon-pixel) * 53) calc(var(--icon-pixel) * 48),
+    url('/img/navbar/stars-71.png') 0 0 / calc(var(--icon-pixel) * 71) calc(var(--icon-pixel) * 48),
+    var(--navbar-background);
 
   display: flex;
   justify-content: space-between;
@@ -11,8 +17,11 @@
   flex-wrap: wrap;
   gap: 16px;
   padding: 15px 40px;
-  background: var(--navbar-background);
-  border-bottom: 1px solid var(--navbar-border);
+  background: var(--navbar-sky);
+  image-rendering: pixelated;
+  // Bordo a gradini sotto la barra: lilla, viola, quasi nero, ognuno alto un pixel del disegno.
+  border-bottom: var(--icon-pixel) solid var(--accent);
+  box-shadow: 0 var(--icon-pixel) 0 var(--focus-color), 0 calc(var(--icon-pixel) * 2) 0 var(--navbar-shadow);
 
   // Logo con il nome dell'app sotto: piccolo, in Silkscreen, nel colore del getto del buco nero.
   .logo
@@ -110,8 +119,10 @@ a:focus-visible, select:focus-visible {
     height: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom));
     padding-bottom: env(safe-area-inset-bottom);
     box-sizing: border-box;
-    background: var(--navbar-background);
-    border-top: 1px solid var(--navbar-border);
+    background: var(--navbar-sky);
+    // Bordo a gradini sopra la barra: lilla, viola, quasi nero, verso l'alto.
+    border-top: var(--icon-pixel) solid var(--accent);
+    box-shadow: 0 calc(var(--icon-pixel) * -1) 0 var(--focus-color), 0 calc(var(--icon-pixel) * -2) 0 var(--navbar-shadow);
   }
 
   // Icona sopra e testo sotto: la voce riempie la sua colonna, così è facile da toccare.
