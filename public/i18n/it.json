@@ -16,9 +16,8 @@
     "PreviousMonth": "Mese precedente",
     "NextMonth": "Mese successivo",
     "Legend": {
-      "PreviousMonth": "Giorni del mese precedente",
       "CurrentMonth": "Giorni del mese corrente",
-      "NextMonth": "Giorni del mese successivo",
+      "OtherMonths": "Giorni di altri mesi",
       "Today": "Oggi",
       "HasContent": "Contenuti registrati"
     }
