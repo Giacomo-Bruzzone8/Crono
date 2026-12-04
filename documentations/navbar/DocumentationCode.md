@@ -255,9 +255,11 @@ It is the template: it updates when `currentLang` changes (2.2).
 **Notes**
 - The selector is a real `<select>`: it works with the keyboard, screen readers and the
   native picker of phones.
-- The styles (`navbar.scss:147-171`) remove the operating system look
-  (`appearance: none`) and draw it as a raised 8-bit button: purple background, light and
-  shadow made with unblurred `box-shadow`, stepped arrow made with three `linear-gradient`.
+- The styles (`navbar.scss:147-164`) remove the operating system look
+  (`appearance: none`) and draw it as a raised 8-bit button: purple background, light,
+  shadow and outline come from the `pixel-button` mixin of `_theme.scss` (the same one used by
+  the calendar arrows and the day detail buttons); the stepped arrow is made with three
+  `linear-gradient`.
   The list that opens is still the operating system's one; on PCs its options are coloured.
 
 ### 2.6 — The routes behind the entries (`app.routes.ts`)

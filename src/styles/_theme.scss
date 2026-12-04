@@ -66,3 +66,18 @@ $phone-width: 700px;
   background: var(--panel-background);
   box-shadow: var(--panel-shadow);
 }
+
+// Pulsante 8-bit in rilievo: fondo viola, luce lilla in alto a sinistra, ombra scura in basso a destra
+// e contorno scuro, ognuno spesso un pixel del disegno.
+// Solo per elementi cliccabili: il rilievo e la manina dicono "si può premere".
+@mixin pixel-button {
+  cursor: pointer;
+  border: 0;
+  border-radius: 0;
+  color: var(--surface-background);
+  background-color: var(--panel-background);
+  box-shadow:
+    inset var(--icon-pixel) var(--icon-pixel) 0 var(--accent),
+    inset calc(var(--icon-pixel) * -1) calc(var(--icon-pixel) * -1) 0 var(--navbar-shadow),
+    0 0 0 var(--icon-pixel) var(--navbar-shadow);
+}

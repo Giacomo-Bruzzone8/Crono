@@ -254,9 +254,10 @@ Mostra la bandiera della lingua attuale e il selettore per cambiarla.
 **Note**
 - Il selettore è un vero `<select>`: funziona con tastiera, screen reader e con la
   finestra di scelta nativa dei telefoni.
-- Lo stile (`navbar.scss:147-171`) toglie l'aspetto del sistema operativo
-  (`appearance: none`) e lo disegna come pulsante 8-bit in rilievo: fondo viola, luce e
-  ombra fatte con `box-shadow` senza sfumatura, freccina a gradini fatta con tre
+- Lo stile (`navbar.scss:147-164`) toglie l'aspetto del sistema operativo
+  (`appearance: none`) e lo disegna come pulsante 8-bit in rilievo: fondo viola, luce,
+  ombra e contorno vengono dal mixin `pixel-button` di `_theme.scss` (lo stesso delle frecce
+  del calendario e dei pulsanti del dettaglio del giorno); la freccina a gradini è fatta con tre
   `linear-gradient`. La lista che si apre resta quella del sistema operativo; su PC ne
   vengono colorate le opzioni.
 
