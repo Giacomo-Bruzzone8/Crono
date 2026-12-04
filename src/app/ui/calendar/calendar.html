@@ -5,13 +5,13 @@
 
 <div class="calendar-container">
   <header class="calendar-header">
-    <button type="button" class="nav-btn" (click)="previousMonth()" [attr.aria-label]="'CalendarComponent.PreviousMonth' | translate">&#10094;</button>
+    <button type="button" class="nav-btn previous" (click)="previousMonth()" [attr.aria-label]="'CalendarComponent.PreviousMonth' | translate"></button>
 
     <h2 class="header-title" aria-live="polite">
       {{ headerDescription() }}
     </h2>
 
-    <button type="button" class="nav-btn" (click)="nextMonth()" [attr.aria-label]="'CalendarComponent.NextMonth' | translate">&#10095;</button>
+    <button type="button" class="nav-btn next" (click)="nextMonth()" [attr.aria-label]="'CalendarComponent.NextMonth' | translate"></button>
   </header>
 
   <!-- DAY OF WEEK -->
