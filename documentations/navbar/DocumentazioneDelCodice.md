@@ -84,7 +84,7 @@ standalone il template può usare solo ciò che è importato lì.
 | `app.ts`, `app.html` | `App` importa `Navbar` e la mette sopra il `<router-outlet>`. `App` sceglie anche la lingua iniziale e aggiorna `<html lang>` a ogni cambio di lingua. |
 | `app.routes.ts` | Dichiara gli indirizzi a cui portano le voci e le pagine che mostrano (2.6). |
 | `app.scss` | Su telefono lascia in fondo alla pagina lo spazio occupato dalla barra delle voci. |
-| `styles/_theme.scss` | Colori, larghezza "telefono" (`$phone-width`) e altezza della barra in basso (`--bottom-nav-height`). |
+| `styles/_theme.scss`, `styles.scss` | Colori, larghezza "telefono" (`$phone-width`), altezza della barra in basso (`--bottom-nav-height`) e unità pixel `--icon-pixel` con la sua correzione per la scala al 125% (2.7). |
 | `public/i18n/it.json`, `en.json` | Testi del gruppo `NavbarComponent`. |
 | `public/img/logo/`, `public/img/navbar/` | Logo, icone delle voci, bandiere e piastrelle delle stelline, in pixel art. |
 
@@ -217,7 +217,7 @@ di pagina (voce attiva) e di lingua (testi).
   della voce attiva solo sotto la parola.
 
 **Note**
-- Lo stile della voce attiva è in `navbar.scss:76-82`: un tratteggio a quadratini sotto lo
+- Lo stile della voce attiva è in `navbar.scss:74-80`: un tratteggio a quadratini sotto lo
   `<span>`, spesso un `--icon-pixel`, uguale su desktop e telefono.
 - L'ordine delle voci nell'HTML è anche l'ordine del tasto Tab e della barra in basso
   su telefono.
@@ -254,7 +254,7 @@ Mostra la bandiera della lingua attuale e il selettore per cambiarla.
 **Note**
 - Il selettore è un vero `<select>`: funziona con tastiera, screen reader e con la
   finestra di scelta nativa dei telefoni.
-- Lo stile (`navbar.scss:150-174`) toglie l'aspetto del sistema operativo
+- Lo stile (`navbar.scss:147-171`) toglie l'aspetto del sistema operativo
   (`appearance: none`) e lo disegna come pulsante 8-bit in rilievo: fondo viola, luce e
   ombra fatte con `box-shadow` senza sfumatura, freccina a gradini fatta con tre
   `linear-gradient`. La lista che si apre resta quella del sistema operativo; su PC ne
@@ -344,26 +344,34 @@ Il router legge le rotte in ordine e usa la prima che corrisponde all'indirizzo.
 - `ComingSoonPage` legge `data.title` con `ActivatedRoute`: così una sola pagina "in arrivo"
   può servire più voci, ognuna con il suo titolo.
 
-### 2.7 — Unità `--icon-pixel` e scala al 125%
+### 2.7 — Unità pixel globale e logo al 125%
 
-`navbar.scss:5-6` e `navbar.scss:94-98`
+`_theme.scss:14-15`, `styles.scss:7-10` e `navbar.scss:92-95`
 ```scss
+  // Un pixel del disegno delle icone, unità di misura di tutta la pixel art dell'app.
   --icon-pixel: 2px;
 ```
 ```scss
+// Con la scala al 125% il pixel del disegno sarebbe ingrandito ×2,5: questo valore dà ×2 esatto.
 @media (resolution: 1.25dppx) {
-  .navbar { --icon-pixel: 1.6px; }
+  :root { --icon-pixel: 1.6px; }
+}
+```
+```scss
+@media (resolution: 1.25dppx) {
   .navbar .logo img { width: 63.2px; }
 }
 ```
 
 **Scopo**
-Dà a tutta la navbar una sola unità di misura per la pixel art: la dimensione, in px CSS,
-di un pixel del disegno delle icone. Così tutto ciò che è disegnato a pixel resta nitido.
+Dà a tutta l'app una sola unità di misura per la pixel art: la dimensione, in px CSS,
+di un pixel del disegno delle icone. La navbar la usa per tutto ciò che è disegnato a pixel,
+che così resta nitido.
 
 **Quando viene chiamato**
-`--icon-pixel` è una variabile CSS definita su `.navbar`: la leggono tutte le regole al suo
-interno. La media query vale solo sugli schermi con la scala di sistema al 125%.
+`--icon-pixel` è una variabile CSS definita su `:root` (il mixin `tokens` di `_theme.scss`,
+incluso in `styles.scss`): ogni elemento della pagina la eredita, navbar compresa.
+Le media query valgono solo sugli schermi con la scala di sistema al 125%.
 
 **Come funziona**
 - Icone, bandiere, tratteggio, bordo, stelline e pulsante della lingua sono misurati in
@@ -371,21 +379,22 @@ interno. La media query vale solo sugli schermi con la scala di sistema al 125%.
   `calc(var(--icon-pixel) * 16)`): ogni pixel del disegno occupa lo stesso spazio.
 - Il valore normale fa coincidere ogni pixel del disegno con un numero intero di pixel
   reali sugli schermi più comuni. Con la scala al 125% quel valore darebbe un ingrandimento
-  non intero: la media query lo sostituisce con uno che torna intero.
-- Il logo ha un suo ingrandimento, diverso da quello delle icone: per questo la stessa
-  media query corregge anche la sua larghezza.
+  non intero: la media query di `styles.scss` lo sostituisce con uno che torna intero.
+- Il logo ha un suo ingrandimento, diverso da quello delle icone: per questo `navbar.scss`
+  ha una sua media query che corregge la larghezza del logo.
 
 **Note**
 - Con un ingrandimento non intero alcuni pixel del disegno diventano più larghi di altri,
   e contorni e linee appaiono irregolari o sfocati.
 - `image-rendering: pixelated` su `.navbar` ingrandisce immagini e sfondi senza sfumature;
   gli elementi interni lo ereditano.
+- L'unità è globale perché anche gli altri componenti la useranno per il loro stile pixel.
 - Altre scale di sistema poco diffuse possono dare un ingrandimento non intero: è un
   disagio minimo e non viene gestito.
 
 ### 2.8 — Barra da telefono
 
-`navbar.scss:105-142`
+`navbar.scss:102-139`
 ```scss
 @media (max-width: theme.$phone-width) {
   .navbar { padding: 12px 16px; }
@@ -458,7 +467,7 @@ su telefono, o su PC con una finestra molto stretta.
 
 ### 2.9 — Cielo di stelline e bordo a gradini
 
-`navbar.scss:7-12` e `navbar.scss:20-24`
+`navbar.scss:5-10` e `navbar.scss:18-22`
 ```scss
   --navbar-sky:
     url('/img/navbar/stars-37.png') 0 0 / calc(var(--icon-pixel) * 37) calc(var(--icon-pixel) * 48),

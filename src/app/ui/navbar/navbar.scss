@@ -2,8 +2,6 @@
 
 .navbar
 {
-  // 2.7
-  --icon-pixel: 2px;
   // 2.9
   --navbar-sky:
     url('/img/navbar/stars-37.png') 0 0 / calc(var(--icon-pixel) * 37) calc(var(--icon-pixel) * 48),
@@ -93,7 +91,6 @@
 
 // 2.7
 @media (resolution: 1.25dppx) {
-  .navbar { --icon-pixel: 1.6px; }
   .navbar .logo img { width: 63.2px; }
 }
 

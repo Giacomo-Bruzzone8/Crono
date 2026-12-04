@@ -4,6 +4,11 @@
   @include theme.tokens;
 }
 
+// Con la scala al 125% il pixel del disegno sarebbe ingrandito ×2,5: questo valore dà ×2 esatto.
+@media (resolution: 1.25dppx) {
+  :root { --icon-pixel: 1.6px; }
+}
+
 body
 {
   margin: 0;

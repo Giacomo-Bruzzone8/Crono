@@ -86,7 +86,7 @@ the template can only use what is imported there.
 | `app.ts`, `app.html` | `App` imports `Navbar` and places it above the `<router-outlet>`. `App` also chooses the starting language and updates `<html lang>` at every language change. |
 | `app.routes.ts` | Declares the addresses the entries lead to and the pages they show (2.6). |
 | `app.scss` | On phones it leaves at the bottom of the page the space taken by the entries bar. |
-| `styles/_theme.scss` | Colours, "phone" width (`$phone-width`) and height of the bottom bar (`--bottom-nav-height`). |
+| `styles/_theme.scss`, `styles.scss` | Colours, "phone" width (`$phone-width`), height of the bottom bar (`--bottom-nav-height`) and the `--icon-pixel` pixel unit with its fix for the 125% scale (2.7). |
 | `public/i18n/it.json`, `en.json` | Texts of the `NavbarComponent` group. |
 | `public/img/logo/`, `public/img/navbar/` | Logo, entry icons, flags and star tiles, in pixel art. |
 
@@ -218,7 +218,7 @@ page change (active entry) and language change (texts).
   active entry under the word only.
 
 **Notes**
-- The style of the active entry is in `navbar.scss:76-82`: a dotted line of small squares
+- The style of the active entry is in `navbar.scss:74-80`: a dotted line of small squares
   under the `<span>`, one `--icon-pixel` thick, the same on desktop and phone.
 - The order of the entries in the HTML is also the order of the Tab key and of the bottom
   bar on phones.
@@ -255,7 +255,7 @@ It is the template: it updates when `currentLang` changes (2.2).
 **Notes**
 - The selector is a real `<select>`: it works with the keyboard, screen readers and the
   native picker of phones.
-- The styles (`navbar.scss:150-174`) remove the operating system look
+- The styles (`navbar.scss:147-171`) remove the operating system look
   (`appearance: none`) and draw it as a raised 8-bit button: purple background, light and
   shadow made with unblurred `box-shadow`, stepped arrow made with three `linear-gradient`.
   The list that opens is still the operating system's one; on PCs its options are coloured.
@@ -344,26 +344,34 @@ The router reads the routes in order and uses the first one that matches the add
 - `ComingSoonPage` reads `data.title` with `ActivatedRoute`: this way a single "coming soon"
   page can serve several entries, each with its own title.
 
-### 2.7 — The `--icon-pixel` unit and the 125% scale
+### 2.7 — Global pixel unit and logo at 125%
 
-`navbar.scss:5-6` and `navbar.scss:94-98`
+`_theme.scss:14-15`, `styles.scss:7-10` and `navbar.scss:92-95`
 ```scss
+  // Un pixel del disegno delle icone, unità di misura di tutta la pixel art dell'app.
   --icon-pixel: 2px;
 ```
 ```scss
+// Con la scala al 125% il pixel del disegno sarebbe ingrandito ×2,5: questo valore dà ×2 esatto.
 @media (resolution: 1.25dppx) {
-  .navbar { --icon-pixel: 1.6px; }
+  :root { --icon-pixel: 1.6px; }
+}
+```
+```scss
+@media (resolution: 1.25dppx) {
   .navbar .logo img { width: 63.2px; }
 }
 ```
 
 **Purpose**
-Gives the whole navbar a single unit for pixel art: the size, in CSS px, of one pixel of
-the icon drawings. This way everything drawn in pixels stays sharp.
+Gives the whole app a single unit for pixel art: the size, in CSS px, of one pixel of
+the icon drawings. The navbar uses it for everything drawn in pixels, which this way
+stays sharp.
 
 **When it is called**
-`--icon-pixel` is a CSS variable defined on `.navbar`: every rule inside it reads it.
-The media query applies only to screens with the system scale set to 125%.
+`--icon-pixel` is a CSS variable defined on `:root` (the `tokens` mixin of `_theme.scss`,
+included in `styles.scss`): every element of the page inherits it, the navbar included.
+The media queries apply only to screens with the system scale set to 125%.
 
 **How it works**
 - Icons, flags, dotted line, border, stars and language button are measured in multiples
@@ -371,21 +379,22 @@ The media query applies only to screens with the system scale set to 125%.
   each pixel of the drawing takes the same space.
 - The normal value makes each pixel of the drawing match a whole number of real pixels on
   the most common screens. With the 125% scale that value would give a non-whole
-  enlargement: the media query replaces it with one that is whole again.
-- The logo has its own enlargement, different from the icons': this is why the same media
-  query also fixes its width.
+  enlargement: the media query in `styles.scss` replaces it with one that is whole again.
+- The logo has its own enlargement, different from the icons': this is why `navbar.scss`
+  has its own media query that fixes the logo width.
 
 **Notes**
 - With a non-whole enlargement some pixels of the drawing become wider than others, and
   outlines and lines look uneven or blurred.
 - `image-rendering: pixelated` on `.navbar` enlarges images and backgrounds without
   smoothing; the inner elements inherit it.
+- The unit is global because the other components will use it for their pixel style too.
 - Other, less common system scales may give a non-whole enlargement: the discomfort is
   minimal and it is not handled.
 
 ### 2.8 — Phone bar
 
-`navbar.scss:105-142`
+`navbar.scss:102-139`
 ```scss
 @media (max-width: theme.$phone-width) {
   .navbar { padding: 12px 16px; }
@@ -459,7 +468,7 @@ or on a PC with a very narrow window.
 
 ### 2.9 — Starry sky and stepped border
 
-`navbar.scss:7-12` and `navbar.scss:20-24`
+`navbar.scss:5-10` and `navbar.scss:18-22`
 ```scss
   --navbar-sky:
     url('/img/navbar/stars-37.png') 0 0 / calc(var(--icon-pixel) * 37) calc(var(--icon-pixel) * 48),
