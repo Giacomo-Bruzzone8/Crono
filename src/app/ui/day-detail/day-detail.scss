@@ -13,7 +13,30 @@
   h1 { margin: 12px 0 0; font-size: clamp(1.6rem, 4vw, 2.4rem); }
 }
 
-.back { display: inline-block; margin-bottom: 16px; color: var(--accent); }
+.back { margin-bottom: 16px; }
+
+// Link in stile pixel: freccina a gradini e sottolineatura piena spessa un pixel del disegno.
+.back, .day-nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--icon-pixel) * 3);
+  padding-bottom: calc(var(--icon-pixel) * 2);
+  color: var(--accent);
+  text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) left bottom / 100% var(--icon-pixel) no-repeat;
+}
+
+// Freccina verso sinistra: tre colonne alte 1, 3 e 5 pixel del disegno; .next la specchia.
+.pixel-arrow {
+  width: calc(var(--icon-pixel) * 3);
+  height: calc(var(--icon-pixel) * 5);
+  background:
+    linear-gradient(currentColor, currentColor) 0 50% / var(--icon-pixel) var(--icon-pixel) no-repeat,
+    linear-gradient(currentColor, currentColor) var(--icon-pixel) 50% / var(--icon-pixel) calc(var(--icon-pixel) * 3) no-repeat,
+    linear-gradient(currentColor, currentColor) calc(var(--icon-pixel) * 2) 50% / var(--icon-pixel) calc(var(--icon-pixel) * 5) no-repeat;
+
+  &.next { transform: scaleX(-1); }
+}
 .weekday-row { display: flex; align-items: center; gap: 12px; }
 .weekday { text-transform: capitalize; }
 // Badge "Oggi": etichetta di stato tra parentesi quadre, in Silkscreen e nel giallo del logo.
@@ -60,7 +83,6 @@ h3 { margin: 0; font-size: 1rem; }
 .activity-header span { font-variant-numeric: tabular-nums; }
 .empty-state { margin: 0; line-height: 1.6; }
 .day-nav { display: flex; justify-content: space-between; gap: 16px; margin-top: 12px; }
-.day-nav a { color: var(--accent); }
 .back:focus-visible, .day-nav a:focus-visible { outline: 2px solid var(--focus-color); outline-offset: 4px; }
 
 @media (max-width: theme.$phone-width) {

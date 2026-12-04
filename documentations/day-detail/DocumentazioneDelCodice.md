@@ -148,7 +148,8 @@ Li legge il template, nel blocco `<nav class="day-nav">` sotto la data.
 - Mantengono la lingua di `currentDate`, quindi i testi cambiano da soli al cambio di lingua.
 - Il nome letto dallo screen reader contiene il testo visibile, come chiedono le linee
   guida di accessibilità: chi usa i comandi vocali può dire "clic 18 novembre".
-- I simboli ‹ e › sono in uno `<span aria-hidden="true">`, così lo screen reader non li legge.
+- Le freccine sono `<span class="pixel-arrow" aria-hidden="true">` vuoti, disegnati dallo stile:
+  lo screen reader non li legge.
 
 ### 4.4 — timeline / extra
 

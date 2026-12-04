@@ -1,6 +1,6 @@
 <section class="day-detail">
   <header class="header">
-    <a class="back" routerLink="/calendar" [queryParams]="{ month: currentDate().format('YYYY-MM') }"><span aria-hidden="true">‹</span> {{ 'NavbarComponent.Calendar' | translate }}</a>
+    <a class="back" routerLink="/calendar" [queryParams]="{ month: currentDate().format('YYYY-MM') }"><span class="pixel-arrow" aria-hidden="true"></span> {{ 'NavbarComponent.Calendar' | translate }}</a>
     <div class="weekday-row">
       <span class="weekday">{{ weekday() }}</span>
       @if (isToday()) {
@@ -11,11 +11,11 @@
     <nav class="day-nav" [attr.aria-label]="'DayDetailComponent.DayNavigation' | translate">
       <a [routerLink]="['/day', previousDay().format('YYYY-MM-DD')]"
          [attr.aria-label]="'DayDetailComponent.PreviousDay' | translate: { date: previousDay().format('dddd D MMMM YYYY') }">
-        <span aria-hidden="true">‹</span> {{ previousDay().format('D MMMM') }}
+        <span class="pixel-arrow" aria-hidden="true"></span> {{ previousDay().format('D MMMM') }}
       </a>
       <a [routerLink]="['/day', nextDay().format('YYYY-MM-DD')]"
          [attr.aria-label]="'DayDetailComponent.NextDay' | translate: { date: nextDay().format('dddd D MMMM YYYY') }">
-        {{ nextDay().format('D MMMM') }} <span aria-hidden="true">›</span>
+        {{ nextDay().format('D MMMM') }} <span class="pixel-arrow next" aria-hidden="true"></span>
       </a>
     </nav>
     <div class="day-actions">

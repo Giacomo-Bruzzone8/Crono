@@ -148,7 +148,8 @@ The template reads them in the `<nav class="day-nav">` block under the date.
 - They keep the language of `currentDate`, so the texts change by themselves when the language changes.
 - The name read by the screen reader contains the visible text, as the accessibility
   guidelines require: voice-control users can say "click 18 November".
-- The ‹ and › symbols are in a `<span aria-hidden="true">`, so the screen reader does not read them.
+- The small arrows are empty `<span class="pixel-arrow" aria-hidden="true">` drawn by the styles:
+  the screen reader does not read them.
 
 ### 4.4 — timeline / extra
 
