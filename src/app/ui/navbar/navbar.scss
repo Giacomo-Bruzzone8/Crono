@@ -147,6 +147,32 @@ a:focus-visible, select:focus-visible {
   gap: 8px;
 }
 
+// Selettore lingua come pulsante 8-bit in rilievo: luce in alto a sinistra, ombra in basso a destra,
+// freccina a gradini (righe da 5, 3 e 1 pixel del disegno).
+.lang-switcher select {
+  appearance: none;
+  border: 0;
+  border-radius: 0;
+  padding: calc(var(--icon-pixel) * 3) calc(var(--icon-pixel) * 11) calc(var(--icon-pixel) * 3) calc(var(--icon-pixel) * 4);
+  color: var(--surface-background);
+  cursor: pointer;
+  background:
+    linear-gradient(var(--accent), var(--accent)) right calc(var(--icon-pixel) * 3) top calc(50% - var(--icon-pixel)) / calc(var(--icon-pixel) * 5) var(--icon-pixel) no-repeat,
+    linear-gradient(var(--accent), var(--accent)) right calc(var(--icon-pixel) * 4) top 50% / calc(var(--icon-pixel) * 3) var(--icon-pixel) no-repeat,
+    linear-gradient(var(--accent), var(--accent)) right calc(var(--icon-pixel) * 5) top calc(50% + var(--icon-pixel)) / var(--icon-pixel) var(--icon-pixel) no-repeat,
+    var(--panel-background);
+  box-shadow:
+    inset var(--icon-pixel) var(--icon-pixel) 0 var(--accent),
+    inset calc(var(--icon-pixel) * -1) calc(var(--icon-pixel) * -1) 0 var(--navbar-shadow),
+    0 0 0 var(--icon-pixel) var(--navbar-shadow);
+}
+
+// Colori della lista che si apre, dove il sistema operativo li accetta.
+.lang-switcher option {
+  background: var(--navbar-background);
+  color: var(--surface-background);
+}
+
 // Bandiere 17×12 in pixel art, ingrandite come le icone.
 .lang-flag {
   display: block;
