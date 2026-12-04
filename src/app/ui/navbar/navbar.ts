@@ -19,8 +19,8 @@ export class Navbar {
   // Lingua mostrata nel selettore: quella già scelta da App all'avvio, poi quella scelta dall'utente.
   currentLang = signal(this.translate.getCurrentLang() || 'it');
   flagMap: Record<string, string> = {
-    en: '/img/flag-en.png',
-    it: '/img/flag-it.png'
+    en: '/img/navbar/flag-en.png',
+    it: '/img/navbar/flag-it.png'
   };
 
   changeLanguage(event: Event) {

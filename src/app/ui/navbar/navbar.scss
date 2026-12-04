@@ -147,9 +147,8 @@ a:focus-visible, select:focus-visible {
   gap: 8px;
 }
 
+// Bandiere 17×12 in pixel art, ingrandite come le icone.
 .lang-flag {
-  width: 22px;
-  height: 22px;
-  border-radius: 4px;
-  object-fit: cover;
+  display: block;
+  width: calc(var(--icon-pixel) * 17);
 }
