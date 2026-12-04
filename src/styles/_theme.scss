@@ -26,7 +26,6 @@ $phone-width: 700px;
   --selected-color: red;
   --border-radius: 12px;
   --surface-padding: 25px;
-  --panel-shadow: 0 0 20px rgba(0, 0, 0, 0.4);
   --navbar-shadow: #11061c;
   --timeline-background: #111;
   --control-background: #444;
@@ -59,12 +58,14 @@ $phone-width: 700px;
   font-family: var(--surface-font);
 }
 
+// Pannello scuro dell'app: stessa finestra 8-bit di surface, con l'interno viola.
 @mixin panel {
   box-sizing: border-box;
   padding: var(--surface-padding);
-  border-radius: var(--border-radius);
-  background: var(--panel-background);
-  box-shadow: var(--panel-shadow);
+  border: calc(var(--icon-pixel) * 3) solid transparent;
+  border-image: url('/img/ui/panel-frame.png') 3 fill stretch;
+  image-rendering: pixelated;
+  filter: drop-shadow(calc(var(--icon-pixel) * 2) calc(var(--icon-pixel) * 2) 0 var(--navbar-shadow));
 }
 
 // Pulsante 8-bit in rilievo: fondo viola, luce lilla in alto a sinistra, ombra scura in basso a destra
