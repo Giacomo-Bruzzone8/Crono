@@ -27,7 +27,6 @@ $phone-width: 700px;
   --selected-color: red;
   --border-radius: 12px;
   --surface-padding: 25px;
-  --surface-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
   --panel-shadow: 0 0 20px rgba(0, 0, 0, 0.4);
   --navbar-shadow: #11061c;
   --timeline-background: #111;
@@ -48,13 +47,16 @@ $phone-width: 700px;
   --event-custom-activity: #795548;
 }
 
+// Foglio dell'app come finestra di dialogo 8-bit: cornice in pixel art a 9 parti
+// (angoli fissi, lati e centro allungati) e ombra pixel piena in basso a destra.
 @mixin surface {
   box-sizing: border-box;
   padding: var(--surface-padding);
-  border-radius: var(--border-radius);
-  background: var(--surface-background);
+  border: calc(var(--icon-pixel) * 3) solid transparent;
+  border-image: url('/img/ui/window-frame.png') 3 fill stretch;
+  image-rendering: pixelated;
   color: var(--surface-text);
-  box-shadow: var(--surface-shadow);
+  filter: drop-shadow(calc(var(--icon-pixel) * 2) calc(var(--icon-pixel) * 2) 0 var(--navbar-shadow));
   font-family: var(--surface-font);
 }
 
