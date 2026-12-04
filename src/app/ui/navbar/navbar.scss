@@ -2,9 +2,9 @@
 
 .navbar
 {
-  // Un pixel del disegno delle icone (16 pixel in 32 px CSS): lo usano icone, linea della voce attiva, bordo e stelline.
+  // 2.7
   --icon-pixel: 2px;
-  // Cielo di stelline: tre piastrelle di larghezze diverse sovrapposte, così lo schema non si ripete in modo visibile.
+  // 2.9
   --navbar-sky:
     url('/img/navbar/stars-37.png') 0 0 / calc(var(--icon-pixel) * 37) calc(var(--icon-pixel) * 48),
     url('/img/navbar/stars-53.png') 0 0 / calc(var(--icon-pixel) * 53) calc(var(--icon-pixel) * 48),
@@ -19,7 +19,7 @@
   padding: 15px 40px;
   background: var(--navbar-sky);
   image-rendering: pixelated;
-  // Bordo a gradini sotto la barra: lilla, viola, quasi nero, ognuno alto un pixel del disegno.
+  // 2.9
   border-bottom: var(--icon-pixel) solid var(--accent);
   box-shadow: 0 var(--icon-pixel) 0 var(--focus-color), 0 calc(var(--icon-pixel) * 2) 0 var(--navbar-shadow);
 
@@ -91,7 +91,7 @@
   image-rendering: pixelated;
 }
 
-// Con la scala al 125% icone e logo avrebbero ingrandimenti non interi: questi valori danno ×2 e ×1 esatti.
+// 2.7
 @media (resolution: 1.25dppx) {
   .navbar { --icon-pixel: 1.6px; }
   .navbar .logo img { width: 63.2px; }
@@ -102,7 +102,7 @@ a:focus-visible, select:focus-visible {
   outline-offset: 4px;
 }
 
-// Telefono: in alto restano logo e lingua, le voci diventano una barra fissa in fondo allo schermo.
+// 2.8
 @media (max-width: theme.$phone-width) {
   .navbar { padding: 12px 16px; }
 

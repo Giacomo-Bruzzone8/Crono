@@ -1,3 +1,4 @@
+<!-- 2.4 -->
 <nav class="navbar" [attr.aria-label]="'NavbarComponent.Navigation' | translate">
   <a class="logo" routerLink="/"><img src="/img/logo/black-hole.png" alt="" />{{ 'NavbarComponent.AppName' | translate }}</a>
 
@@ -9,6 +10,7 @@
       <li><a routerLink="/profile" routerLinkActive="active" ariaCurrentWhenActive="page"><img src="/img/navbar/profile.png" alt="" /><span>{{ 'NavbarComponent.Profile' | translate }}</span></a></li>
     </ul>
 
+    <!-- 2.5 -->
     <div class="lang-switcher">
       <img [src]="flagMap[currentLang()]" alt="" class="lang-flag" />
 

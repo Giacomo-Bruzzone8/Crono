@@ -12,17 +12,18 @@ import { formatDate } from '../../functions/date-utils';
 export class Navbar {
   private readonly translate = inject(TranslateService);
 
-  // Indirizzo della pagina di oggi, per la voce "Oggi".
+  // 2.1
   readonly todayLink = ['/day', formatDate(new Date())];
 
+  // 2.2
   availableLangs = ['en', 'it'];
-  // Lingua mostrata nel selettore: quella già scelta da App all'avvio, poi quella scelta dall'utente.
   currentLang = signal(this.translate.getCurrentLang() || 'it');
   flagMap: Record<string, string> = {
     en: '/img/navbar/flag-en.png',
     it: '/img/navbar/flag-it.png'
   };
 
+  // 2.3
   changeLanguage(event: Event) {
     const lang = (event.target as HTMLSelectElement).value;
     if (!this.availableLangs.includes(lang)) return;

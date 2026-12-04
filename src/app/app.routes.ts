@@ -3,6 +3,7 @@ import { Router, Routes } from '@angular/router';
 import { Home } from './home/home';
 import { formatDate, parseDate } from './functions/date-utils';
 
+// 2.6
 export const routes: Routes = [
   {
     path: '',
