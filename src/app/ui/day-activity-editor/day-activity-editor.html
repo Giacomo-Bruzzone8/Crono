@@ -80,7 +80,7 @@
       } @else {
         <ul>
           @for (event of events(); track event) {
-            <li [style.border-left-color]="eventColors[event.type]">
+            <li [style.--event-color]="eventColors[event.type]">
               <div class="activity-summary">
                 <strong>{{ 'EventTypes.' + event.type | translate }}</strong>
                 @let start = timeLabel(event.start);
