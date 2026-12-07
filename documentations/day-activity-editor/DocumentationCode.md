@@ -519,9 +519,9 @@ the error and stops, without saving anything.
   key and `@if` writes the translated text.
   The span always stays on the page because the screen reader reliably announces
   only text changes inside an already existing `role="status"` region.
-- When the span is empty, the SCSS rule `.success:empty { padding: 0; }` removes the
-  padding: the green box has zero size and is not visible. `display: none` is not used,
-  because it would also hide the span from the screen reader.
+- When the span is empty it is not visible: it has no text, and the `[ OK ]` label appears
+  only with `.success:not(:empty)`. `display: none` is not used, because it would also hide
+  the span from the screen reader.
 - `savedMessage` must be set **after** `resetForm()`: the reset triggers
   `form.valueChanges` (5.1, point 2), which would otherwise set it straight back to `null`.
 - `day` must be read at the beginning, before `resetForm()`: the reset clears `editingEvent`

@@ -154,16 +154,27 @@ select {
   gap: 8px;
 }
 
-.error { margin: 0; color: var(--selected-color); }
+// Messaggi in stile 8-bit: testo colorato con un'etichetta di stato tra parentesi, come [ OGGI ].
+// L'etichetta ha il testo alternativo vuoto: lo screen reader legge solo il messaggio.
+.error {
+  margin: 0;
+  color: var(--danger-color);
+
+  &::before { content: "[ ! ] " / ""; }
+}
 
 .success {
   align-self: center;
-  background-color: green;
-  border-radius: 4px;
-  color: white;
-  padding: 4px 8px;
+  color: var(--success-color);
+
+  &:not(:empty)::before { content: "[ OK ] " / ""; }
 }
-.success:empty { padding: 0; }
+
+.error::before, .success::before {
+  font-family: var(--heading-font);
+  font-size: 0.75rem;
+  letter-spacing: 1px;
+}
 
 button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
   outline: 2px solid var(--focus-color);

@@ -519,9 +519,9 @@ l'errore e si ferma, senza salvare nulla.
   del messaggio e `@if` scrive il testo tradotto.
   Lo span resta sempre nella pagina perché lo screen reader annuncia in modo
   affidabile solo i cambi di testo dentro una zona `role="status"` già esistente.
-- Quando lo span è vuoto, la regola SCSS `.success:empty { padding: 0; }` toglie il
-  padding: il riquadro verde ha dimensione zero e non si vede. Non si usa
-  `display: none`, che toglierebbe lo span anche allo screen reader.
+- Quando lo span è vuoto non si vede: non ha testo, e l'etichetta `[ OK ]` compare solo
+  con `.success:not(:empty)`. Non si usa `display: none`, che toglierebbe lo span anche
+  allo screen reader.
 - `savedMessage` va impostato **dopo** `resetForm()`: il reset fa scattare
   `form.valueChanges` (5.1, punto 2), che altrimenti lo riporterebbe subito a `null`.
 - `day` va letto all'inizio, prima di `resetForm()`: il reset azzera `editingEvent`
