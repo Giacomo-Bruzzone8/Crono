@@ -77,7 +77,10 @@ h2 { margin: 0 0 20px; font-size: 1.4rem; }
 h3 { margin: 0; font-size: 1rem; }
 .summary, .empty-state, .activity-category { color: var(--surface-muted); }
 .activity-list, .extra-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 16px; }
-.activity { padding-left: 12px; border-left: 4px solid var(--event-color); }
+.activity {
+  @include theme.event-band;
+  padding-left: calc(var(--icon-pixel) * 8);
+}
 .activity-header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
 .activity p, .extra-list p { margin: 8px 0 0; overflow-wrap: anywhere; }
 .activity-header span { font-variant-numeric: tabular-nums; }

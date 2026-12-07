@@ -26,25 +26,17 @@ $phone-width: 700px;
   --surface-font: var(--app-font);
   --other-month: #566c86;
   --today-color: var(--panel-background);
-  --selected-color: red;
   --surface-padding: 25px;
   --navbar-shadow: #11061c;
-  --timeline-background: #111;
-  --control-background: #444;
-  --control-hover: var(--surface-muted);
-  --day-ring: #f9cb30;
-  --day-background: #88cbe0;
-  --day-tick: #ffc107;
-  --night-ring: #3f51b5;
-  --night-background: #11061c;
-  --night-text: #ede1b3;
-  --event-sleep: magenta;
-  --event-work: var(--selected-color);
-  --event-study: #2196f3;
-  --event-reading: var(--night-ring);
-  --event-sport: cyan;
-  --event-free-time: #009688;
-  --event-custom-activity: #795548;
+  // Colori predefiniti dei tipi di attività: chiari, per vedersi sulla corona scura del quadrante
+  // (contrasto almeno 3:1). In futuro l'utente potrà scegliere i suoi.
+  --event-sleep: #41a6f6;
+  --event-work: #ef7d57;
+  --event-study: #ffcd75;
+  --event-reading: #f4f4f4;
+  --event-sport: #38b764;
+  --event-free-time: #73eff7;
+  --event-custom-activity: #ff77a8;
 }
 
 // Foglio dell'app come finestra di dialogo 8-bit: cornice in pixel art a 9 parti
@@ -118,4 +110,18 @@ $phone-width: 700px;
     inset var(--icon-pixel) var(--icon-pixel) 0 #94b0c2,
     inset calc(var(--icon-pixel) * -1) calc(var(--icon-pixel) * -1) 0 #f4f4f4,
     0 0 0 var(--icon-pixel) var(--navbar-shadow);
+}
+
+// Banda del colore del tipo di attività, a sinistra: colore al centro e contorno scuro
+// di un pixel del disegno, così anche i colori chiari si vedono sul bianco.
+// Chi la usa deve avere la variabile --event-color e uno spazio a sinistra (padding-left).
+@mixin event-band {
+  background-image:
+    linear-gradient(var(--event-color), var(--event-color)),
+    linear-gradient(var(--navbar-shadow), var(--navbar-shadow));
+  background-position: var(--icon-pixel) var(--icon-pixel), 0 0;
+  background-size:
+    calc(var(--icon-pixel) * 2) calc(100% - var(--icon-pixel) * 2),
+    calc(var(--icon-pixel) * 4) 100%;
+  background-repeat: no-repeat;
 }
