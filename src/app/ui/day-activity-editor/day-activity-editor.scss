@@ -105,16 +105,33 @@ label {
   gap: 6px;
 }
 
+// Campi del modulo incassati (mixin pixel-field).
 input, select, textarea {
+  @include theme.pixel-field;
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
-  padding: 8px;
-  border: 1px solid var(--surface-border);
-  border-radius: 6px;
-  background: var(--surface-background);
-  color: var(--surface-text);
+  padding: calc(var(--icon-pixel) * 4);
   font: inherit;
+}
+
+// Menu del tipo: senza l'aspetto del sistema, con una freccina a gradini (righe da 5, 3 e 1 pixel del disegno).
+select {
+  appearance: none;
+  padding-right: calc(var(--icon-pixel) * 14);
+  background-image:
+    linear-gradient(currentColor, currentColor),
+    linear-gradient(currentColor, currentColor),
+    linear-gradient(currentColor, currentColor);
+  background-position:
+    right calc(var(--icon-pixel) * 4) top calc(50% - var(--icon-pixel)),
+    right calc(var(--icon-pixel) * 5) top 50%,
+    right calc(var(--icon-pixel) * 6) top calc(50% + var(--icon-pixel));
+  background-size:
+    calc(var(--icon-pixel) * 5) var(--icon-pixel),
+    calc(var(--icon-pixel) * 3) var(--icon-pixel),
+    var(--icon-pixel) var(--icon-pixel);
+  background-repeat: no-repeat;
 }
 
 .time-fields {

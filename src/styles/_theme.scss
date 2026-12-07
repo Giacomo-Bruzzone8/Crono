@@ -105,3 +105,17 @@ $phone-width: 700px;
     inset calc(var(--icon-pixel) * -1) calc(var(--icon-pixel) * -1) 0 var(--button-shade),
     0 0 0 var(--icon-pixel) var(--button-outline);
 }
+
+// Campo 8-bit "incassato", l'opposto del pulsante in rilievo: ombra in alto a sinistra,
+// luce in basso a destra e contorno scuro, ognuno spesso un pixel del disegno.
+// Ciò che sporge si preme (pulsanti), ciò che è incassato si riempie (campi).
+@mixin pixel-field {
+  border: 0;
+  border-radius: 0;
+  color: var(--surface-text);
+  background-color: var(--surface-background);
+  box-shadow:
+    inset var(--icon-pixel) var(--icon-pixel) 0 #94b0c2,
+    inset calc(var(--icon-pixel) * -1) calc(var(--icon-pixel) * -1) 0 #f4f4f4,
+    0 0 0 var(--icon-pixel) var(--navbar-shadow);
+}
