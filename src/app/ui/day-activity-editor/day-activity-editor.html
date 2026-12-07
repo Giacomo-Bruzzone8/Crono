@@ -8,7 +8,7 @@
         <p>{{ dateKey() }}</p>
         <p>{{ 'DayActivityEditor.MidnightHint' | translate }}</p>
       </div>
-      <button #closeButton type="button" (click)="close()" [attr.aria-label]="'DayActivityEditor.Close' | translate">×</button>
+      <button #closeButton type="button" class="close-button" (click)="close()" [attr.aria-label]="'DayActivityEditor.Close' | translate"></button>
     </header>
 
     <form [formGroup]="form" (ngSubmit)="save()" novalidate>
@@ -91,7 +91,7 @@
               @if (pendingDelete() === event) {
                 <p id="confirm-delete-question">{{ 'DayActivityEditor.ConfirmDelete' | translate }}</p>
                 <div class="activity-actions">
-                  <button type="button" (click)="confirmDelete(event)">{{ 'DayActivityEditor.Confirm' | translate }}</button>
+                  <button type="button" class="confirm-delete" (click)="confirmDelete(event)">{{ 'DayActivityEditor.Confirm' | translate }}</button>
                   <button type="button" class="cancel-delete" aria-describedby="confirm-delete-question" (click)="cancelDelete($event)">{{ 'DayActivityEditor.Cancel' | translate }}</button>
                 </div>
               } @else {

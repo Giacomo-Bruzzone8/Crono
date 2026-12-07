@@ -147,7 +147,7 @@ per questo servono entrambi.
 1. `event.currentTarget` è la finestra che ha ricevuto il tasto.
 2. `querySelectorAll('button, input, select, textarea')` raccoglie gli elementi
    raggiungibili con Tab, nell'ordine in cui compaiono nella pagina.
-3. `first` e `last` sono il primo (pulsante ×) e l'ultimo elemento dell'elenco.
+3. `first` e `last` sono il primo (pulsante di chiusura, la X) e l'ultimo elemento dell'elenco.
 4. `shiftKey` indica se è premuto Shift, cioè se si sta andando all'indietro.
 5. Se si va avanti dall'ultimo, il focus passa al primo; se si va indietro
    dal primo, passa all'ultimo.
@@ -165,7 +165,7 @@ ngAfterViewInit(): void
 ```
 
 **Scopo**
-All'apertura della finestra porta il focus sul pulsante di chiusura (×).
+All'apertura della finestra porta il focus sul pulsante di chiusura (la X).
 Così chi usa la tastiera o uno screen reader si trova subito dentro la finestra,
 invece di restare sulla pagina sottostante.
 
@@ -175,7 +175,7 @@ della finestra è stato disegnato.
 
 **Come funziona**
 1. `@ViewChild('closeButton')` cerca nel template l'elemento segnato con
-   `#closeButton` (il pulsante ×) e lo salva nella proprietà `closeButton`.
+   `#closeButton` (il pulsante di chiusura, la X) e lo salva nella proprietà `closeButton`.
 2. `ElementRef<HTMLButtonElement>` è il contenitore che Angular usa per l'elemento:
    il pulsante vero si raggiunge con `.nativeElement`.
 3. In `ngAfterViewInit` il pulsante è ormai disponibile, quindi
@@ -204,7 +204,7 @@ La finestra non si chiude da sola: avvisa la pagina, che decide di rimuoverla.
 
 **Quando viene chiamato**
 In tre modi:
-- clic sul pulsante × (template, `(click)="close()"` sul pulsante con `#closeButton`);
+- clic sul pulsante di chiusura (la X) (template, `(click)="close()"` sul pulsante con `#closeButton`);
 - clic sullo sfondo semitrasparente (template, `(click)="close()"` su `.activity-editor-overlay`);
 - tasto Esc, grazie a `@HostListener('document:keydown.escape')`.
 

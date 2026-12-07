@@ -28,20 +28,49 @@
   p { margin-top: 4px; color: var(--surface-muted); }
 }
 
+// Pulsanti della finestra: bianchi per le azioni normali, viola per salvare, rossi per eliminare e chiudere.
 button {
-  padding: 8px 12px;
-  border: 1px solid var(--surface-border);
-  border-radius: 6px;
-  background: var(--surface-background);
-  color: var(--surface-text);
-  cursor: pointer;
+  @include theme.pixel-button(secondary);
+  padding: calc(var(--icon-pixel) * 4) calc(var(--icon-pixel) * 6);
   font: inherit;
 }
 
-.primary-button {
-  border-color: var(--panel-background);
-  background: var(--panel-background);
-  color: var(--surface-background);
+.primary-button { @include theme.pixel-button; }
+.request-delete, .confirm-delete { @include theme.pixel-button(danger); }
+
+// Chiusura: quadrato rosso con una X disegnata a pixel (7×7).
+.close-button {
+  @include theme.pixel-button(danger);
+  position: relative;
+  flex: none;
+  width: calc(var(--icon-pixel) * 16);
+  height: calc(var(--icon-pixel) * 16);
+  padding: 0;
+
+  &::before {
+    --p: var(--icon-pixel);
+    --x: linear-gradient(currentColor, currentColor);
+    content: "";
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: calc(var(--p) * 7);
+    height: calc(var(--p) * 7);
+    background:
+      var(--x) 0 0 / var(--p) var(--p) no-repeat,
+      var(--x) calc(var(--p) * 6) 0 / var(--p) var(--p) no-repeat,
+      var(--x) var(--p) var(--p) / var(--p) var(--p) no-repeat,
+      var(--x) calc(var(--p) * 5) var(--p) / var(--p) var(--p) no-repeat,
+      var(--x) calc(var(--p) * 2) calc(var(--p) * 2) / var(--p) var(--p) no-repeat,
+      var(--x) calc(var(--p) * 4) calc(var(--p) * 2) / var(--p) var(--p) no-repeat,
+      var(--x) calc(var(--p) * 3) calc(var(--p) * 3) / var(--p) var(--p) no-repeat,
+      var(--x) calc(var(--p) * 2) calc(var(--p) * 4) / var(--p) var(--p) no-repeat,
+      var(--x) calc(var(--p) * 4) calc(var(--p) * 4) / var(--p) var(--p) no-repeat,
+      var(--x) var(--p) calc(var(--p) * 5) / var(--p) var(--p) no-repeat,
+      var(--x) calc(var(--p) * 5) calc(var(--p) * 5) / var(--p) var(--p) no-repeat,
+      var(--x) 0 calc(var(--p) * 6) / var(--p) var(--p) no-repeat,
+      var(--x) calc(var(--p) * 6) calc(var(--p) * 6) / var(--p) var(--p) no-repeat;
+  }
 }
 
 .recorded-activities {

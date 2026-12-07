@@ -147,7 +147,7 @@ which is why both are needed.
 1. `event.currentTarget` is the window that received the key.
 2. `querySelectorAll('button, input, select, textarea')` collects the elements
    reachable with Tab, in the order they appear on the page.
-3. `first` and `last` are the first (× button) and the last element of the list.
+3. `first` and `last` are the first (close button, the X) and the last element of the list.
 4. `shiftKey` tells whether Shift is pressed, that is, whether the user is moving backwards.
 5. Moving forward from the last element, the focus goes to the first; moving backwards
    from the first, it goes to the last.
@@ -165,7 +165,7 @@ ngAfterViewInit(): void
 ```
 
 **Purpose**
-When the window opens, it moves the focus to the close button (×).
+When the window opens, it moves the focus to the close button (the X).
 This way, keyboard and screen reader users find themselves inside the window straight away,
 instead of staying on the page underneath.
 
@@ -175,7 +175,7 @@ template has been rendered.
 
 **How it works**
 1. `@ViewChild('closeButton')` looks in the template for the element marked with
-   `#closeButton` (the × button) and stores it in the `closeButton` property.
+   `#closeButton` (the close button, the X) and stores it in the `closeButton` property.
 2. `ElementRef<HTMLButtonElement>` is the wrapper Angular uses for the element:
    the actual button is reached with `.nativeElement`.
 3. In `ngAfterViewInit` the button is available, so
@@ -204,7 +204,7 @@ The window does not close by itself: it notifies the page, which decides to remo
 
 **When it is called**
 In three ways:
-- click on the × button (template, `(click)="close()"` on the button with `#closeButton`);
+- click on the close button (the X) (template, `(click)="close()"` on the button with `#closeButton`);
 - click on the semi-transparent background (template, `(click)="close()"` on `.activity-editor-overlay`);
 - Esc key, thanks to `@HostListener('document:keydown.escape')`.
 

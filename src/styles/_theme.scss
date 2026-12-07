@@ -15,6 +15,8 @@ $phone-width: 700px;
   --icon-pixel: 2px;
   --accent: #d9bbff;
   --logo-text: #ffe778;
+  // Rosso della palette per le azioni che cancellano e per i messaggi di errore.
+  --danger-color: #b13e53;
   --focus-color: #7040ba;
   --surface-background: #fff;
   --surface-text: #000;
@@ -68,17 +70,38 @@ $phone-width: 700px;
   filter: drop-shadow(calc(var(--icon-pixel) * 2) calc(var(--icon-pixel) * 2) 0 var(--navbar-shadow));
 }
 
-// Pulsante 8-bit in rilievo: fondo viola, luce lilla in alto a sinistra, ombra scura in basso a destra
-// e contorno scuro, ognuno spesso un pixel del disegno.
+// Pulsante 8-bit in rilievo: fondo, luce in alto a sinistra, ombra in basso a destra e contorno,
+// ognuno spesso un pixel del disegno. Tre varianti: primary (viola, azione principale),
+// secondary (bianco, azioni normali), danger (rosso, azioni che cancellano).
 // Solo per elementi cliccabili: il rilievo e la manina dicono "si può premere".
-@mixin pixel-button {
+@mixin pixel-button($variant: primary) {
+  @if $variant == secondary {
+    --button-background: #f4f4f4;
+    --button-light: #ffffff;
+    --button-shade: #94b0c2;
+    --button-text: var(--surface-text);
+    --button-outline: var(--navbar-shadow);
+  } @else if $variant == danger {
+    --button-background: var(--danger-color);
+    --button-light: #ef7d57;
+    --button-shade: #5d275d;
+    --button-text: var(--surface-background);
+    --button-outline: var(--navbar-shadow);
+  } @else {
+    --button-background: var(--panel-background);
+    --button-light: var(--accent);
+    --button-shade: var(--navbar-shadow);
+    --button-text: var(--surface-background);
+    --button-outline: var(--navbar-shadow);
+  }
+
   cursor: pointer;
   border: 0;
   border-radius: 0;
-  color: var(--surface-background);
-  background-color: var(--panel-background);
+  color: var(--button-text);
+  background-color: var(--button-background);
   box-shadow:
-    inset var(--icon-pixel) var(--icon-pixel) 0 var(--accent),
-    inset calc(var(--icon-pixel) * -1) calc(var(--icon-pixel) * -1) 0 var(--navbar-shadow),
-    0 0 0 var(--icon-pixel) var(--navbar-shadow);
+    inset var(--icon-pixel) var(--icon-pixel) 0 var(--button-light),
+    inset calc(var(--icon-pixel) * -1) calc(var(--icon-pixel) * -1) 0 var(--button-shade),
+    0 0 0 var(--icon-pixel) var(--button-outline);
 }
