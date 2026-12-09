@@ -87,8 +87,8 @@ contrast checked against WCAG, decorative images hidden from screen readers.
 ## Run locally
 Requirements: Node.js 20.19 or later (22.12+ or 24 also work) and npm.
 ```bash
-git clone git@github.com:Giacomo-Bruzzone8/calendario-signals.git
-cd calendario-signals
+git clone git@github.com:Giacomo-Bruzzone8/Crono.git
+cd Crono
 npm install
 npm start          # development server on http://localhost:4200
 npm run build      # production build in dist/calendarioNG/browser
@@ -199,8 +199,8 @@ screen reader.
 ## Avvio in locale
 Requisiti: Node.js 20.19 o successivo (vanno bene anche 22.12+ o 24) e npm.
 ```bash
-git clone git@github.com:Giacomo-Bruzzone8/calendario-signals.git
-cd calendario-signals
+git clone git@github.com:Giacomo-Bruzzone8/Crono.git
+cd Crono
 npm install
 npm start          # server di sviluppo su http://localhost:4200
 npm run build      # build di produzione in dist/calendarioNG/browser
