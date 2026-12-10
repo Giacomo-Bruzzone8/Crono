@@ -734,7 +734,8 @@ Restituisce `true` se `start` ed `end` sono diversi.
 private toEvent(value: ActivityFormValue): TimelineEvent
 {
   const note = value.note.trim();
-  const interval = { ...this.toDateTimes(value.start, value.end), ...(note ? { note } : {}) };
+  const id = this.editingEvent()?.id ?? crypto.randomUUID();
+  const interval = { id, ...this.toDateTimes(value.start, value.end), ...(note ? { note } : {}) };
   switch (value.type) {
     case 'Sleep': return { ...interval, type: 'Sleep', ...(value.dream.trim() ? { dream: value.dream.trim() } : {}) };
     case 'Work': return { ...interval, type: 'Work' };
@@ -759,13 +760,17 @@ prima del controllo delle sovrapposizioni.
 **Come funziona**
 1. `value` contiene tutti i campi del form (`ActivityFormValue`), anche quelli
    degli altri tipi, che sono vuoti.
-2. `interval` raccoglie i dati comuni: inizio e fine completi di data, calcolati
-   da `toDateTimes` (vedi 5.16), e, se non vuota, la nota.
-3. Lo `switch` sceglie il tipo e costruisce l'oggetto finale:
+2. `id` identifica l'attività. In modifica si conserva quello dell'attività
+   originale (`this.editingEvent()?.id`), così resta la stessa attività; per
+   un'attività nuova `editingEvent()` è `null`, il `?.` restituisce `undefined`
+   e il `??` passa a `crypto.randomUUID()`, che crea un codice casuale e unico.
+3. `interval` raccoglie i dati comuni: l'`id`, inizio e fine completi di data,
+   calcolati da `toDateTimes` (vedi 5.16), e, se non vuota, la nota.
+4. Lo `switch` sceglie il tipo e costruisce l'oggetto finale:
    - `...interval` copia i dati comuni;
    - `type` indica il tipo di attività;
    - si aggiungono solo i campi di quel tipo (es. `book` e `author` per `Reading`).
-4. Tutti i testi passano da `trim()`, che toglie gli spazi all'inizio e alla fine.
+5. Tutti i testi passano da `trim()`, che toglie gli spazi all'inizio e alla fine.
 
 **Note**
 - La forma `...(testo ? { campo: testo } : {})` aggiunge un campo facoltativo
@@ -775,8 +780,10 @@ prima del controllo delle sovrapposizioni.
   ha già garantito che non siano vuoti (5.13).
 - Il `default` non dovrebbe mai scattare: è una rete di sicurezza nel caso
   arrivi un tipo non previsto.
-- In vista di un database: l'oggetto creato è sempre nuovo. Quando le attività
-  avranno un `id`, in modifica bisognerà conservare l'`id` dell'attività originale.
+- L'oggetto creato è sempre nuovo, ma in modifica porta lo stesso `id`
+  dell'originale: `save()` (5.9) lo mette al posto della versione precedente.
+  L'`id` servirà al salvataggio nel browser e, in futuro, al database per sapere
+  quale attività modificare o eliminare.
 
 ### 5.16 — toDateTimes(start, end)
 

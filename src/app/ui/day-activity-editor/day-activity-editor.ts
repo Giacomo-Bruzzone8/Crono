@@ -284,7 +284,8 @@ export class DayActivityEditor {
   private toEvent(value: ActivityFormValue): TimelineEvent
   {
     const note = value.note.trim();
-    const interval = { ...this.toDateTimes(value.start, value.end), ...(note ? { note } : {}) };
+    const id = this.editingEvent()?.id ?? crypto.randomUUID();
+    const interval = { id, ...this.toDateTimes(value.start, value.end), ...(note ? { note } : {}) };
     switch (value.type) {
       case 'Sleep': return { ...interval, type: 'Sleep', ...(value.dream.trim() ? { dream: value.dream.trim() } : {}) };
       case 'Work': return { ...interval, type: 'Work' };

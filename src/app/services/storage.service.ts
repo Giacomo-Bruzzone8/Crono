@@ -16,8 +16,8 @@ function createDemoDays(): Record<string, DayDetail> {
       id: `demo-${yesterday}`,
       date: yesterday,
       timeline: [
-        { type: 'Work', start: `${yesterday}T09:00`, end: `${yesterday}T13:00`, note: 'Organizzazione del progetto' },
-        { type: 'Reading', start: `${yesterday}T17:00`, end: `${yesterday}T18:00`, book: 'Il nome della rosa', author: 'Umberto Eco' },
+        { id: crypto.randomUUID(), type: 'Work', start: `${yesterday}T09:00`, end: `${yesterday}T13:00`, note: 'Organizzazione del progetto' },
+        { id: crypto.randomUUID(), type: 'Reading', start: `${yesterday}T17:00`, end: `${yesterday}T18:00`, book: 'Il nome della rosa', author: 'Umberto Eco' },
       ],
       extra: [
         { type: 'Memo', note: 'Una giornata dedicata al lavoro e alla lettura.' },
@@ -28,11 +28,11 @@ function createDemoDays(): Record<string, DayDetail> {
       id: `demo-${current}`,
       date: current,
       timeline: [
-        { type: 'Sleep', start: `${current}T00:00`, end: `${current}T07:30` },
-        { type: 'Work', start: `${current}T09:00`, end: `${current}T12:30`, note: 'Sviluppo del calendario' },
-        { type: 'Study', start: `${current}T14:00`, end: `${current}T16:00`, subject: 'Angular Signals', goal: 'Gestire lo stato condiviso' },
-        { type: 'Sport', start: `${current}T19:00`, end: `${current}T20:30`, sport: 'Corsa', workout: 'Allenamento al parco' },
-        { type: 'FreeTime', start: `${current}T21:00`, end: `${current}T22:00`, hobby: 'Musica' },
+        { id: crypto.randomUUID(), type: 'Sleep', start: `${current}T00:00`, end: `${current}T07:30` },
+        { id: crypto.randomUUID(), type: 'Work', start: `${current}T09:00`, end: `${current}T12:30`, note: 'Sviluppo del calendario' },
+        { id: crypto.randomUUID(), type: 'Study', start: `${current}T14:00`, end: `${current}T16:00`, subject: 'Angular Signals', goal: 'Gestire lo stato condiviso' },
+        { id: crypto.randomUUID(), type: 'Sport', start: `${current}T19:00`, end: `${current}T20:30`, sport: 'Corsa', workout: 'Allenamento al parco' },
+        { id: crypto.randomUUID(), type: 'FreeTime', start: `${current}T21:00`, end: `${current}T22:00`, hobby: 'Musica' },
       ],
       extra: [
         { type: 'Memo', note: 'Ricordarsi di fare una pausa tra lavoro e studio.' },
@@ -44,8 +44,8 @@ function createDemoDays(): Record<string, DayDetail> {
       id: `demo-${tomorrow}`,
       date: tomorrow,
       timeline: [
-        { type: 'Study', start: `${tomorrow}T10:00`, end: `${tomorrow}T11:30`, subject: 'TypeScript' },
-        { type: 'CustomActivity', start: `${tomorrow}T17:00`, end: `${tomorrow}T18:00`, activity: 'Chitarra', category: 'Musica', note: 'Esercizi di arpeggio' },
+        { id: crypto.randomUUID(), type: 'Study', start: `${tomorrow}T10:00`, end: `${tomorrow}T11:30`, subject: 'TypeScript' },
+        { id: crypto.randomUUID(), type: 'CustomActivity', start: `${tomorrow}T17:00`, end: `${tomorrow}T18:00`, activity: 'Chitarra', category: 'Musica', note: 'Esercizi di arpeggio' },
       ],
       extra: [
         { type: 'Reminder', date: tomorrow, time: '09:00', message: 'Organizzare la giornata' },

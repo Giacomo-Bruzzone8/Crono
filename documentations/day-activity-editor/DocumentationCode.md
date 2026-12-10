@@ -734,7 +734,8 @@ Returns `true` if `start` and `end` are different.
 private toEvent(value: ActivityFormValue): TimelineEvent
 {
   const note = value.note.trim();
-  const interval = { ...this.toDateTimes(value.start, value.end), ...(note ? { note } : {}) };
+  const id = this.editingEvent()?.id ?? crypto.randomUUID();
+  const interval = { id, ...this.toDateTimes(value.start, value.end), ...(note ? { note } : {}) };
   switch (value.type) {
     case 'Sleep': return { ...interval, type: 'Sleep', ...(value.dream.trim() ? { dream: value.dream.trim() } : {}) };
     case 'Work': return { ...interval, type: 'Work' };
@@ -759,13 +760,17 @@ before the overlap check.
 **How it works**
 1. `value` contains all the form fields (`ActivityFormValue`), including those
    of the other types, which are empty.
-2. `interval` gathers the common data: start and end including the date, calculated
-   by `toDateTimes` (see 5.16), and, if not empty, the note.
-3. The `switch` chooses the type and builds the final object:
+2. `id` identifies the activity. When editing, the original activity's one is
+   kept (`this.editingEvent()?.id`), so it stays the same activity; for a new
+   activity `editingEvent()` is `null`, `?.` returns `undefined` and `??` falls
+   back to `crypto.randomUUID()`, which creates a random, unique code.
+3. `interval` gathers the common data: the `id`, start and end including the date,
+   calculated by `toDateTimes` (see 5.16), and, if not empty, the note.
+4. The `switch` chooses the type and builds the final object:
    - `...interval` copies the common data;
    - `type` indicates the activity type;
    - only the fields of that type are added (e.g. `book` and `author` for `Reading`).
-4. All texts go through `trim()`, which removes spaces at the beginning and at the end.
+5. All texts go through `trim()`, which removes spaces at the beginning and at the end.
 
 **Notes**
 - The form `...(text ? { field: text } : {})` adds an optional field
@@ -775,8 +780,10 @@ before the overlap check.
   has already guaranteed that they are not empty (5.13).
 - The `default` should never be reached: it is a safety net in case
   an unexpected type arrives.
-- Looking ahead to a database: the object created is always new. When activities
-  have an `id`, an edit will have to keep the `id` of the original activity.
+- The object created is always new, but when editing it carries the same `id`
+  as the original: `save()` (5.9) puts it in place of the previous version.
+  The `id` will be used by the browser storage and, in the future, by the database
+  to know which activity to edit or delete.
 
 ### 5.16 — toDateTimes(start, end)
 
