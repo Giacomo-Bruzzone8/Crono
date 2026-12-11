@@ -5,10 +5,14 @@ import { parseDate } from '../functions/date-utils';
 // Chiave del cassetto del localStorage che contiene tutte le giornate.
 const STORAGE_KEY = 'crono-days';
 
-// Legge le giornate salvate nel localStorage; se il cassetto è vuoto parte senza giornate.
+// Legge le giornate salvate nel localStorage; se il cassetto è vuoto o illeggibile parte senza giornate.
 function loadDays(): Record<string, DayDetail> {
-  const saved = localStorage.getItem(STORAGE_KEY);
-  return saved === null ? {} : JSON.parse(saved);
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    return saved === null ? {} : JSON.parse(saved);
+  } catch {
+    return {};
+  }
 }
 
 @Injectable({ providedIn: 'root' })
