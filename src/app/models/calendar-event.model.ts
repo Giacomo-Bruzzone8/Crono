@@ -68,42 +68,55 @@ export interface CustomActivity extends Interval {
 //  NON-TIMED EVENTS
 // ===============================
 
+export interface ExtraBase
+{
+  id: string;    // identificativo unico, creato con crypto.randomUUID()
+}
+
 export type NonTimelineEvent =
   | Memo
   | Expense
   | Income
   | RecurringExpense
+  | RecurringIncome
   | Reminder;
 
 // NOTE BLOCK
-export interface Memo {
+export interface Memo extends ExtraBase {
   type: 'Memo';
   note: string;
 }
 
 // EXPENSE
-export interface Expense {
+export interface Expense extends ExtraBase {
   type: 'Expense';
   amountSpent: number;
   category: string;
 }
 
 // INCOME
-export interface Income {
+export interface Income extends ExtraBase {
   type: 'Income';
   amountReceived: number;
   category: string;
 }
 
 // RECURRING EXPENSE
-export interface RecurringExpense {
+export interface RecurringExpense extends ExtraBase {
   type: 'RecurringExpense';
   amountSpent: number;
   category: string;
 }
 
+// RECURRING INCOME
+export interface RecurringIncome extends ExtraBase {
+  type: 'RecurringIncome';
+  amountReceived: number;
+  category: string;
+}
+
 // SCHEDULED EVENT (non-timed)
-export interface Reminder {
+export interface Reminder extends ExtraBase {
   type: 'Reminder';
   date: string; // "2026-03-06"
   message: string;

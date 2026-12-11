@@ -91,6 +91,7 @@
     "Expense": "Expense",
     "Income": "Income",
     "RecurringExpense": "Recurring expense",
+    "RecurringIncome": "Recurring income",
     "Reminder": "Reminder"
   }
 }

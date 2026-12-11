@@ -375,7 +375,9 @@ extraDescription(event: NonTimelineEvent): string {
     case 'Expense':
     case 'RecurringExpense':
       return `${event.category} · ${this.formatAmount(event.amountSpent)}`;
-    case 'Income': return `${event.category} · ${this.formatAmount(event.amountReceived)}`;
+    case 'Income':
+    case 'RecurringIncome':
+      return `${event.category} · ${this.formatAmount(event.amountReceived)}`;
   }
 }
 ```
@@ -392,7 +394,7 @@ Lo `switch` sceglie il testo in base al tipo:
 - `Memo`: la nota;
 - `Reminder`: ora, messaggio e nota, solo quelli presenti, uniti da " · ";
 - `Expense` e `RecurringExpense`: categoria e importo speso;
-- `Income`: categoria e importo ricevuto.
+- `Income` e `RecurringIncome`: categoria e importo ricevuto.
 
 **Note**
 - Gli importi passano da `formatAmount` (4.12), che li scrive nel formato della lingua.

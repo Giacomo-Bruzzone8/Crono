@@ -105,7 +105,9 @@ export class DayDetailComponent {
       case 'Expense':
       case 'RecurringExpense':
         return `${event.category} · ${this.formatAmount(event.amountSpent)}`;
-      case 'Income': return `${event.category} · ${this.formatAmount(event.amountReceived)}`;
+      case 'Income':
+      case 'RecurringIncome':
+        return `${event.category} · ${this.formatAmount(event.amountReceived)}`;
     }
   }
 

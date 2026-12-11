@@ -91,6 +91,7 @@
     "Expense": "Spesa",
     "Income": "Entrata",
     "RecurringExpense": "Spesa ricorrente",
+    "RecurringIncome": "Entrata ricorrente",
     "Reminder": "Promemoria"
   }
 }
