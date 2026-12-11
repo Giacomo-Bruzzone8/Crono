@@ -44,7 +44,7 @@ src/app/
   ui/              components: calendar, navbar, circular-timeline, day-detail, day-activity-editor
   functions/       pure helpers (dates, day events, timeline portions)
   models/          data types and presentation (colors per activity type)
-  services/        StorageService (in memory, to be replaced by a database)
+  services/        StorageService (saves the days in the browser's localStorage)
   app.routes.ts    pages and addresses
 src/styles/_theme.scss   colors, pixel unit, shared mixins (surface, panel, pixel-button)
 public/img/        pixel-art images (logo, icons, flags, frames, stars, timeline dial)
@@ -155,7 +155,7 @@ src/app/
   ui/              componenti: calendar, navbar, circular-timeline, day-detail, day-activity-editor
   functions/       funzioni pure (date, attività del giorno, porzioni della timeline)
   models/          tipi dei dati e presentazione (colori per tipo di attività)
-  services/        StorageService (in memoria, sarà sostituito da un database)
+  services/        StorageService (salva le giornate nel localStorage del browser)
   app.routes.ts    pagine e indirizzi
 src/styles/_theme.scss   colori, unità pixel, mixin condivisi (surface, panel, pixel-button)
 public/img/        immagini in pixel art (logo, icone, bandiere, cornici, stelline, quadrante)

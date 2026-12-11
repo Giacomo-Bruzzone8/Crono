@@ -20,9 +20,9 @@ with its full date, and also says whether it is today or has recorded content.
   where an activity started the day before ends after midnight.
 
 ### Data
-The calendar only reads the days kept in memory by `StorageService`, which are
-lost when the app is reloaded; it never changes them. They will be saved in a
-database in the future.
+The calendar only reads the days that `StorageService` saves in the browser,
+which are kept when the app is reloaded; it never changes them. In the future
+they can also be saved in a database.
 
 Code details: [DocumentationCode.md](DocumentationCode.md)
 
@@ -51,8 +51,8 @@ contenuti registrati.
   oltre la mezzanotte.
 
 ### Dati
-Il calendario legge soltanto le giornate conservate in memoria da
-`StorageService`, che si perdono al ricaricamento dell'app; non le modifica
-mai. In futuro verranno salvate in un database.
+Il calendario legge soltanto le giornate che `StorageService` salva nel
+browser, che restano anche ricaricando l'app; non le modifica mai. In futuro
+potranno essere salvate anche in un database.
 
 Dettagli del codice: [DocumentazioneDelCodice.md](DocumentazioneDelCodice.md)

@@ -21,8 +21,8 @@ Every activity has a start, an end and an optional note. Fields marked * are req
 - **Custom activity**: activity*, category
 
 ### Data
-Activities are kept in memory by `StorageService` and are lost when the app is
-reloaded. They will be saved in a database in the future.
+Activities are saved in the browser by `StorageService` and are kept when the
+app is reloaded. In the future they can also be saved in a database.
 
 Code details: [DocumentationCode.md](DocumentationCode.md)
 
@@ -49,7 +49,7 @@ Ogni attività ha un inizio, una fine e una nota facoltativa. I campi con * sono
 - **Attività personalizzata**: attività*, categoria
 
 ### Dati
-Le attività sono conservate in memoria da `StorageService` e si perdono al
-ricaricamento dell'app. In futuro verranno salvate in un database.
+Le attività sono salvate nel browser da `StorageService` e restano anche
+ricaricando l'app. In futuro potranno essere salvate anche in un database.
 
 Dettagli del codice: [DocumentazioneDelCodice.md](DocumentazioneDelCodice.md)
