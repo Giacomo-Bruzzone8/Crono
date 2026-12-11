@@ -72,12 +72,4 @@ export class StorageService {
     const savedDay = structuredClone(day);
     this.daysState.update(days => ({ ...days, [savedDay.date]: savedDay }));
   }
-
-  removeDay(date: string): void {
-    this.daysState.update(days => {
-      const updatedDays = { ...days };
-      delete updatedDays[date];
-      return updatedDays;
-    });
-  }
 }
