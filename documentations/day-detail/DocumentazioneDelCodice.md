@@ -373,11 +373,8 @@ extraDescription(event: NonTimelineEvent): string {
     case 'Memo': return event.note;
     case 'Reminder': return [event.time, event.message, event.note].filter(Boolean).join(' · ');
     case 'Expense':
-    case 'RecurringExpense':
-      return `${event.category} · ${this.formatAmount(event.amountSpent)}`;
     case 'Income':
-    case 'RecurringIncome':
-      return `${event.category} · ${this.formatAmount(event.amountReceived)}`;
+      return `${event.category} · ${this.formatAmount(event.amount)}`;
   }
 }
 ```
@@ -393,8 +390,7 @@ Dal template, sotto il titolo di ogni voce del pannello "Note e altre informazio
 Lo `switch` sceglie il testo in base al tipo:
 - `Memo`: la nota;
 - `Reminder`: ora, messaggio e nota, solo quelli presenti, uniti da " · ";
-- `Expense` e `RecurringExpense`: categoria e importo speso;
-- `Income` e `RecurringIncome`: categoria e importo ricevuto.
+- `Expense` e `Income`: categoria e importo.
 
 **Note**
 - Gli importi passano da `formatAmount` (4.12), che li scrive nel formato della lingua.

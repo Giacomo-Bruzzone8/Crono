@@ -103,11 +103,8 @@ export class DayDetailComponent {
       case 'Memo': return event.note;
       case 'Reminder': return [event.time, event.message, event.note].filter(Boolean).join(' · ');
       case 'Expense':
-      case 'RecurringExpense':
-        return `${event.category} · ${this.formatAmount(event.amountSpent)}`;
       case 'Income':
-      case 'RecurringIncome':
-        return `${event.category} · ${this.formatAmount(event.amountReceived)}`;
+        return `${event.category} · ${this.formatAmount(event.amount)}`;
     }
   }
 

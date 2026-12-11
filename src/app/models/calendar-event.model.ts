@@ -77,8 +77,6 @@ export type NonTimelineEvent =
   | Memo
   | Expense
   | Income
-  | RecurringExpense
-  | RecurringIncome
   | Reminder;
 
 // NOTE BLOCK
@@ -90,35 +88,20 @@ export interface Memo extends ExtraBase {
 // EXPENSE
 export interface Expense extends ExtraBase {
   type: 'Expense';
-  amountSpent: number;
+  amount: number;
   category: string;
 }
 
 // INCOME
 export interface Income extends ExtraBase {
   type: 'Income';
-  amountReceived: number;
-  category: string;
-}
-
-// RECURRING EXPENSE
-export interface RecurringExpense extends ExtraBase {
-  type: 'RecurringExpense';
-  amountSpent: number;
-  category: string;
-}
-
-// RECURRING INCOME
-export interface RecurringIncome extends ExtraBase {
-  type: 'RecurringIncome';
-  amountReceived: number;
+  amount: number;
   category: string;
 }
 
 // SCHEDULED EVENT (non-timed)
 export interface Reminder extends ExtraBase {
   type: 'Reminder';
-  date: string; // "2026-03-06"
   message: string;
   time?: string;
   note?: string;
