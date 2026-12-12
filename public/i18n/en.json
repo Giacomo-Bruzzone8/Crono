@@ -82,7 +82,14 @@
   },
   "DayExtraEditor": {
     "Manage": "Expenses, notes and other info",
-    "Close": "Close window"
+    "Close": "Close window",
+    "Add": "Add entry",
+    "Type": "Entry type",
+    "Amount": "Amount (€)",
+    "Category": "Category",
+    "Message": "Message",
+    "Time": "Time",
+    "Note": "Note"
   },
   "EventTypes": {
     "Sleep": "Sleep",

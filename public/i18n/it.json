@@ -82,7 +82,14 @@
   },
   "DayExtraEditor": {
     "Manage": "Spese, note e altre info",
-    "Close": "Chiudi finestra"
+    "Close": "Chiudi finestra",
+    "Add": "Aggiungi voce",
+    "Type": "Tipo di voce",
+    "Amount": "Importo (€)",
+    "Category": "Categoria",
+    "Message": "Messaggio",
+    "Time": "Ora",
+    "Note": "Nota"
   },
   "EventTypes": {
     "Sleep": "Sonno",

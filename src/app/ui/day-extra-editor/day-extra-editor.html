@@ -9,5 +9,30 @@
       </div>
       <button #closeButton type="button" class="close-button" (click)="close()" [attr.aria-label]="'DayExtraEditor.Close' | translate"></button>
     </header>
+
+    <form [formGroup]="form" novalidate>
+      <h3>{{ 'DayExtraEditor.Add' | translate }}</h3>
+
+      <label>
+        {{ 'DayExtraEditor.Type' | translate }}
+        <select formControlName="type">
+          @for (type of types; track type) {
+            <option [value]="type">{{ 'EventTypes.' + type | translate }}</option>
+          }
+        </select>
+      </label>
+
+      @if (selectedType() === 'Expense' || selectedType() === 'Income') {
+        <label>{{ 'DayExtraEditor.Amount' | translate }}<input type="number" inputmode="decimal" step="0.01" formControlName="amount" aria-required="true"></label>
+        <label>{{ 'DayExtraEditor.Category' | translate }}<input formControlName="category" aria-required="true"></label>
+      }
+      @if (selectedType() === 'Reminder') {
+        <label>{{ 'DayExtraEditor.Message' | translate }}<input formControlName="message" aria-required="true"></label>
+        <label>{{ 'DayExtraEditor.Time' | translate }}<input type="time" formControlName="time"></label>
+      }
+      @if (selectedType() === 'Memo' || selectedType() === 'Reminder') {
+        <label>{{ 'DayExtraEditor.Note' | translate }}<textarea formControlName="note" rows="3" [attr.aria-required]="selectedType() === 'Memo' ? 'true' : null"></textarea></label>
+      }
+    </form>
   </section>
 </div>
