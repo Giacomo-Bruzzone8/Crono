@@ -89,7 +89,13 @@
     "Category": "Category",
     "Message": "Message",
     "Time": "Time",
-    "Note": "Note"
+    "Note": "Note",
+    "Edit": "Edit entry",
+    "Save": "Save",
+    "ClearForm": "Clear form",
+    "RequiredFields": "Complete the required fields.",
+    "Added": "Entry added.",
+    "Updated": "Entry updated."
   },
   "EventTypes": {
     "Sleep": "Sleep",

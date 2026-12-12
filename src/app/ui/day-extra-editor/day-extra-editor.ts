@@ -1,9 +1,10 @@
-import { Component, ElementRef, HostListener, ViewChild, computed, input, output, signal } from '@angular/core';
+import { Component, ElementRef, HostListener, ViewChild, computed, inject, input, output, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 import { formatDate } from '../../functions/date-utils';
 import { NonTimelineEvent } from '../../models/calendar-event.model';
+import { StorageService } from '../../services/storage.service';
 
 // Campi del form che alcuni tipi di voce rendono obbligatori.
 type RequiredField = 'note' | 'amount' | 'category' | 'message';
@@ -26,6 +27,7 @@ const REQUIRED_FIELDS = Object.values(REQUIRED_BY_TYPE).flat();
   styleUrl: './day-extra-editor.scss',
 })
 export class DayExtraEditor {
+  private readonly storage = inject(StorageService);
   readonly date = input.required<Date>();
   readonly closed = output<void>();
 
@@ -42,13 +44,21 @@ export class DayExtraEditor {
   });
 
   readonly selectedType = signal<NonTimelineEvent['type']>('Memo');
+  readonly editingExtra = signal<NonTimelineEvent | null>(null);
+  readonly invalidFields = signal(false);
+  readonly savedMessage = signal<string | null>(null);
 
   // Mostra i campi del tipo scelto e ne aggiorna le regole di validazione.
+  // Appena si modifica un campo, nasconde i messaggi dell'ultimo salvataggio.
   constructor()
   {
     this.form.controls.type.valueChanges.pipe(takeUntilDestroyed()).subscribe(type => {
       this.selectedType.set(type);
       this.updateRequiredFields(type);
+    });
+    this.form.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.invalidFields.set(false);
+      this.savedMessage.set(null);
     });
     this.updateRequiredFields(this.form.controls.type.value);
   }
@@ -77,6 +87,57 @@ export class DayExtraEditor {
   close(): void
   {
     this.closed.emit();
+  }
+
+  // Svuota il form ed esce dalla modifica, tenendo il tipo scelto.
+  resetForm(): void
+  {
+    this.editingExtra.set(null);
+    this.invalidFields.set(false);
+    this.form.reset({ type: this.form.controls.type.value });
+  }
+
+  // Aggiunge la voce, o sostituisce quella in modifica, lasciando invariate le attività con orario.
+  save(): void
+  {
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      this.invalidFields.set(true);
+      return;
+    }
+
+    const day = this.dateKey();
+    const current = this.storage.getDay(day);
+    const editing = this.editingExtra();
+    const extra = this.toExtra();
+    const list = editing
+      ? (current?.extra ?? []).map(item => item.id === editing.id ? extra : item)
+      : [...(current?.extra ?? []), extra];
+
+    this.storage.saveDay({
+      id: current?.id ?? `day-${day}`,
+      date: day,
+      timeline: current?.timeline ?? [],
+      extra: list,
+    });
+    this.resetForm();
+    this.savedMessage.set(editing ? 'DayExtraEditor.Updated' : 'DayExtraEditor.Added');
+    setTimeout(() => this.savedMessage.set(null), 2500);
+  }
+
+  // Trasforma i valori del form nella voce del tipo scelto; i campi facoltativi vuoti non vengono salvati.
+  private toExtra(): NonTimelineEvent
+  {
+    const value = this.form.getRawValue();
+    const id = this.editingExtra()?.id ?? crypto.randomUUID();
+    const note = value.note.trim();
+    switch (value.type) {
+      case 'Memo': return { id, type: 'Memo', note };
+      case 'Expense':
+      case 'Income': return { id, type: value.type, amount: value.amount ?? 0, category: value.category.trim() };
+      case 'Reminder': return { id, type: 'Reminder', message: value.message.trim(),
+        ...(value.time ? { time: value.time } : {}), ...(note ? { note } : {}) };
+    }
   }
 
   // Applica le regole del tipo scelto: obbligatori i suoi campi, liberi gli altri.

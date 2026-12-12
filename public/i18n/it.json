@@ -89,7 +89,13 @@
     "Category": "Categoria",
     "Message": "Messaggio",
     "Time": "Ora",
-    "Note": "Nota"
+    "Note": "Nota",
+    "Edit": "Modifica voce",
+    "Save": "Salva",
+    "ClearForm": "Pulisci modulo",
+    "RequiredFields": "Compila i campi obbligatori.",
+    "Added": "Voce aggiunta.",
+    "Updated": "Voce modificata."
   },
   "EventTypes": {
     "Sleep": "Sonno",
