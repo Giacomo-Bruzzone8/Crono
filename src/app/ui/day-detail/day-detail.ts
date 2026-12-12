@@ -5,7 +5,7 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import dayjs from 'dayjs';
 import 'dayjs/locale/it';
 import 'dayjs/locale/en';
-import { TimelineEvent, NonTimelineEvent } from '../../models/calendar-event.model';
+import { TimelineEvent } from '../../models/calendar-event.model';
 import { EVENT_COLORS, eventTitle, extraAmount, extraDetails } from '../../models/event-presentation';
 import { dayEventPortions, EventPortion } from '../../functions/timeline-portions';
 import { formatDate, parseDate } from '../../functions/date-utils';
@@ -56,6 +56,8 @@ export class DayDetailComponent {
 
   eventColors = EVENT_COLORS;
   activityTitle = eventTitle;
+  extraAmount = extraAmount;
+  extraDetails = extraDetails;
 
   // 4.6
   constructor(private translate: TranslateService) {
@@ -106,11 +108,5 @@ export class DayDetailComponent {
     if (event.type === 'CustomActivity' && event.category) details.push(event.category);
     if (event.note) details.push(event.note);
     return details.filter(Boolean).join(' · ');
-  }
-
-  // 4.11
-  extraDescription(event: NonTimelineEvent): string {
-    const amount = event.type === 'Expense' || event.type === 'Income' ? extraAmount(event, this.currentLang()) : '';
-    return [amount, extraDetails(event)].filter(Boolean).join(' · ');
   }
 }

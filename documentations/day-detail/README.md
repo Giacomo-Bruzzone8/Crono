@@ -22,7 +22,8 @@ the focus back to the button that opened it.
   type, duration and details, plus a summary of how many activities and
   minutes have been recorded.
 - **Expenses, notes and other info**: reminders, notes, expenses and incomes
-  of the day, which have no time range.
+  of the day, which have no time range, each with the icon of its type and,
+  for expenses and incomes, the amount with its sign.
 
 ### Data
 The page only reads the days from `StorageService`, which saves them in the
@@ -57,7 +58,8 @@ finestra, il focus torna sul pulsante che l'ha aperta.
   il tipo, la durata e i dettagli, più un riepilogo di quante attività e
   quanti minuti sono stati registrati.
 - **Spese, note e altre info**: promemoria, note, spese ed entrate del giorno,
-  che non hanno una fascia oraria.
+  che non hanno una fascia oraria, ognuna con l'icona del suo tipo e, per spese
+  ed entrate, l'importo con il segno.
 
 ### Dati
 La pagina legge soltanto le giornate da `StorageService`, che le salva nel

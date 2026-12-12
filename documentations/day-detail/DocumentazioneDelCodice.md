@@ -53,7 +53,7 @@ salvataggio, perché legge le giornate da `StorageService` tramite signal.
 | Import | Da dove | A cosa serve qui |
 |---|---|---|
 | `TimelineEvent`, `NonTimelineEvent` | `models/calendar-event.model` | Tipi delle attività con orario e delle informazioni senza orario. |
-| `EVENT_COLORS`, `eventTitle`, `extraAmount`, `extraDetails` | `models/event-presentation` | Colore di ogni tipo di attività e titolo da mostrare nell'elenco (`eventColors`, `activityTitle`); importo con segno e dettagli delle informazioni senza orario (4.11). |
+| `EVENT_COLORS`, `eventTitle`, `extraAmount`, `extraDetails` | `models/event-presentation` | Colore di ogni tipo di attività e titolo da mostrare nell'elenco (`eventColors`, `activityTitle`); importo con segno e dettagli delle informazioni senza orario (`extraAmount`, `extraDetails`), usati dal template. |
 | `dayEventPortions`, `EventPortion` | `functions/timeline-portions` | Taglia le attività ai confini del giorno mostrato, in porzioni; `EventPortion` è il tipo di una porzione. |
 | `formatDate`, `parseDate` | `functions/date-utils` | Trasformano una data nel testo `YYYY-MM-DD` e viceversa, controllando che sia valida. |
 | `eventsOnDay` | `functions/day-events` | Restituisce le attività del giorno, incluse quelle iniziate il giorno prima. |
@@ -377,30 +377,3 @@ solo se il testo non è vuoto.
   per esempio la materia per `Study` o il libro per `Reading`. Il titolo lo scrive
   `activityTitle`, cioè `eventTitle` di `models/event-presentation`.
 - `Work` e `FreeTime` hanno solo la nota.
-
-### 4.11 — extraDescription(event)
-
-```ts
-extraDescription(event: NonTimelineEvent): string {
-  const amount = event.type === 'Expense' || event.type === 'Income' ? extraAmount(event, this.currentLang()) : '';
-  return [amount, extraDetails(event)].filter(Boolean).join(' · ');
-}
-```
-
-**Scopo**
-Restituisce il testo da mostrare per un'informazione senza orario, in base al suo
-tipo (es. "09:00 · Organizzare la giornata" per un promemoria, "+ 50,00 € · Rimborso" per un'entrata).
-
-**Quando viene chiamato**
-Dal template, sotto il titolo di ogni voce del pannello "Spese, note e altre info".
-
-**Come funziona**
-1. Per spese ed entrate, `extraAmount` scrive l'importo in euro nel formato della lingua
-   attuale, con il segno − per le spese e + per le entrate; per gli altri tipi l'importo è vuoto.
-2. `extraDetails` restituisce i dettagli del tipo (nota, promemoria o categoria).
-3. `filter(Boolean)` scarta le parti vuote e `join(' · ')` unisce le altre.
-
-**Note**
-- `extraAmount` ed `extraDetails` stanno in `models/event-presentation` e sono usate anche
-  dalla finestra `DayExtraEditor`: pagina e finestra descrivono le voci allo stesso modo.
-- Il segno distingue una spesa da un'entrata anche senza leggere il titolo della voce.

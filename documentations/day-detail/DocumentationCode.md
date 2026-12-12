@@ -53,7 +53,7 @@ It is designed to be usable with the keyboard and with a screen reader.
 | Import | From | What it is used for here |
 |---|---|---|
 | `TimelineEvent`, `NonTimelineEvent` | `models/calendar-event.model` | Types of the timed activities and of the information without a time. |
-| `EVENT_COLORS`, `eventTitle`, `extraAmount`, `extraDetails` | `models/event-presentation` | Colour of each activity type and title to show in the list (`eventColors`, `activityTitle`); signed amount and details of the information without a time (4.11). |
+| `EVENT_COLORS`, `eventTitle`, `extraAmount`, `extraDetails` | `models/event-presentation` | Colour of each activity type and title to show in the list (`eventColors`, `activityTitle`); signed amount and details of the information without a time (`extraAmount`, `extraDetails`), used by the template. |
 | `dayEventPortions`, `EventPortion` | `functions/timeline-portions` | Cuts the activities at the boundaries of the day shown, into portions; `EventPortion` is the type of a portion. |
 | `formatDate`, `parseDate` | `functions/date-utils` | Turn a date into the `YYYY-MM-DD` text and back, checking that it is valid. |
 | `eventsOnDay` | `functions/day-events` | Returns the activities of the day, including those started the day before. |
@@ -377,30 +377,3 @@ only if the text is not empty.
   for example the subject for `Study` or the book for `Reading`. The title is written by
   `activityTitle`, that is `eventTitle` from `models/event-presentation`.
 - `Work` and `FreeTime` only have the note.
-
-### 4.11 — extraDescription(event)
-
-```ts
-extraDescription(event: NonTimelineEvent): string {
-  const amount = event.type === 'Expense' || event.type === 'Income' ? extraAmount(event, this.currentLang()) : '';
-  return [amount, extraDetails(event)].filter(Boolean).join(' · ');
-}
-```
-
-**Purpose**
-Returns the text to show for a piece of information without a time, depending on its
-type (e.g. "09:00 · Plan the day" for a reminder, "+ €50.00 · Refund" for an income).
-
-**When it is called**
-From the template, under the title of each item of the "Expenses, notes and other info" panel.
-
-**How it works**
-1. For expenses and incomes, `extraAmount` writes the amount in euros in the format of the current
-   language, with the sign − for expenses and + for incomes; for the other types the amount is empty.
-2. `extraDetails` returns the details of the type (note, reminder or category).
-3. `filter(Boolean)` drops the empty parts and `join(' · ')` joins the others.
-
-**Notes**
-- `extraAmount` and `extraDetails` live in `models/event-presentation` and are also used
-  by the `DayExtraEditor` window: page and window describe the entries the same way.
-- The sign tells an expense from an income even without reading the title of the entry.

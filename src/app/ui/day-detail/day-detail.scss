@@ -82,7 +82,24 @@ h3 { margin: 0; font-size: 1rem; }
   padding-left: calc(var(--icon-pixel) * 8);
 }
 .activity-header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
-.activity p, .extra-list p { margin: 8px 0 0; overflow-wrap: anywhere; }
+.activity p { margin: 8px 0 0; overflow-wrap: anywhere; }
+// Voci senza orario: tessera grigia con l'icona del tipo, come nella finestra degli extra.
+.extra-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: calc(var(--icon-pixel) * 5);
+  background-color: #f4f4f4;
+  box-shadow: inset 0 calc(var(--icon-pixel) * -1) 0 #94b0c2;
+  overflow-wrap: anywhere;
+
+  // Icone 16×16 ingrandite di un numero intero di volte, come quelle della navbar.
+  img { display: block; width: calc(var(--icon-pixel) * 16); image-rendering: pixelated; }
+}
+// Importo: rosso per le spese, verde acqua per le entrate (oltre al segno − / +).
+.amount { color: var(--danger-color); }
+.amount.income { color: var(--success-color); }
 .activity-header span { font-variant-numeric: tabular-nums; }
 .empty-state { margin: 0; line-height: 1.6; }
 .day-nav { display: flex; justify-content: space-between; gap: 16px; margin-top: 12px; }

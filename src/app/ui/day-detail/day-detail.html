@@ -57,10 +57,14 @@
     <section class="extra-panel">
       <h2>{{ 'DayDetailComponent.Extra' | translate }}</h2>
       <ul class="extra-list">
-        @for (item of extra(); track $index) {
-          <li>
+        @for (item of extra(); track item.id) {
+          <li class="extra-item">
+            <img [src]="'/img/extra-icons/' + item.type.toLowerCase() + '.png'" alt="">
             <h3>{{ 'EventTypes.' + item.type | translate }}</h3>
-            <p>{{ extraDescription(item) }}</p>
+            @if (item.type === 'Expense' || item.type === 'Income') {
+              <span class="amount" [class.income]="item.type === 'Income'">{{ extraAmount(item, currentLang()) }}</span>
+            }
+            <span>{{ extraDetails(item) }}</span>
           </li>
         } @empty {
           <li class="empty-state">{{ 'DayDetailComponent.EmptyExtra' | translate }}</li>
