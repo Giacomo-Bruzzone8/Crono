@@ -1,0 +1,13 @@
+<div class="editor-overlay" (click)="close()">
+  <section class="editor-window" role="dialog" aria-modal="true"
+    [attr.aria-label]="'DayExtraEditor.Manage' | translate" (click)="$event.stopPropagation()"
+    (keydown.tab)="trapFocus($event)" (keydown.shift.tab)="trapFocus($event)">
+    <header class="window-header">
+      <div>
+        <h2>{{ 'DayExtraEditor.Manage' | translate }}</h2>
+        <p>{{ dateKey() }}</p>
+      </div>
+      <button #closeButton type="button" class="close-button" (click)="close()" [attr.aria-label]="'DayExtraEditor.Close' | translate"></button>
+    </header>
+  </section>
+</div>

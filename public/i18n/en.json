@@ -39,6 +39,7 @@
     "EmptyActivities": "No activities recorded for this day.",
     "EmptyExtra": "No additional information recorded for this day.",
     "ManageActivities": "Timed activities",
+    "ManageExtra": "Expenses, notes and other info",
     "DayNavigation": "Nearby days",
     "PreviousDay": "Previous day: {{date}}",
     "NextDay": "Next day: {{date}}"
@@ -78,6 +79,10 @@
     "PreviousDayTime": "{{time}} (Previous day)",
     "NextDayTime": "{{time}} (Next day)",
     "MidnightHint": "To start an activity at midnight (24:00), open the next day and enter it with a start time of 00:00."
+  },
+  "DayExtraEditor": {
+    "Manage": "Expenses, notes and other info",
+    "Close": "Close window"
   },
   "EventTypes": {
     "Sleep": "Sleep",

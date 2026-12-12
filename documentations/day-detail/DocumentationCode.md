@@ -10,7 +10,8 @@ It contains three panels: the circular timeline (component `CircularTimeline`),
 the list of timed activities and the list of information without a time.
 Activities that continue past midnight appear on both days,
 limited to the hours of the day shown.
-The button under the date opens the activity window (`DayActivityEditor`):
+The buttons under the date open the activity window (`DayActivityEditor`) and the window
+of expenses, notes and other information (`DayExtraEditor`):
 the page does not change the data directly, but it updates by itself after every
 save, because it reads the days from `StorageService` through signals.
 It is designed to be usable with the keyboard and with a screen reader.
@@ -59,6 +60,7 @@ It is designed to be usable with the keyboard and with a screen reader.
 | `StorageService` | `services/storage.service` | Provides the saved days. |
 | `CircularTimeline` | `ui/circular-timeline` | Component that draws the circular timeline of the day. |
 | `DayActivityEditor` | `ui/day-activity-editor` | Window to add, edit and delete the activities of the day. |
+| `DayExtraEditor` | `ui/day-extra-editor` | Window to add, edit and delete the expenses, notes and other information of the day. |
 
 ## 3. Code blocks
 
@@ -246,7 +248,7 @@ Only once, by Angular, when the page is created.
 - The texts translated with the `translate` pipe (panel titles, messages) update
   by themselves; `currentLang` is needed only for what `dayjs` or `Intl.NumberFormat` write.
 
-### 4.7 — openActivityEditor() / closeActivityEditor()
+### 4.7 — opening and closing the windows
 
 ```ts
 openActivityEditor(): void {
@@ -258,22 +260,33 @@ closeActivityEditor(): void {
   // Accessibilità: riporta il focus sul pulsante che ha aperto la finestra, così chi usa uno screen reader riprende da lì.
   document.querySelector<HTMLElement>('.manage-activities')?.focus();
 }
+
+openExtraEditor(): void {
+  this.extraEditorOpen.set(true);
+}
+
+closeExtraEditor(): void {
+  this.extraEditorOpen.set(false);
+  document.querySelector<HTMLElement>('.manage-extra')?.focus();
+}
 ```
 
 **Purpose**
-They open and close the activity window (`DayActivityEditor`) of the day shown.
+They open and close the two windows of the day shown: the activity window
+(`DayActivityEditor`) and the window of expenses, notes and other information (`DayExtraEditor`).
 
 **When it is called**
-- `openActivityEditor`: from the template, with the button under the date (class `manage-activities`);
-- `closeActivityEditor`: from the template, when the window emits `closed`
+- `openActivityEditor` and `openExtraEditor`: from the template, with the two buttons under the date
+  (classes `manage-activities` and `manage-extra`);
+- `closeActivityEditor` and `closeExtraEditor`: from the template, when the window emits `closed`
   (× button, Esc or click on the background).
 
 **How it works**
-1. `editorOpen` tells whether the window is open: in the template
-   `@if (editorOpen())` creates or removes it.
-2. The window receives the page day with `[date]="date()"`.
-3. On closing, `editorOpen` goes back to `false` and the focus returns to the button
-   with class `manage-activities`.
+1. `editorOpen` and `extraEditorOpen` tell whether each window is open: in the template
+   `@if (editorOpen())` and `@if (extraEditorOpen())` create or remove it.
+2. Each window receives the page day with `[date]="date()"`.
+3. On closing, the signal goes back to `false` and the focus returns to the button that opened
+   the window (class `manage-activities` or `manage-extra`).
 
 **Notes**
 - Accessibility: without point 3, closing the window would lose the focus and

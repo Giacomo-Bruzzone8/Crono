@@ -13,11 +13,12 @@ import { eventsOnDay } from '../../functions/day-events';
 import { StorageService } from '../../services/storage.service';
 import { CircularTimeline } from '../circular-timeline/circular-timeline';
 import { DayActivityEditor } from '../day-activity-editor/day-activity-editor';
+import { DayExtraEditor } from '../day-extra-editor/day-extra-editor';
 
 @Component({
   selector: 'app-day-detail',
   standalone: true,
-  imports: [RouterLink, TranslateModule, CircularTimeline, DayActivityEditor],
+  imports: [RouterLink, TranslateModule, CircularTimeline, DayActivityEditor, DayExtraEditor],
   templateUrl: './day-detail.html',
   styleUrl: './day-detail.scss',
 })
@@ -33,6 +34,7 @@ export class DayDetailComponent {
   // SIGNAL
   currentLang = signal<string>('en');
   editorOpen = signal(false);
+  extraEditorOpen = signal(false);
 
   // COMPUTED SIGNAL
   // 4.2
@@ -72,6 +74,15 @@ export class DayDetailComponent {
     this.editorOpen.set(false);
     // Accessibilità: riporta il focus sul pulsante che ha aperto la finestra, così chi usa uno screen reader riprende da lì.
     document.querySelector<HTMLElement>('.manage-activities')?.focus();
+  }
+
+  openExtraEditor(): void {
+    this.extraEditorOpen.set(true);
+  }
+
+  closeExtraEditor(): void {
+    this.extraEditorOpen.set(false);
+    document.querySelector<HTMLElement>('.manage-extra')?.focus();
   }
 
   // 4.8

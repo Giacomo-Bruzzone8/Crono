@@ -10,7 +10,8 @@ Contiene tre pannelli: la timeline circolare (componente `CircularTimeline`),
 l'elenco delle attività con orario e l'elenco delle informazioni senza orario.
 Le attività che proseguono oltre la mezzanotte compaiono in entrambi i giorni,
 limitate alle ore del giorno mostrato.
-Il pulsante sotto la data apre la finestra delle attività (`DayActivityEditor`):
+I pulsanti sotto la data aprono la finestra delle attività (`DayActivityEditor`) e quella
+di spese, note e altre informazioni (`DayExtraEditor`):
 la pagina non modifica direttamente i dati, ma si aggiorna da sola dopo ogni
 salvataggio, perché legge le giornate da `StorageService` tramite signal.
 È pensata per essere usabile da tastiera e con screen reader.
@@ -59,6 +60,7 @@ salvataggio, perché legge le giornate da `StorageService` tramite signal.
 | `StorageService` | `services/storage.service` | Fornisce le giornate salvate. |
 | `CircularTimeline` | `ui/circular-timeline` | Componente che disegna la timeline circolare della giornata. |
 | `DayActivityEditor` | `ui/day-activity-editor` | Finestra per aggiungere, modificare ed eliminare le attività del giorno. |
+| `DayExtraEditor` | `ui/day-extra-editor` | Finestra per aggiungere, modificare ed eliminare spese, note e altre informazioni del giorno. |
 
 ## 3. Blocchi di codice
 
@@ -246,7 +248,7 @@ Una sola volta, da Angular, quando la pagina viene creata.
 - I testi tradotti con il pipe `translate` (titoli dei pannelli, messaggi) si aggiornano
   da soli; `currentLang` serve solo a ciò che scrive `dayjs` o `Intl.NumberFormat`.
 
-### 4.7 — openActivityEditor() / closeActivityEditor()
+### 4.7 — apertura e chiusura delle finestre
 
 ```ts
 openActivityEditor(): void {
@@ -258,22 +260,33 @@ closeActivityEditor(): void {
   // Accessibilità: riporta il focus sul pulsante che ha aperto la finestra, così chi usa uno screen reader riprende da lì.
   document.querySelector<HTMLElement>('.manage-activities')?.focus();
 }
+
+openExtraEditor(): void {
+  this.extraEditorOpen.set(true);
+}
+
+closeExtraEditor(): void {
+  this.extraEditorOpen.set(false);
+  document.querySelector<HTMLElement>('.manage-extra')?.focus();
+}
 ```
 
 **Scopo**
-Aprono e chiudono la finestra delle attività (`DayActivityEditor`) del giorno mostrato.
+Aprono e chiudono le due finestre del giorno mostrato: quella delle attività
+(`DayActivityEditor`) e quella di spese, note e altre informazioni (`DayExtraEditor`).
 
 **Quando viene chiamato**
-- `openActivityEditor`: dal template, con il pulsante sotto la data (classe `manage-activities`);
-- `closeActivityEditor`: dal template, quando la finestra emette `closed`
+- `openActivityEditor` e `openExtraEditor`: dal template, con i due pulsanti sotto la data
+  (classi `manage-activities` e `manage-extra`);
+- `closeActivityEditor` e `closeExtraEditor`: dal template, quando la finestra emette `closed`
   (pulsante ×, Esc o clic sullo sfondo).
 
 **Come funziona**
-1. `editorOpen` dice se la finestra è aperta: nel template
-   `@if (editorOpen())` la crea o la rimuove.
-2. La finestra riceve il giorno della pagina con `[date]="date()"`.
-3. Alla chiusura, `editorOpen` torna a `false` e il focus torna sul pulsante
-   con classe `manage-activities`.
+1. `editorOpen` ed `extraEditorOpen` dicono se ciascuna finestra è aperta: nel template
+   `@if (editorOpen())` e `@if (extraEditorOpen())` la creano o la rimuovono.
+2. Ogni finestra riceve il giorno della pagina con `[date]="date()"`.
+3. Alla chiusura, il signal torna a `false` e il focus torna sul pulsante che ha aperto
+   la finestra (classe `manage-activities` o `manage-extra`).
 
 **Note**
 - Accessibilità: senza il punto 3, chiudendo la finestra il focus andrebbe perso e

@@ -20,6 +20,7 @@
     </nav>
     <div class="day-actions">
       <button type="button" class="manage-activities" (click)="openActivityEditor()">{{ 'DayDetailComponent.ManageActivities' | translate }}</button>
+      <button type="button" class="manage-extra" (click)="openExtraEditor()">{{ 'DayDetailComponent.ManageExtra' | translate }}</button>
     </div>
   </header>
 
@@ -71,4 +72,8 @@
 
 @if (editorOpen()) {
   <app-day-activity-editor [date]="date()" (closed)="closeActivityEditor()" />
+}
+
+@if (extraEditorOpen()) {
+  <app-day-extra-editor [date]="date()" (closed)="closeExtraEditor()" />
 }

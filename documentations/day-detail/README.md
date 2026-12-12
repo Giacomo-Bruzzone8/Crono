@@ -6,14 +6,15 @@
 `DayDetail` is the page of a single day, opened by selecting a day in the
 calendar (address `/day/YYYY-MM-DD`; `/day` opens today). It shows the date
 and the weekday, marks today, and links to the previous and next day.
-The button under the date opens the window to manage the timed activities
-of the day; after saving, the page updates straight away.
+The buttons under the date open the windows to manage the timed activities
+and the expenses, notes and other information of the day; after saving, the
+page updates straight away.
 An activity that continues past midnight appears on both days, each time
 limited to the hours of the day shown.
 "‹ Calendar" returns to the calendar on the month of the day shown.
 The page can be used entirely with the keyboard and with a screen reader:
-the day links are read with their full date, and closing the activity
-window brings the focus back to the button that opened it.
+the day links are read with their full date, and closing a window brings
+the focus back to the button that opened it.
 
 ### What it shows
 - **Timeline**: the circular timeline of the day, split into day and night.
@@ -40,14 +41,15 @@ Code details: [DocumentationCode.md](DocumentationCode.md)
 giorno nel calendario (indirizzo `/day/YYYY-MM-DD`; `/day` apre oggi).
 Mostra la data e il giorno della settimana, segnala se è oggi e collega
 al giorno precedente e successivo.
-Il pulsante sotto la data apre la finestra per gestire le attività con
-orario del giorno; dopo il salvataggio la pagina si aggiorna subito.
+I pulsanti sotto la data aprono le finestre per gestire le attività con
+orario e le spese, note e altre informazioni del giorno; dopo il
+salvataggio la pagina si aggiorna subito.
 Un'attività che prosegue oltre la mezzanotte compare in entrambi i giorni,
 ogni volta limitata alle ore del giorno mostrato.
 "‹ Calendario" riporta al calendario sul mese del giorno mostrato.
 La pagina è utilizzabile interamente da tastiera e con screen reader:
-i link ai giorni vengono letti con la data completa e, chiudendo la
-finestra delle attività, il focus torna sul pulsante che l'ha aperta.
+i link ai giorni vengono letti con la data completa e, chiudendo una
+finestra, il focus torna sul pulsante che l'ha aperta.
 
 ### Cosa mostra
 - **Timeline**: la timeline circolare della giornata, divisa tra giorno e notte.
