@@ -1,5 +1,5 @@
-<div class="activity-editor-overlay" (click)="close()">
-  <section class="activity-editor-window" role="dialog" aria-modal="true"
+<div class="editor-overlay" (click)="close()">
+  <section class="editor-window" role="dialog" aria-modal="true"
     [attr.aria-label]="'DayActivityEditor.Manage' | translate" (click)="$event.stopPropagation()"
     (keydown.tab)="trapFocus($event)" (keydown.shift.tab)="trapFocus($event)">
     <header class="window-header">
@@ -73,7 +73,7 @@
       </div>
     </form>
 
-    <section class="recorded-activities" [attr.aria-label]="'DayActivityEditor.RecordedActivities' | translate">
+    <section class="recorded-items" [attr.aria-label]="'DayActivityEditor.RecordedActivities' | translate">
       <h3 class="recorded-title" tabindex="-1">{{ 'DayActivityEditor.RecordedActivities' | translate }}</h3>
       @if (events().length === 0) {
         <p>{{ 'DayActivityEditor.EmptyActivities' | translate }}</p>
@@ -81,7 +81,7 @@
         <ul>
           @for (event of events(); track event) {
             <li [style.--event-color]="eventColors[event.type]">
-              <div class="activity-summary">
+              <div class="item-summary">
                 <strong>{{ 'EventTypes.' + event.type | translate }}</strong>
                 @let start = timeLabel(event.start);
                 @let end = timeLabel(event.end);
@@ -90,12 +90,12 @@
               </div>
               @if (pendingDelete() === event) {
                 <p id="confirm-delete-question">{{ 'DayActivityEditor.ConfirmDelete' | translate }}</p>
-                <div class="activity-actions">
+                <div class="item-actions">
                   <button type="button" class="confirm-delete" (click)="confirmDelete(event)">{{ 'DayActivityEditor.Confirm' | translate }}</button>
                   <button type="button" class="cancel-delete" aria-describedby="confirm-delete-question" (click)="cancelDelete($event)">{{ 'DayActivityEditor.Cancel' | translate }}</button>
                 </div>
               } @else {
-                <div class="activity-actions">
+                <div class="item-actions">
                   <button type="button" (click)="edit(event)">{{ 'DayActivityEditor.Edit' | translate }}</button>
                   <button type="button" class="request-delete" (click)="requestDelete(event)">{{ 'DayActivityEditor.Delete' | translate }}</button>
                 </div>

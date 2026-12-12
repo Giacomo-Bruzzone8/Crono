@@ -205,7 +205,7 @@ La finestra non si chiude da sola: avvisa la pagina, che decide di rimuoverla.
 **Quando viene chiamato**
 In tre modi:
 - clic sul pulsante di chiusura (la X) (template, `(click)="close()"` sul pulsante con `#closeButton`);
-- clic sullo sfondo semitrasparente (template, `(click)="close()"` su `.activity-editor-overlay`);
+- clic sullo sfondo semitrasparente (template, `(click)="close()"` su `.editor-overlay`);
 - tasto Esc, grazie a `@HostListener('document:keydown.escape')`.
 
 **Come funziona**

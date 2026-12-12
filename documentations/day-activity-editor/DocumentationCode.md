@@ -205,7 +205,7 @@ The window does not close by itself: it notifies the page, which decides to remo
 **When it is called**
 In three ways:
 - click on the close button (the X) (template, `(click)="close()"` on the button with `#closeButton`);
-- click on the semi-transparent background (template, `(click)="close()"` on `.activity-editor-overlay`);
+- click on the semi-transparent background (template, `(click)="close()"` on `.editor-overlay`);
 - Esc key, thanks to `@HostListener('document:keydown.escape')`.
 
 **How it works**

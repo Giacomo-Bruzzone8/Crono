@@ -47,6 +47,7 @@ src/app/
   services/        StorageService (saves the days in the browser's localStorage)
   app.routes.ts    pages and addresses
 src/styles/_theme.scss   colors, pixel unit, shared mixins (surface, panel, pixel-button)
+src/styles/_editor.scss  shared look of the editor windows (mixin window)
 public/img/        pixel-art images (logo, icons, flags, frames, stars, timeline dial)
 documentations/    one folder per component
 ```
@@ -158,6 +159,7 @@ src/app/
   services/        StorageService (salva le giornate nel localStorage del browser)
   app.routes.ts    pagine e indirizzi
 src/styles/_theme.scss   colori, unità pixel, mixin condivisi (surface, panel, pixel-button)
+src/styles/_editor.scss  aspetto comune delle finestre di modifica (mixin window)
 public/img/        immagini in pixel art (logo, icone, bandiere, cornici, stelline, quadrante)
 documentations/    una cartella per componente
 ```
