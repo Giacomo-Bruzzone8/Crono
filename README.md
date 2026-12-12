@@ -41,7 +41,8 @@ Data is saved in the browser for now: a database with authentication is planned.
 ## Project structure
 ```
 src/app/
-  ui/              components: calendar, navbar, circular-timeline, day-detail, day-activity-editor
+  ui/              components: calendar, navbar, circular-timeline, day-detail, day-activity-editor,
+                   day-extra-editor
   functions/       pure helpers (dates, day events, timeline portions)
   models/          data types and presentation (colors per activity type)
   services/        StorageService (saves the days in the browser's localStorage)
@@ -68,6 +69,8 @@ Each block has an ID `N.x`, where **N** is the component number:
 | 3 | circular-timeline |
 | 4 | day-detail |
 | 5 | day-activity-editor |
+| 6 | storage-service |
+| 7 | day-extra-editor |
 
 In the source code the element documented by block `N.x` is marked by a comment
 with the same ID (`// 2.1` in TypeScript and SCSS, `<!-- 2.4 -->` in HTML): from the
@@ -153,7 +156,8 @@ Per ora i dati sono salvati nel browser: è previsto un database con autenticazi
 ## Struttura del progetto
 ```
 src/app/
-  ui/              componenti: calendar, navbar, circular-timeline, day-detail, day-activity-editor
+  ui/              componenti: calendar, navbar, circular-timeline, day-detail, day-activity-editor,
+                   day-extra-editor
   functions/       funzioni pure (date, attività del giorno, porzioni della timeline)
   models/          tipi dei dati e presentazione (colori per tipo di attività)
   services/        StorageService (salva le giornate nel localStorage del browser)
@@ -180,6 +184,8 @@ Ogni blocco ha un ID `N.x`, dove **N** è il numero del componente:
 | 3 | circular-timeline |
 | 4 | day-detail |
 | 5 | day-activity-editor |
+| 6 | storage-service |
+| 7 | day-extra-editor |
 
 Nel codice, l'elemento documentato dal blocco `N.x` è segnato da un commento con lo stesso
 ID (`// 2.1` in TypeScript e SCSS, `<!-- 2.4 -->` in HTML): dal codice si arriva alla

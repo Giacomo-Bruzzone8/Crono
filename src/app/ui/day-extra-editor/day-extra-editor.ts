@@ -54,8 +54,7 @@ export class DayExtraEditor {
   readonly invalidFields = signal(false);
   readonly savedMessage = signal<string | null>(null);
 
-  // Mostra i campi del tipo scelto e ne aggiorna le regole di validazione.
-  // Appena si modifica un campo, nasconde i messaggi dell'ultimo salvataggio.
+  // 7.1
   constructor()
   {
     this.form.controls.type.valueChanges.pipe(takeUntilDestroyed()).subscribe(type => {
@@ -69,7 +68,7 @@ export class DayExtraEditor {
     this.updateRequiredFields(this.form.controls.type.value);
   }
 
-  // Tiene il Tab dentro la finestra: dall'ultimo elemento si torna al primo e viceversa.
+  // 7.2
   trapFocus(event: Event): void
   {
     const window = event.currentTarget as HTMLElement;
@@ -81,21 +80,21 @@ export class DayExtraEditor {
     if (shift && document.activeElement === first) { last.focus(); event.preventDefault(); }
   }
 
-  // All'apertura il focus va sul pulsante di chiusura.
+  // 7.3
   @ViewChild('closeButton') private closeButton?: ElementRef<HTMLButtonElement>;
   ngAfterViewInit(): void
   {
     this.closeButton?.nativeElement.focus();
   }
 
-  // Chiude la finestra: pulsante ×, tasto Esc o clic sullo sfondo.
+  // 7.4
   @HostListener('document:keydown.escape')
   close(): void
   {
     this.closed.emit();
   }
 
-  // Svuota il form ed esce dalla modifica, tenendo il tipo scelto.
+  // 7.5
   resetForm(): void
   {
     this.editingExtra.set(null);
@@ -103,7 +102,7 @@ export class DayExtraEditor {
     this.form.reset({ type: this.form.controls.type.value });
   }
 
-  // Aggiunge la voce, o sostituisce quella in modifica, lasciando invariate le attività con orario.
+  // 7.6
   save(): void
   {
     if (this.form.invalid) {
@@ -131,7 +130,7 @@ export class DayExtraEditor {
     setTimeout(() => this.savedMessage.set(null), 2500);
   }
 
-  // Trasforma i valori del form nella voce del tipo scelto; i campi facoltativi vuoti non vengono salvati.
+  // 7.7
   private toExtra(): NonTimelineEvent
   {
     const value = this.form.getRawValue();
@@ -146,7 +145,7 @@ export class DayExtraEditor {
     }
   }
 
-  // Carica la voce nel form per modificarla.
+  // 7.8
   edit(item: NonTimelineEvent): void
   {
     this.resetForm();
@@ -155,7 +154,7 @@ export class DayExtraEditor {
     this.form.patchValue(item);
   }
 
-  // Chiede conferma prima di eliminare la voce; il focus va su "Annulla".
+  // 7.9
   requestDelete(item: NonTimelineEvent): void
   {
     this.resetForm();
@@ -163,7 +162,7 @@ export class DayExtraEditor {
     afterNextRender(() => document.querySelector<HTMLElement>('.cancel-delete')?.focus(), { injector: this.injector });
   }
 
-  // Annulla l'eliminazione e riporta il focus sul pulsante "Elimina" della stessa voce.
+  // 7.10
   cancelDelete(click: Event): void
   {
     const item = (click.currentTarget as HTMLElement).closest('li');
@@ -171,7 +170,7 @@ export class DayExtraEditor {
     afterNextRender(() => item?.querySelector<HTMLElement>('.request-delete')?.focus(), { injector: this.injector });
   }
 
-  // Elimina la voce, lasciando invariate le attività con orario; il focus va sul titolo dell'elenco.
+  // 7.11
   confirmDelete(item: NonTimelineEvent): void
   {
     const current = this.storage.getDay(this.dateKey());
@@ -182,13 +181,13 @@ export class DayExtraEditor {
     afterNextRender(() => document.querySelector<HTMLElement>('.recorded-title')?.focus(), { injector: this.injector });
   }
 
-  // Importo della card, nella lingua attuale dell'app.
+  // 7.12
   amountLabel(item: Expense | Income): string
   {
     return extraAmount(item, this.translate.getCurrentLang() || 'en');
   }
 
-  // Applica le regole del tipo scelto: obbligatori i suoi campi, liberi gli altri.
+  // 7.13
   private updateRequiredFields(type: NonTimelineEvent['type']): void
   {
     const required = REQUIRED_BY_TYPE[type];
