@@ -21,14 +21,14 @@ the focus back to the button that opened it.
 - **Activities**: each timed activity with its time range on the day,
   type, duration and details, plus a summary of how many activities and
   minutes have been recorded.
-- **Notes and other information**: reminders, notes, expenses and incomes
+- **Expenses, notes and other info**: reminders, notes, expenses and incomes
   of the day, which have no time range.
 
 ### Data
-The page only reads the days kept in memory by `StorageService`, which are
-lost when the app is reloaded; the activities are changed only through the
-activity window. Notes and other information cannot be edited yet.
-Everything will be saved in a database in the future.
+The page only reads the days from `StorageService`, which saves them in the
+browser: they are kept when the app is reloaded. The data is changed only
+through the two windows: timed activities, and expenses, notes and other info.
+In the future they can also be saved in a database.
 
 Code details: [DocumentationCode.md](DocumentationCode.md)
 
@@ -56,14 +56,13 @@ finestra, il focus torna sul pulsante che l'ha aperta.
 - **Attività**: ogni attività con orario, con la sua fascia oraria nel giorno,
   il tipo, la durata e i dettagli, più un riepilogo di quante attività e
   quanti minuti sono stati registrati.
-- **Note e altre informazioni**: promemoria, note, spese ed entrate del giorno,
+- **Spese, note e altre info**: promemoria, note, spese ed entrate del giorno,
   che non hanno una fascia oraria.
 
 ### Dati
-La pagina legge soltanto le giornate conservate in memoria da `StorageService`,
-che si perdono al ricaricamento dell'app; le attività si modificano solo
-tramite la finestra delle attività. Note e altre informazioni non sono
-ancora modificabili.
-In futuro tutto verrà salvato in un database.
+La pagina legge soltanto le giornate da `StorageService`, che le salva nel
+browser: restano anche ricaricando l'app. I dati si modificano solo tramite
+le due finestre: attività temporali, e spese, note e altre info.
+In futuro potranno essere salvate anche in un database.
 
 Dettagli del codice: [DocumentazioneDelCodice.md](DocumentazioneDelCodice.md)

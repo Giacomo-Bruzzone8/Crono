@@ -168,7 +168,7 @@ They read the data of the day shown: `timeline` the timed activities,
 They are `computed`: Angular recalculates them when the day (`dateKey`, 4.1) changes
 or when the saved days change, for example after a save in the activity
 window. `timeline` is read by the portions (4.5) and by the circular timeline
-in the template; `extra` by the "Notes and other information" panel.
+in the template; `extra` by the "Expenses, notes and other info" panel.
 
 **How it works**
 1. `eventsOnDay` returns the activities that touch the day, including those
@@ -392,7 +392,7 @@ Returns the text to show for a piece of information without a time, depending on
 type (e.g. "09:00 · Plan the day" for a reminder, "+ €50.00 · Refund" for an income).
 
 **When it is called**
-From the template, under the title of each item of the "Notes and other information" panel.
+From the template, under the title of each item of the "Expenses, notes and other info" panel.
 
 **How it works**
 1. For expenses and incomes, `extraAmount` writes the amount in euros in the format of the current

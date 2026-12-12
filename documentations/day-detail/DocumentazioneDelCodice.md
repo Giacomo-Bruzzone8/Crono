@@ -168,7 +168,7 @@ Leggono i dati del giorno mostrato: `timeline` le attività con orario,
 Sono `computed`: Angular li ricalcola quando cambia il giorno (`dateKey`, 4.1)
 o quando cambiano le giornate salvate, per esempio dopo un salvataggio nella finestra
 delle attività. `timeline` è letto dalle porzioni (4.5) e dalla timeline circolare
-nel template; `extra` dal pannello "Note e altre informazioni".
+nel template; `extra` dal pannello "Spese, note e altre info".
 
 **Come funziona**
 1. `eventsOnDay` restituisce le attività che toccano il giorno, comprese quelle
@@ -392,7 +392,7 @@ Restituisce il testo da mostrare per un'informazione senza orario, in base al su
 tipo (es. "09:00 · Organizzare la giornata" per un promemoria, "+ 50,00 € · Rimborso" per un'entrata).
 
 **Quando viene chiamato**
-Dal template, sotto il titolo di ogni voce del pannello "Note e altre informazioni".
+Dal template, sotto il titolo di ogni voce del pannello "Spese, note e altre info".
 
 **Come funziona**
 1. Per spese ed entrate, `extraAmount` scrive l'importo in euro nel formato della lingua

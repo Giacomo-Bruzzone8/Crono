@@ -33,7 +33,7 @@
   "DayDetailComponent": {
     "Timeline": "Timeline della giornata",
     "Activities": "Attività della giornata",
-    "Extra": "Note e altre informazioni",
+    "Extra": "Spese, note e altre info",
     "Summary": "{{count}} attività · {{minutes}} minuti registrati",
     "Duration": "{{minutes}} min",
     "EmptyActivities": "Nessuna attività registrata per questa giornata.",
