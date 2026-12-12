@@ -23,7 +23,7 @@ with timed activities shown on a 24-hour pixel-art dial. The project has two aim
 - **8-bit style** — pixel fonts, pixel-art icons, frames and a starry navbar;
   on phones the navigation becomes a bottom bar.
 
-Data is kept in memory for now: a database with authentication is planned.
+Data is saved in the browser for now: a database with authentication is planned.
 
 ## Tech stack
 | Area | Technology |
@@ -135,7 +135,7 @@ Il progetto ha due scopi:
 - **Stile 8-bit** — font pixel, icone, cornici e una navbar stellata in pixel art;
   su telefono la navigazione diventa una barra in basso.
 
-Per ora i dati restano in memoria: è previsto un database con autenticazione.
+Per ora i dati sono salvati nel browser: è previsto un database con autenticazione.
 
 ## Tecnologie
 | Ambito | Tecnologia |
