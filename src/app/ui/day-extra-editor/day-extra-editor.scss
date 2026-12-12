@@ -1,3 +1,24 @@
 @use '../../../styles/editor';
 
 @include editor.window;
+
+// Card delle voci: al posto della banda colorata delle attività, l'icona del tipo.
+.recorded-items li {
+  background-image: none;
+  padding-left: calc(var(--icon-pixel) * 5);
+}
+
+.item-summary {
+  align-items: center;
+
+  // Icone 16×16 ingrandite di un numero intero di volte, come quelle della navbar.
+  img {
+    display: block;
+    width: calc(var(--icon-pixel) * 16);
+    image-rendering: pixelated;
+  }
+}
+
+// Importo: rosso per le spese, verde acqua per le entrate (oltre al segno − / +).
+.amount { color: var(--danger-color); }
+.amount.income { color: var(--success-color); }

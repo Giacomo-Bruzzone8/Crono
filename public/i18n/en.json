@@ -95,7 +95,13 @@
     "ClearForm": "Clear form",
     "RequiredFields": "Complete the required fields.",
     "Added": "Entry added.",
-    "Updated": "Entry updated."
+    "Updated": "Entry updated.",
+    "RecordedEntries": "Recorded entries",
+    "EmptyEntries": "No entries recorded for this day.",
+    "Delete": "Delete",
+    "ConfirmDelete": "Delete this entry?",
+    "Confirm": "Confirm",
+    "Cancel": "Cancel"
   },
   "EventTypes": {
     "Sleep": "Sleep",

@@ -95,7 +95,13 @@
     "ClearForm": "Pulisci modulo",
     "RequiredFields": "Compila i campi obbligatori.",
     "Added": "Voce aggiunta.",
-    "Updated": "Voce modificata."
+    "Updated": "Voce modificata.",
+    "RecordedEntries": "Voci registrate",
+    "EmptyEntries": "Nessuna voce registrata per questo giorno.",
+    "Delete": "Elimina",
+    "ConfirmDelete": "Eliminare questa voce?",
+    "Confirm": "Conferma",
+    "Cancel": "Annulla"
   },
   "EventTypes": {
     "Sleep": "Sonno",

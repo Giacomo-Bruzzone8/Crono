@@ -1,9 +1,9 @@
-import { Component, ElementRef, HostListener, ViewChild, computed, inject, input, output, signal } from '@angular/core';
+import { Component, ElementRef, HostListener, Injector, ViewChild, afterNextRender, computed, inject, input, output, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { formatDate } from '../../functions/date-utils';
-import { NonTimelineEvent } from '../../models/calendar-event.model';
+import { Expense, Income, NonTimelineEvent } from '../../models/calendar-event.model';
 import { StorageService } from '../../services/storage.service';
 
 // Campi del form che alcuni tipi di voce rendono obbligatori.
@@ -28,10 +28,13 @@ const REQUIRED_FIELDS = Object.values(REQUIRED_BY_TYPE).flat();
 })
 export class DayExtraEditor {
   private readonly storage = inject(StorageService);
+  private readonly injector = inject(Injector);
+  private readonly translate = inject(TranslateService);
   readonly date = input.required<Date>();
   readonly closed = output<void>();
 
   readonly dateKey = computed(() => formatDate(this.date()));
+  readonly extra = computed(() => this.storage.getDay(this.dateKey())?.extra ?? []);
   readonly types = Object.keys(REQUIRED_BY_TYPE) as NonTimelineEvent['type'][];
 
   readonly form = new FormGroup({
@@ -45,6 +48,7 @@ export class DayExtraEditor {
 
   readonly selectedType = signal<NonTimelineEvent['type']>('Memo');
   readonly editingExtra = signal<NonTimelineEvent | null>(null);
+  readonly pendingDelete = signal<NonTimelineEvent | null>(null);
   readonly invalidFields = signal(false);
   readonly savedMessage = signal<string | null>(null);
 
@@ -138,6 +142,60 @@ export class DayExtraEditor {
       case 'Reminder': return { id, type: 'Reminder', message: value.message.trim(),
         ...(value.time ? { time: value.time } : {}), ...(note ? { note } : {}) };
     }
+  }
+
+  // Carica la voce nel form per modificarla.
+  edit(item: NonTimelineEvent): void
+  {
+    this.resetForm();
+    this.pendingDelete.set(null);
+    this.editingExtra.set(item);
+    this.form.patchValue(item);
+  }
+
+  // Chiede conferma prima di eliminare la voce; il focus va su "Annulla".
+  requestDelete(item: NonTimelineEvent): void
+  {
+    this.resetForm();
+    this.pendingDelete.set(item);
+    afterNextRender(() => document.querySelector<HTMLElement>('.cancel-delete')?.focus(), { injector: this.injector });
+  }
+
+  // Annulla l'eliminazione e riporta il focus sul pulsante "Elimina" della stessa voce.
+  cancelDelete(click: Event): void
+  {
+    const item = (click.currentTarget as HTMLElement).closest('li');
+    this.pendingDelete.set(null);
+    afterNextRender(() => item?.querySelector<HTMLElement>('.request-delete')?.focus(), { injector: this.injector });
+  }
+
+  // Elimina la voce, lasciando invariate le attività con orario; il focus va sul titolo dell'elenco.
+  confirmDelete(item: NonTimelineEvent): void
+  {
+    const current = this.storage.getDay(this.dateKey());
+    if (current) {
+      this.storage.saveDay({ ...current, extra: current.extra.filter(extra => extra.id !== item.id) });
+    }
+    this.pendingDelete.set(null);
+    afterNextRender(() => document.querySelector<HTMLElement>('.recorded-title')?.focus(), { injector: this.injector });
+  }
+
+  // Dettagli della voce mostrati nella card, importo escluso.
+  details(item: NonTimelineEvent): string
+  {
+    switch (item.type) {
+      case 'Memo': return item.note;
+      case 'Reminder': return [item.time, item.message, item.note].filter(Boolean).join(' · ');
+      case 'Expense':
+      case 'Income': return item.category;
+    }
+  }
+
+  // Importo in euro con il segno: − per le spese, + per le entrate.
+  amountLabel(item: Expense | Income): string
+  {
+    const amount = new Intl.NumberFormat(this.translate.getCurrentLang() || 'en', { style: 'currency', currency: 'EUR' }).format(item.amount);
+    return `${item.type === 'Expense' ? '−' : '+'} ${amount}`;
   }
 
   // Applica le regole del tipo scelto: obbligatori i suoi campi, liberi gli altri.
