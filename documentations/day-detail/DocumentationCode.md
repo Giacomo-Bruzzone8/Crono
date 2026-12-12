@@ -53,7 +53,7 @@ It is designed to be usable with the keyboard and with a screen reader.
 | Import | From | What it is used for here |
 |---|---|---|
 | `TimelineEvent`, `NonTimelineEvent` | `models/calendar-event.model` | Types of the timed activities and of the information without a time. |
-| `EVENT_COLORS`, `eventTitle` | `models/event-presentation` | Colour of each activity type and title to show in the list (`eventColors`, `activityTitle`). |
+| `EVENT_COLORS`, `eventTitle`, `extraAmount`, `extraDetails` | `models/event-presentation` | Colour of each activity type and title to show in the list (`eventColors`, `activityTitle`); signed amount and details of the information without a time (4.11). |
 | `dayEventPortions`, `EventPortion` | `functions/timeline-portions` | Cuts the activities at the boundaries of the day shown, into portions; `EventPortion` is the type of a portion. |
 | `formatDate`, `parseDate` | `functions/date-utils` | Turn a date into the `YYYY-MM-DD` text and back, checking that it is valid. |
 | `eventsOnDay` | `functions/day-events` | Returns the activities of the day, including those started the day before. |
@@ -382,55 +382,25 @@ only if the text is not empty.
 
 ```ts
 extraDescription(event: NonTimelineEvent): string {
-  switch (event.type) {
-    case 'Memo': return event.note;
-    case 'Reminder': return [event.time, event.message, event.note].filter(Boolean).join(' · ');
-    case 'Expense':
-    case 'Income':
-      return `${event.category} · ${this.formatAmount(event.amount)}`;
-  }
+  const amount = event.type === 'Expense' || event.type === 'Income' ? extraAmount(event, this.currentLang()) : '';
+  return [amount, extraDetails(event)].filter(Boolean).join(' · ');
 }
 ```
 
 **Purpose**
 Returns the text to show for a piece of information without a time, depending on its
-type (e.g. "09:00 · Plan the day" for a reminder, "Refund · 50" for an income).
+type (e.g. "09:00 · Plan the day" for a reminder, "+ €50.00 · Refund" for an income).
 
 **When it is called**
 From the template, under the title of each item of the "Notes and other information" panel.
 
 **How it works**
-The `switch` chooses the text depending on the type:
-- `Memo`: the note;
-- `Reminder`: time, message and note, only those present, joined by " · ";
-- `Expense` and `Income`: category and amount.
+1. For expenses and incomes, `extraAmount` writes the amount in euros in the format of the current
+   language, with the sign − for expenses and + for incomes; for the other types the amount is empty.
+2. `extraDetails` returns the details of the type (note, reminder or category).
+3. `filter(Boolean)` drops the empty parts and `join(' · ')` joins the others.
 
 **Notes**
-- The amounts go through `formatAmount` (4.12), which writes them in the format of the language.
-- The `switch` covers all the `NonTimelineEvent` types: if a new one is added in the future,
-  TypeScript reports that its case is missing.
-
-### 4.12 — formatAmount(amount)
-
-```ts
-private formatAmount(amount: number): string {
-  return new Intl.NumberFormat(this.currentLang(), { maximumFractionDigits: 2 }).format(amount);
-}
-```
-
-**Purpose**
-Writes an amount in the format of the current language (e.g. "1.234,5" in Italian,
-"1,234.5" in English).
-
-**When it is called**
-Only from inside the component (`private`): from `extraDescription` (4.11),
-for expenses and incomes.
-
-**How it works**
-`Intl.NumberFormat` is the browser tool for writing numbers according to the rules
-of a language: thousands separator, comma or point for decimals.
-`maximumFractionDigits` limits the decimals shown.
-
-**Notes**
-- The amount does not have the currency symbol yet (e.g. "€"): it will have to be added when
-  expenses and incomes are managed, choosing where to save the currency.
+- `extraAmount` and `extraDetails` live in `models/event-presentation` and are also used
+  by the `DayExtraEditor` window: page and window describe the entries the same way.
+- The sign tells an expense from an income even without reading the title of the entry.

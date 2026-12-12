@@ -6,7 +6,7 @@ import dayjs from 'dayjs';
 import 'dayjs/locale/it';
 import 'dayjs/locale/en';
 import { TimelineEvent, NonTimelineEvent } from '../../models/calendar-event.model';
-import { EVENT_COLORS, eventTitle } from '../../models/event-presentation';
+import { EVENT_COLORS, eventTitle, extraAmount, extraDetails } from '../../models/event-presentation';
 import { dayEventPortions, EventPortion } from '../../functions/timeline-portions';
 import { formatDate, parseDate } from '../../functions/date-utils';
 import { eventsOnDay } from '../../functions/day-events';
@@ -110,17 +110,7 @@ export class DayDetailComponent {
 
   // 4.11
   extraDescription(event: NonTimelineEvent): string {
-    switch (event.type) {
-      case 'Memo': return event.note;
-      case 'Reminder': return [event.time, event.message, event.note].filter(Boolean).join(' · ');
-      case 'Expense':
-      case 'Income':
-        return `${event.category} · ${this.formatAmount(event.amount)}`;
-    }
-  }
-
-  // 4.12
-  private formatAmount(amount: number): string {
-    return new Intl.NumberFormat(this.currentLang(), { maximumFractionDigits: 2 }).format(amount);
+    const amount = event.type === 'Expense' || event.type === 'Income' ? extraAmount(event, this.currentLang()) : '';
+    return [amount, extraDetails(event)].filter(Boolean).join(' · ');
   }
 }

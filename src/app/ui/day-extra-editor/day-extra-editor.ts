@@ -4,6 +4,7 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { formatDate } from '../../functions/date-utils';
 import { Expense, Income, NonTimelineEvent } from '../../models/calendar-event.model';
+import { extraAmount, extraDetails } from '../../models/event-presentation';
 import { StorageService } from '../../services/storage.service';
 
 // Campi del form che alcuni tipi di voce rendono obbligatori.
@@ -35,6 +36,7 @@ export class DayExtraEditor {
 
   readonly dateKey = computed(() => formatDate(this.date()));
   readonly extra = computed(() => this.storage.getDay(this.dateKey())?.extra ?? []);
+  readonly details = extraDetails;
   readonly types = Object.keys(REQUIRED_BY_TYPE) as NonTimelineEvent['type'][];
 
   readonly form = new FormGroup({
@@ -180,22 +182,10 @@ export class DayExtraEditor {
     afterNextRender(() => document.querySelector<HTMLElement>('.recorded-title')?.focus(), { injector: this.injector });
   }
 
-  // Dettagli della voce mostrati nella card, importo escluso.
-  details(item: NonTimelineEvent): string
-  {
-    switch (item.type) {
-      case 'Memo': return item.note;
-      case 'Reminder': return [item.time, item.message, item.note].filter(Boolean).join(' · ');
-      case 'Expense':
-      case 'Income': return item.category;
-    }
-  }
-
-  // Importo in euro con il segno: − per le spese, + per le entrate.
+  // Importo della card, nella lingua attuale dell'app.
   amountLabel(item: Expense | Income): string
   {
-    const amount = new Intl.NumberFormat(this.translate.getCurrentLang() || 'en', { style: 'currency', currency: 'EUR' }).format(item.amount);
-    return `${item.type === 'Expense' ? '−' : '+'} ${amount}`;
+    return extraAmount(item, this.translate.getCurrentLang() || 'en');
   }
 
   // Applica le regole del tipo scelto: obbligatori i suoi campi, liberi gli altri.
