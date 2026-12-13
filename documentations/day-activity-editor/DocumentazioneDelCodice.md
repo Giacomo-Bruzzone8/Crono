@@ -58,7 +58,7 @@ I dati vengono letti e salvati tramite `StorageService`.
 | `formatDate` | `functions/date-utils` | Trasforma una `Date` nel testo `YYYY-MM-DD` usato come chiave del giorno. |
 | `eventsOnDay` | `functions/day-events` | Restituisce le attività del giorno, incluse quelle iniziate il giorno prima (`events`). |
 | `TimelineEvent` | `models/calendar-event.model` | Tipo che descrive un'attività legata al tempo e i suoi 7 tipi. |
-| `EVENT_COLORS`, `eventTitle` | `models/event-presentation` | Colore di ogni tipo di attività e titolo da mostrare nell'elenco. |
+| `EVENT_COLORS`, `eventTitle` | `functions/event-presentation` | Colore di ogni tipo di attività e titolo da mostrare nell'elenco. |
 | `StorageService` | `services/storage.service` | Legge e salva le giornate con le loro attività. |
 
 ## 3. Blocchi di codice

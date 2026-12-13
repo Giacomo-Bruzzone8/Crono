@@ -4,7 +4,7 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { formatDate } from '../../functions/date-utils';
 import { Expense, Income, NonTimelineEvent } from '../../models/calendar-event.model';
-import { extraAmount, extraDetails } from '../../models/event-presentation';
+import { extraAmount, extraDetails } from '../../functions/event-presentation';
 import { StorageService } from '../../services/storage.service';
 
 // Campi del form che alcuni tipi di voce rendono obbligatori.

@@ -37,7 +37,7 @@ It is used by the day detail page and by the home page.
 | Import | From | What it is used for here |
 |---|---|---|
 | `TimelineEvent` | `models/calendar-event.model` | Type of the timed activities received in `events`. |
-| `EVENT_COLORS` | `models/event-presentation` | Colour of each activity type, used for the arcs. |
+| `EVENT_COLORS` | `functions/event-presentation` | Colour of each activity type, used for the arcs. |
 | `dayEventPortions` | `functions/timeline-portions` | Cuts the activities at the boundaries of the day, into portions: the same ones used by the list of the day detail page. |
 
 ## 3. Code blocks

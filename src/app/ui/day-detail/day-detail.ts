@@ -6,7 +6,7 @@ import dayjs from 'dayjs';
 import 'dayjs/locale/it';
 import 'dayjs/locale/en';
 import { TimelineEvent } from '../../models/calendar-event.model';
-import { EVENT_COLORS, eventTitle, extraAmount, extraDetails } from '../../models/event-presentation';
+import { EVENT_COLORS, eventTitle, extraAmount, extraDetails } from '../../functions/event-presentation';
 import { dayEventPortions, EventPortion } from '../../functions/timeline-portions';
 import { formatDate, parseDate } from '../../functions/date-utils';
 import { eventsOnDay } from '../../functions/day-events';

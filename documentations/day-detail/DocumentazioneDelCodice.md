@@ -53,7 +53,7 @@ salvataggio, perché legge le giornate da `StorageService` tramite signal.
 | Import | Da dove | A cosa serve qui |
 |---|---|---|
 | `TimelineEvent`, `NonTimelineEvent` | `models/calendar-event.model` | Tipi delle attività con orario e delle informazioni senza orario. |
-| `EVENT_COLORS`, `eventTitle`, `extraAmount`, `extraDetails` | `models/event-presentation` | Colore di ogni tipo di attività e titolo da mostrare nell'elenco (`eventColors`, `activityTitle`); importo con segno e dettagli delle informazioni senza orario (`extraAmount`, `extraDetails`), usati dal template. |
+| `EVENT_COLORS`, `eventTitle`, `extraAmount`, `extraDetails` | `functions/event-presentation` | Colore di ogni tipo di attività e titolo da mostrare nell'elenco (`eventColors`, `activityTitle`); importo con segno e dettagli delle informazioni senza orario (`extraAmount`, `extraDetails`), usati dal template. |
 | `dayEventPortions`, `EventPortion` | `functions/timeline-portions` | Taglia le attività ai confini del giorno mostrato, in porzioni; `EventPortion` è il tipo di una porzione. |
 | `formatDate`, `parseDate` | `functions/date-utils` | Trasformano una data nel testo `YYYY-MM-DD` e viceversa, controllando che sia valida. |
 | `eventsOnDay` | `functions/day-events` | Restituisce le attività del giorno, incluse quelle iniziate il giorno prima. |
@@ -375,5 +375,5 @@ solo se il testo non è vuoto.
 **Note**
 - I dettagli "principali" non sono qui, perché formano il titolo dell'attività:
   per esempio la materia per `Study` o il libro per `Reading`. Il titolo lo scrive
-  `activityTitle`, cioè `eventTitle` di `models/event-presentation`.
+  `activityTitle`, cioè `eventTitle` di `functions/event-presentation`.
 - `Work` e `FreeTime` hanno solo la nota.

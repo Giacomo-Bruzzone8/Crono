@@ -58,7 +58,7 @@ It is designed to be usable with the keyboard and with a screen reader.
 | `formatDate` | `functions/date-utils` | Turns a `Date` into the `YYYY-MM-DD` text used as the day key. |
 | `eventsOnDay` | `functions/day-events` | Returns the activities of the day, including those started the day before (`events`). |
 | `TimelineEvent` | `models/calendar-event.model` | Type describing a time-based activity and its 7 types. |
-| `EVENT_COLORS`, `eventTitle` | `models/event-presentation` | Colour of each activity type and title to show in the list. |
+| `EVENT_COLORS`, `eventTitle` | `functions/event-presentation` | Colour of each activity type and title to show in the list. |
 | `StorageService` | `services/storage.service` | Reads and saves the days with their activities. |
 
 ## 3. Code blocks

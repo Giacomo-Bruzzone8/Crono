@@ -53,7 +53,7 @@ per essere usabile anche da tastiera e con screen reader.
 |---|---|---|
 | `formatDate` | `functions/date-utils` | Trasforma una `Date` nel testo `YYYY-MM-DD` usato come chiave del giorno. |
 | `NonTimelineEvent`, `Expense`, `Income` | `models/calendar-event.model` | Tipi delle voci senza orario; `Expense` e `Income` sono le voci con un importo. |
-| `extraAmount`, `extraDetails` | `models/event-presentation` | Importo con segno e dettagli di una voce, condivisi con la pagina del giorno. |
+| `extraAmount`, `extraDetails` | `functions/event-presentation` | Importo con segno e dettagli di una voce, condivisi con la pagina del giorno. |
 | `StorageService` | `services/storage.service` | Legge e salva le giornate con le loro voci. |
 
 ## 3. Blocchi di codice
@@ -473,7 +473,7 @@ Dal template, nelle card dell'elenco "Voci registrate", solo per spese ed entrat
 **Come funziona**
 1. `translate.getCurrentLang()` dà la lingua attuale dell'app; se non è ancora
    impostata si usa l'inglese.
-2. `extraAmount` (di `models/event-presentation`) scrive l'importo in euro nel formato
+2. `extraAmount` (di `functions/event-presentation`) scrive l'importo in euro nel formato
    di quella lingua, con il segno − per le spese e + per le entrate.
 
 **Note**

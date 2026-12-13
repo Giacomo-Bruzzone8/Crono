@@ -1,4 +1,4 @@
-import { Expense, Income, NonTimelineEvent, TimelineEvent } from './calendar-event.model';
+import { Expense, Income, NonTimelineEvent, TimelineEvent } from '../models/calendar-event.model';
 
 export const EVENT_COLORS: Record<TimelineEvent['type'], string> = {
   Sleep: 'var(--event-sleep)',

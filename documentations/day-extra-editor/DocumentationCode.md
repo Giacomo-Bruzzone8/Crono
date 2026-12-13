@@ -53,7 +53,7 @@ to be usable with the keyboard and with a screen reader.
 |---|---|---|
 | `formatDate` | `functions/date-utils` | Turns a `Date` into the `YYYY-MM-DD` text used as the day key. |
 | `NonTimelineEvent`, `Expense`, `Income` | `models/calendar-event.model` | Types of the entries without a time; `Expense` and `Income` are the entries with an amount. |
-| `extraAmount`, `extraDetails` | `models/event-presentation` | Signed amount and details of an entry, shared with the day detail page. |
+| `extraAmount`, `extraDetails` | `functions/event-presentation` | Signed amount and details of an entry, shared with the day detail page. |
 | `StorageService` | `services/storage.service` | Reads and saves the days with their entries. |
 
 ## 3. Code blocks
@@ -473,7 +473,7 @@ From the template, in the cards of the "Recorded entries" list, only for expense
 **How it works**
 1. `translate.getCurrentLang()` gives the current language of the app; if it is not
    set yet, English is used.
-2. `extraAmount` (from `models/event-presentation`) writes the amount in euros in the format
+2. `extraAmount` (from `functions/event-presentation`) writes the amount in euros in the format
    of that language, with the sign − for expenses and + for incomes.
 
 **Notes**

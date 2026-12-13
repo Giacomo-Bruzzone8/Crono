@@ -37,7 +37,7 @@ La mezzanotte è in basso, mezzogiorno in alto, le 6 a sinistra e le 18 a destra
 | Import | Da dove | A cosa serve qui |
 |---|---|---|
 | `TimelineEvent` | `models/calendar-event.model` | Tipo delle attività con orario ricevute in `events`. |
-| `EVENT_COLORS` | `models/event-presentation` | Colore di ogni tipo di attività, usato per gli archi. |
+| `EVENT_COLORS` | `functions/event-presentation` | Colore di ogni tipo di attività, usato per gli archi. |
 | `dayEventPortions` | `functions/timeline-portions` | Taglia le attività ai confini del giorno, in porzioni: le stesse usate dall'elenco della pagina del giorno. |
 
 ## 3. Blocchi di codice

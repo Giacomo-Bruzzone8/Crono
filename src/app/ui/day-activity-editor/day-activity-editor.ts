@@ -6,7 +6,7 @@ import dayjs from 'dayjs';
 import { formatDate } from '../../functions/date-utils';
 import { eventsOnDay } from '../../functions/day-events';
 import { TimelineEvent } from '../../models/calendar-event.model';
-import { EVENT_COLORS, eventTitle } from '../../models/event-presentation';
+import { EVENT_COLORS, eventTitle } from '../../functions/event-presentation';
 import { StorageService } from '../../services/storage.service';
 
 type ActivityFormValue = ReturnType<DayActivityEditor['form']['getRawValue']>;

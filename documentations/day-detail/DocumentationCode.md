@@ -53,7 +53,7 @@ It is designed to be usable with the keyboard and with a screen reader.
 | Import | From | What it is used for here |
 |---|---|---|
 | `TimelineEvent`, `NonTimelineEvent` | `models/calendar-event.model` | Types of the timed activities and of the information without a time. |
-| `EVENT_COLORS`, `eventTitle`, `extraAmount`, `extraDetails` | `models/event-presentation` | Colour of each activity type and title to show in the list (`eventColors`, `activityTitle`); signed amount and details of the information without a time (`extraAmount`, `extraDetails`), used by the template. |
+| `EVENT_COLORS`, `eventTitle`, `extraAmount`, `extraDetails` | `functions/event-presentation` | Colour of each activity type and title to show in the list (`eventColors`, `activityTitle`); signed amount and details of the information without a time (`extraAmount`, `extraDetails`), used by the template. |
 | `dayEventPortions`, `EventPortion` | `functions/timeline-portions` | Cuts the activities at the boundaries of the day shown, into portions; `EventPortion` is the type of a portion. |
 | `formatDate`, `parseDate` | `functions/date-utils` | Turn a date into the `YYYY-MM-DD` text and back, checking that it is valid. |
 | `eventsOnDay` | `functions/day-events` | Returns the activities of the day, including those started the day before. |
@@ -375,5 +375,5 @@ only if the text is not empty.
 **Notes**
 - The "main" details are not here, because they make up the title of the activity:
   for example the subject for `Study` or the book for `Reading`. The title is written by
-  `activityTitle`, that is `eventTitle` from `models/event-presentation`.
+  `activityTitle`, that is `eventTitle` from `functions/event-presentation`.
 - `Work` and `FreeTime` only have the note.

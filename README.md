@@ -43,8 +43,8 @@ Data is saved in the browser for now: a database with authentication is planned.
 src/app/
   ui/              components: calendar, navbar, circular-timeline, day-detail, day-activity-editor,
                    day-extra-editor
-  functions/       pure helpers (dates, day events, timeline portions)
-  models/          data types and presentation (colors per activity type)
+  functions/       pure helpers (dates, day events, timeline portions, presentation)
+  models/          data types
   services/        StorageService (saves the days in the browser's localStorage)
   app.routes.ts    pages and addresses
 src/styles/_theme.scss   colors, pixel unit, shared mixins (surface, panel, pixel-button)
@@ -158,8 +158,8 @@ Per ora i dati sono salvati nel browser: è previsto un database con autenticazi
 src/app/
   ui/              componenti: calendar, navbar, circular-timeline, day-detail, day-activity-editor,
                    day-extra-editor
-  functions/       funzioni pure (date, attività del giorno, porzioni della timeline)
-  models/          tipi dei dati e presentazione (colori per tipo di attività)
+  functions/       funzioni pure (date, attività del giorno, porzioni della timeline, presentazione)
+  models/          tipi dei dati
   services/        StorageService (salva le giornate nel localStorage del browser)
   app.routes.ts    pagine e indirizzi
 src/styles/_theme.scss   colori, unità pixel, mixin condivisi (surface, panel, pixel-button)

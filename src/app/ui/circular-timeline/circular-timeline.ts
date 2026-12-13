@@ -2,7 +2,7 @@ import { Component, computed, input } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import dayjs from 'dayjs';
 import { TimelineEvent } from '../../models/calendar-event.model';
-import { EVENT_COLORS } from '../../models/event-presentation';
+import { EVENT_COLORS } from '../../functions/event-presentation';
 import { dayEventPortions } from '../../functions/timeline-portions';
 
 // 3.1
