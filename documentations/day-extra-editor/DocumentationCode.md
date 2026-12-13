@@ -85,7 +85,7 @@ Only once, by Angular, when the day detail page opens the window.
    `form.controls.type.valueChanges` emits a value every time the type
    drop-down changes. On every change:
    - `selectedType` is updated, and the template shows the fields of that type;
-   - `updateRequiredFields(type)` (7.9) makes required the fields listed in `REQUIRED_BY_TYPE`.
+   - `updateRequiredFields(type)` (7.8) makes required the fields listed in `REQUIRED_BY_TYPE`.
 2. **Change of any field**
    `form.valueChanges` emits on every change of the form: `invalidFields` goes back to `false`
    and `savedMessage` to `null`, so the error and the save notice disappear
@@ -142,7 +142,7 @@ From the template, on the `<section role="dialog">`: `(keydown.tab)` and `(keydo
 ngOnInit(): void
 {
   const item = this.item();
-  if (item) this.edit(item);
+  if (item) this.form.patchValue(item);
 }
 
 @ViewChild('closeButton') private closeButton?: ElementRef<HTMLButtonElement>;
@@ -162,14 +162,23 @@ By Angular, only once each: `ngOnInit` as soon as the inputs are available,
 `ngAfterViewInit` as soon as the template of the window has been drawn.
 
 **How it works**
-1. `ngOnInit` reads the `item` input: if there is an entry, `edit` (7.8) loads it into the form
-   and the window starts in "Edit entry" mode; if it is `null`, it starts empty, in "Add entry" mode.
+1. `ngOnInit` reads the `item` input: if there is an entry, `form.patchValue(item)` copies its values
+   into the fields and the window starts in "Edit entry" mode; if it is `null`, it starts empty,
+   in "Add entry" mode.
 2. `@ViewChild('closeButton')` finds in the template the button marked with `#closeButton`.
 3. In `ngAfterViewInit` the button is already in the page and receives the focus.
 
 **Notes**
 - The entry is loaded in `ngOnInit` and not in the `constructor`, because in the `constructor`
   the inputs are not available yet.
+- `item` is the only source to know whether the window is editing: it is read by the template
+  (form title, "Cancel" instead of "Clear form"), by `save` (7.6) and by `toExtra` (7.7).
+- `patchValue` copies only the properties that have a field with the same name
+  (`type`, `note`, `amount`, `category`, `message`, `time`) and ignores the others, such as `id`.
+  This is why the `switch` of `DayActivityEditor` (5.7) is not needed: the names of the model
+  and of the form are the same.
+- Copying `type` triggers the listener of 7.1: the template shows the right fields
+  and the validation rules are updated.
 - The focus part is identical to `DayActivityEditor` (5.3), which explains why
   it cannot be given in the `constructor`.
 
@@ -210,24 +219,21 @@ the window does not close by itself, it notifies the page, which removes it.
 ```ts
 resetForm(): void
 {
-  this.editingExtra.set(null);
   this.invalidFields.set(false);
   this.form.reset({ type: this.form.controls.type.value });
 }
 ```
 
 **Purpose**
-Empties the form and leaves the editing mode, keeping the current type selected.
+Empties the form, keeping the current type selected.
 
 **When it is called**
 - from the template, with the "Clear form" button;
-- from `save` (7.6), after every successful save;
-- from `edit` (7.8), before loading an entry.
+- from `save` (7.6), after every successful addition.
 
 **How it works**
-1. `editingExtra` goes back to `null`: the form returns to "Add entry" mode.
-2. `invalidFields` goes back to `false`, hiding any error.
-3. `form.reset({ type: … })` empties all the fields, but puts back in the type
+1. `invalidFields` goes back to `false`, hiding any error.
+2. `form.reset({ type: … })` empties all the fields, but puts back in the type
    the value it had: whoever enters several expenses in a row does not have to choose it every time.
 
 **Notes**
@@ -247,7 +253,7 @@ save(): void
 
   const day = this.dateKey();
   const current = this.storage.getDay(day);
-  const editing = this.editingExtra();
+  const editing = this.item();
   const extra = this.toExtra();
   const list = editing
     ? (current?.extra ?? []).map(item => item.id === editing.id ? extra : item)
@@ -313,7 +319,7 @@ or by pressing Enter in a field.
 private toExtra(): NonTimelineEvent
 {
   const value = this.form.getRawValue();
-  const id = this.editingExtra()?.id ?? crypto.randomUUID();
+  const id = this.item()?.id ?? crypto.randomUUID();
   const note = value.note.trim();
   switch (value.type) {
     case 'Memo': return { id, type: 'Memo', note };
@@ -342,43 +348,11 @@ Only from inside the component (`private`): from `save` (7.6).
 
 **Notes**
 - `value.amount ?? 0` is only for TypeScript, which sees the amount as possibly `null`:
-  the validator of 7.9 already guarantees that it is present and greater than zero.
+  the validator of 7.8 already guarantees that it is present and greater than zero.
 - The fields of the other types left in the form do not end up in the saved entry.
 - Same pattern as `DayActivityEditor` (5.15).
 
-### 7.8 — edit(item)
-
-```ts
-edit(item: NonTimelineEvent): void
-{
-  this.resetForm();
-  this.editingExtra.set(item);
-  this.form.patchValue(item);
-}
-```
-
-**Purpose**
-Loads the entry to edit into the form.
-
-**When it is called**
-From `ngOnInit` (7.3), when the day detail page opens the window from the "Edit" button
-of a card and passes it the entry with the `item` input.
-
-**How it works**
-1. `resetForm()` (7.5) empties the form, so no values of another entry are left.
-2. `editingExtra` remembers the entry: the form title becomes "Edit entry"
-   and `save` (7.6) will replace it instead of adding a new one.
-3. `form.patchValue(item)` copies the values of the entry into the fields.
-
-**Notes**
-- `patchValue` copies only the properties that have a field with the same name
-  (`type`, `note`, `amount`, `category`, `message`, `time`) and ignores the others, such as `id`.
-  This is why the `switch` of `DayActivityEditor` (5.7) is not needed: the names of the model
-  and of the form are the same.
-- Copying `type` triggers the listener of 7.1: the template shows the right fields
-  and the validation rules are updated.
-
-### 7.9 — updateRequiredFields(type)
+### 7.8 — updateRequiredFields(type)
 
 ```ts
 private updateRequiredFields(type: NonTimelineEvent['type']): void

@@ -85,7 +85,7 @@ Una sola volta, da Angular, quando la pagina del giorno apre la finestra.
    `form.controls.type.valueChanges` emette un valore ogni volta che cambia
    la tendina del tipo. A ogni cambio:
    - `selectedType` viene aggiornato, e il template mostra i campi di quel tipo;
-   - `updateRequiredFields(type)` (7.9) rende obbligatori i campi previsti da `REQUIRED_BY_TYPE`.
+   - `updateRequiredFields(type)` (7.8) rende obbligatori i campi previsti da `REQUIRED_BY_TYPE`.
 2. **Modifica di un qualsiasi campo**
    `form.valueChanges` emette a ogni modifica del form: `invalidFields` torna a `false`
    e `savedMessage` a `null`, così l'errore e l'avviso di salvataggio spariscono
@@ -142,7 +142,7 @@ Dal template, sulla `<section role="dialog">`: `(keydown.tab)` e `(keydown.shift
 ngOnInit(): void
 {
   const item = this.item();
-  if (item) this.edit(item);
+  if (item) this.form.patchValue(item);
 }
 
 @ViewChild('closeButton') private closeButton?: ElementRef<HTMLButtonElement>;
@@ -162,14 +162,23 @@ Da Angular, una sola volta ciascuno: `ngOnInit` appena gli input sono disponibil
 `ngAfterViewInit` appena il template della finestra è stato disegnato.
 
 **Come funziona**
-1. `ngOnInit` legge l'input `item`: se c'è una voce, `edit` (7.8) la carica nel form
-   e la finestra parte in modalità "Modifica voce"; se è `null`, parte vuota, in modalità "Aggiungi voce".
+1. `ngOnInit` legge l'input `item`: se c'è una voce, `form.patchValue(item)` copia nei campi
+   i suoi valori e la finestra parte in modalità "Modifica voce"; se è `null`, parte vuota,
+   in modalità "Aggiungi voce".
 2. `@ViewChild('closeButton')` trova nel template il pulsante segnato con `#closeButton`.
 3. In `ngAfterViewInit` il pulsante esiste ormai nella pagina e riceve il focus.
 
 **Note**
 - La voce si carica in `ngOnInit` e non nel `constructor`, perché nel `constructor`
   gli input non sono ancora disponibili.
+- `item` è l'unica fonte per sapere se la finestra è in modifica: lo leggono il template
+  (titolo del form, "Annulla" al posto di "Pulisci modulo"), `save` (7.6) e `toExtra` (7.7).
+- `patchValue` copia solo le proprietà che hanno un campo con lo stesso nome
+  (`type`, `note`, `amount`, `category`, `message`, `time`) e ignora le altre, come `id`.
+  Per questo non serve lo `switch` di `DayActivityEditor` (5.7): i nomi del modello
+  e del form coincidono.
+- Copiando `type`, scatta l'ascolto di 7.1: il template mostra i campi giusti
+  e le regole di validazione si aggiornano.
 - La parte del focus è identica a `DayActivityEditor` (5.3), dove è spiegato perché
   non si può dare nel `constructor`.
 
@@ -210,24 +219,21 @@ la finestra non si chiude da sola, avvisa la pagina, che la rimuove.
 ```ts
 resetForm(): void
 {
-  this.editingExtra.set(null);
   this.invalidFields.set(false);
   this.form.reset({ type: this.form.controls.type.value });
 }
 ```
 
 **Scopo**
-Svuota il form ed esce dalla modifica, lasciando scelto il tipo attuale.
+Svuota il form, lasciando scelto il tipo attuale.
 
 **Quando viene chiamato**
 - dal template, con il pulsante "Pulisci modulo";
-- da `save` (7.6), dopo ogni salvataggio riuscito;
-- da `edit` (7.8), prima di caricare una voce.
+- da `save` (7.6), dopo ogni aggiunta riuscita.
 
 **Come funziona**
-1. `editingExtra` torna a `null`: il form torna in modalità "Aggiungi voce".
-2. `invalidFields` torna a `false`, nascondendo l'eventuale errore.
-3. `form.reset({ type: … })` svuota tutti i campi, ma rimette nel tipo
+1. `invalidFields` torna a `false`, nascondendo l'eventuale errore.
+2. `form.reset({ type: … })` svuota tutti i campi, ma rimette nel tipo
    il valore che aveva: chi inserisce più spese di fila non deve sceglierlo ogni volta.
 
 **Note**
@@ -247,7 +253,7 @@ save(): void
 
   const day = this.dateKey();
   const current = this.storage.getDay(day);
-  const editing = this.editingExtra();
+  const editing = this.item();
   const extra = this.toExtra();
   const list = editing
     ? (current?.extra ?? []).map(item => item.id === editing.id ? extra : item)
@@ -313,7 +319,7 @@ o premendo Invio in un campo.
 private toExtra(): NonTimelineEvent
 {
   const value = this.form.getRawValue();
-  const id = this.editingExtra()?.id ?? crypto.randomUUID();
+  const id = this.item()?.id ?? crypto.randomUUID();
   const note = value.note.trim();
   switch (value.type) {
     case 'Memo': return { id, type: 'Memo', note };
@@ -342,43 +348,11 @@ Solo dall'interno del componente (`private`): da `save` (7.6).
 
 **Note**
 - `value.amount ?? 0` serve solo a TypeScript, che vede l'importo come possibile `null`:
-  il validatore di 7.9 garantisce già che sia presente e maggiore di zero.
+  il validatore di 7.8 garantisce già che sia presente e maggiore di zero.
 - I campi degli altri tipi rimasti nel form non finiscono nella voce salvata.
 - Stesso schema di `DayActivityEditor` (5.15).
 
-### 7.8 — edit(item)
-
-```ts
-edit(item: NonTimelineEvent): void
-{
-  this.resetForm();
-  this.editingExtra.set(item);
-  this.form.patchValue(item);
-}
-```
-
-**Scopo**
-Carica nel form la voce da modificare.
-
-**Quando viene chiamato**
-Da `ngOnInit` (7.3), quando la pagina del giorno apre la finestra dal pulsante "Modifica"
-di una card e le passa la voce con l'input `item`.
-
-**Come funziona**
-1. `resetForm()` (7.5) svuota il form, così non restano valori di un'altra voce.
-2. `editingExtra` ricorda la voce: il titolo del form diventa "Modifica voce"
-   e `save` (7.6) la sostituirà invece di aggiungerne una nuova.
-3. `form.patchValue(item)` copia nei campi i valori della voce.
-
-**Note**
-- `patchValue` copia solo le proprietà che hanno un campo con lo stesso nome
-  (`type`, `note`, `amount`, `category`, `message`, `time`) e ignora le altre, come `id`.
-  Per questo non serve lo `switch` di `DayActivityEditor` (5.7): i nomi del modello
-  e del form coincidono.
-- Copiando `type`, scatta l'ascolto di 7.1: il template mostra i campi giusti
-  e le regole di validazione si aggiornano.
-
-### 7.9 — updateRequiredFields(type)
+### 7.8 — updateRequiredFields(type)
 
 ```ts
 private updateRequiredFields(type: NonTimelineEvent['type']): void

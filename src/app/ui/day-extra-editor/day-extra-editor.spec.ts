@@ -52,16 +52,22 @@ describe('DayExtraEditor', () => {
     expect(component.invalidFields()).toBe(true);
   });
 
-  it('edits an entry in place, without duplicating it', () => {
+  it('edits an entry in place, without duplicating it', async () => {
     component.form.patchValue({ type: 'Memo', note: 'Prima' });
     component.save();
     const [memo] = storage.getDay(day)!.extra;
 
+    // Finestra aperta dal pulsante "Modifica" della card: riceve la voce con l'input item.
+    const editFixture = TestBed.createComponent(DayExtraEditor);
+    editFixture.componentRef.setInput('date', new Date(2026, 11, 12));
+    editFixture.componentRef.setInput('item', memo);
+    await editFixture.whenStable();
+    const editor = editFixture.componentInstance;
+
     const closed = vi.fn();
-    component.closed.subscribe(closed);
-    component.edit(memo);
-    component.form.patchValue({ note: 'Dopo' });
-    component.save();
+    editor.closed.subscribe(closed);
+    editor.form.patchValue({ note: 'Dopo' });
+    editor.save();
 
     expect(storage.getDay(day)!.extra).toEqual([{ ...memo, note: 'Dopo' }]);
     expect(closed).toHaveBeenCalled();

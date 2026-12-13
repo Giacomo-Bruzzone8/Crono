@@ -46,7 +46,7 @@ export class DayExtraEditor {
   readonly types = Object.keys(REQUIRED_BY_TYPE) as NonTimelineEvent['type'][];
 
   // FORM
-  // Un campo per ogni proprietà delle voci; le regole di validazione le applica updateRequiredFields (7.9).
+  // Un campo per ogni proprietà delle voci; le regole di validazione le applica updateRequiredFields (7.8).
   readonly form = new FormGroup({
     type: new FormControl<NonTimelineEvent['type']>('Memo', { nonNullable: true }),
     note: new FormControl('', { nonNullable: true }),
@@ -59,8 +59,6 @@ export class DayExtraEditor {
   // STATO DELLA FINESTRA
   // Tipo scelto nel menu: decide quali campi mostrare.
   readonly selectedType = signal<NonTimelineEvent['type']>('Memo');
-  // Voce in modifica; null quando si aggiunge una voce nuova.
-  readonly editingExtra = signal<NonTimelineEvent | null>(null);
   // true quando un salvataggio è stato bloccato da campi non validi: mostra l'errore.
   readonly invalidFields = signal(false);
   // Chiave della traduzione del messaggio di conferma ("Voce aggiunta"); null se nascosto.
@@ -96,7 +94,7 @@ export class DayExtraEditor {
   ngOnInit(): void
   {
     const item = this.item();
-    if (item) this.edit(item);
+    if (item) this.form.patchValue(item);
   }
 
   @ViewChild('closeButton') private closeButton?: ElementRef<HTMLButtonElement>;
@@ -115,7 +113,6 @@ export class DayExtraEditor {
   // 7.5
   resetForm(): void
   {
-    this.editingExtra.set(null);
     this.invalidFields.set(false);
     this.form.reset({ type: this.form.controls.type.value });
   }
@@ -131,7 +128,7 @@ export class DayExtraEditor {
 
     const day = this.dateKey();
     const current = this.storage.getDay(day);
-    const editing = this.editingExtra();
+    const editing = this.item();
     const extra = this.toExtra();
     const list = editing
       ? (current?.extra ?? []).map(item => item.id === editing.id ? extra : item)
@@ -156,7 +153,7 @@ export class DayExtraEditor {
   private toExtra(): NonTimelineEvent
   {
     const value = this.form.getRawValue();
-    const id = this.editingExtra()?.id ?? crypto.randomUUID();
+    const id = this.item()?.id ?? crypto.randomUUID();
     const note = value.note.trim();
     switch (value.type) {
       case 'Memo': return { id, type: 'Memo', note };
@@ -168,14 +165,6 @@ export class DayExtraEditor {
   }
 
   // 7.8
-  edit(item: NonTimelineEvent): void
-  {
-    this.resetForm();
-    this.editingExtra.set(item);
-    this.form.patchValue(item);
-  }
-
-  // 7.9
   private updateRequiredFields(type: NonTimelineEvent['type']): void
   {
     const required = REQUIRED_BY_TYPE[type];

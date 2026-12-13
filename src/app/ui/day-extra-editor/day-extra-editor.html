@@ -11,7 +11,7 @@
     </header>
 
     <form [formGroup]="form" (ngSubmit)="save()" novalidate>
-      <h3>{{ (editingExtra() ? 'DayExtraEditor.Edit' : 'DayExtraEditor.Add') | translate }}</h3>
+      <h3>{{ (item() ? 'DayExtraEditor.Edit' : 'DayExtraEditor.Add') | translate }}</h3>
 
       <label>
         {{ 'DayExtraEditor.Type' | translate }}
@@ -40,7 +40,7 @@
 
       <div class="form-actions">
         <button type="submit" class="primary-button">{{ 'DayExtraEditor.Save' | translate }}</button>
-        @if (editingExtra()) {
+        @if (item()) {
           <button type="button" (click)="close()">{{ 'DayExtraEditor.Cancel' | translate }}</button>
         } @else {
           <button type="button" (click)="resetForm()">{{ 'DayExtraEditor.ClearForm' | translate }}</button>
