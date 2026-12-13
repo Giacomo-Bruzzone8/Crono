@@ -261,13 +261,16 @@ closeActivityEditor(): void {
   document.querySelector<HTMLElement>('.manage-activities')?.focus();
 }
 
-openExtraEditor(): void {
+openExtraEditor(item: NonTimelineEvent | null = null): void {
+  this.extraToEdit.set(item);
   this.extraEditorOpen.set(true);
 }
 
 closeExtraEditor(): void {
+  const item = this.extraToEdit();
   this.extraEditorOpen.set(false);
-  document.querySelector<HTMLElement>('.manage-extra')?.focus();
+  this.extraToEdit.set(null);
+  document.querySelector<HTMLElement>(item ? `#edit-extra-${item.id}` : '.manage-extra')?.focus();
 }
 ```
 
@@ -278,6 +281,8 @@ Aprono e chiudono le due finestre del giorno mostrato: quella delle attività
 **Quando viene chiamato**
 - `openActivityEditor` e `openExtraEditor`: dal template, con i due pulsanti sotto la data
   (classi `manage-activities` e `manage-extra`);
+- `openExtraEditor(item)`: dal template, con il pulsante "Modifica" di una card del pannello
+  "Spese, note e altre info";
 - `closeActivityEditor` e `closeExtraEditor`: dal template, quando la finestra emette `closed`
   (pulsante ×, Esc o clic sullo sfondo).
 
@@ -285,12 +290,21 @@ Aprono e chiudono le due finestre del giorno mostrato: quella delle attività
 1. `editorOpen` ed `extraEditorOpen` dicono se ciascuna finestra è aperta: nel template
    `@if (editorOpen())` e `@if (extraEditorOpen())` la creano o la rimuovono.
 2. Ogni finestra riceve il giorno della pagina con `[date]="date()"`.
-3. Alla chiusura, il signal torna a `false` e il focus torna sul pulsante che ha aperto
-   la finestra (classe `manage-activities` o `manage-extra`).
+3. `openExtraEditor` ha un parametro facoltativo: senza argomenti `item` vale `null`
+   e la finestra degli extra si apre vuota, in modalità "Aggiungi"; con una voce,
+   `extraToEdit` la ricorda e la finestra la riceve con `[item]="extraToEdit()"`,
+   aprendosi in modalità "Modifica".
+4. Alla chiusura, il signal torna a `false` e il focus torna sul pulsante che ha aperto
+   la finestra: `manage-activities` o `manage-extra` in alto, oppure il "Modifica" della card,
+   ritrovato con il suo `id` (`edit-extra-` seguito dall'`id` della voce).
 
 **Note**
-- Accessibilità: senza il punto 3, chiudendo la finestra il focus andrebbe perso e
+- Accessibilità: senza il punto 4, chiudendo la finestra il focus andrebbe perso e
   chi usa tastiera o screen reader ripartirebbe dall'inizio della pagina.
+- `closeExtraEditor` legge `extraToEdit` prima di riportarlo a `null`: serve per sapere
+  quale pulsante deve ricevere il focus.
+- Dopo un salvataggio la card resta la stessa nella pagina, perché l'elenco usa
+  `track item.id`: il suo "Modifica" esiste ancora e può ricevere il focus.
 - Non serve aggiornare nulla dopo la chiusura: timeline ed elenchi leggono i dati
   tramite signal (4.4) e mostrano già le modifiche.
 

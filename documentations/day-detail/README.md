@@ -23,7 +23,8 @@ the focus back to the button that opened it.
   minutes have been recorded.
 - **Expenses, notes and other info**: reminders, notes, expenses and incomes
   of the day, which have no time range, each with the icon of its type and,
-  for expenses and incomes, the amount with its sign.
+  for expenses and incomes, the amount with its sign. The "Edit" button of each
+  card opens the window with that entry ready to be changed.
 
 ### Data
 The page only reads the days from `StorageService`, which saves them in the
@@ -59,7 +60,8 @@ finestra, il focus torna sul pulsante che l'ha aperta.
   quanti minuti sono stati registrati.
 - **Spese, note e altre info**: promemoria, note, spese ed entrate del giorno,
   che non hanno una fascia oraria, ognuna con l'icona del suo tipo e, per spese
-  ed entrate, l'importo con il segno.
+  ed entrate, l'importo con il segno. Il pulsante "Modifica" di ogni card apre
+  la finestra con quella voce pronta da cambiare.
 
 ### Dati
 La pagina legge soltanto le giornate da `StorageService`, che le salva nel

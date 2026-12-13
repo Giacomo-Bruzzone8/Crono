@@ -100,6 +100,20 @@ h3 { margin: 0; font-size: 1rem; }
 // Importo: rosso per le spese, verde acqua per le entrate (oltre al segno − / +).
 .amount { color: var(--danger-color); }
 .amount.income { color: var(--success-color); }
+// Pulsanti della card: su una riga propria sotto i dettagli, bianchi come le azioni normali delle finestre.
+.item-actions {
+  display: flex;
+  flex-wrap: wrap;
+  flex-basis: 100%;
+  gap: 8px;
+
+  button {
+    @include theme.pixel-button(secondary);
+    padding: calc(var(--icon-pixel) * 4) calc(var(--icon-pixel) * 6);
+    font: inherit;
+    &:focus-visible { outline: 2px solid var(--focus-color); outline-offset: 4px; }
+  }
+}
 .activity-header span { font-variant-numeric: tabular-nums; }
 .empty-state { margin: 0; line-height: 1.6; }
 .day-nav { display: flex; justify-content: space-between; gap: 16px; margin-top: 12px; }

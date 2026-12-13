@@ -5,7 +5,7 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import dayjs from 'dayjs';
 import 'dayjs/locale/it';
 import 'dayjs/locale/en';
-import { TimelineEvent } from '../../models/calendar-event.model';
+import { NonTimelineEvent, TimelineEvent } from '../../models/calendar-event.model';
 import { EVENT_COLORS, eventTitle, extraAmount, extraDetails } from '../../functions/event-presentation';
 import { dayEventPortions, EventPortion } from '../../functions/timeline-portions';
 import { formatDate, parseDate } from '../../functions/date-utils';
@@ -35,6 +35,8 @@ export class DayDetailComponent {
   currentLang = signal<string>('en');
   editorOpen = signal(false);
   extraEditorOpen = signal(false);
+  // Voce aperta in modifica nella finestra degli extra; null quando si aggiunge.
+  extraToEdit = signal<NonTimelineEvent | null>(null);
 
   // COMPUTED SIGNAL
   // 4.2
@@ -78,13 +80,16 @@ export class DayDetailComponent {
     document.querySelector<HTMLElement>('.manage-activities')?.focus();
   }
 
-  openExtraEditor(): void {
+  openExtraEditor(item: NonTimelineEvent | null = null): void {
+    this.extraToEdit.set(item);
     this.extraEditorOpen.set(true);
   }
 
   closeExtraEditor(): void {
+    const item = this.extraToEdit();
     this.extraEditorOpen.set(false);
-    document.querySelector<HTMLElement>('.manage-extra')?.focus();
+    this.extraToEdit.set(null);
+    document.querySelector<HTMLElement>(item ? `#edit-extra-${item.id}` : '.manage-extra')?.focus();
   }
 
   // 4.8

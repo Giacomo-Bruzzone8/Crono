@@ -39,6 +39,7 @@
     "EmptyActivities": "No activities recorded for this day.",
     "EmptyExtra": "No additional information recorded for this day.",
     "ManageActivities": "Timed activities",
+    "Edit": "Edit",
     "ManageExtra": "Expenses, notes and other info",
     "DayNavigation": "Nearby days",
     "PreviousDay": "Previous day: {{date}}",

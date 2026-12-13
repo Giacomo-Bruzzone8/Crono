@@ -261,13 +261,16 @@ closeActivityEditor(): void {
   document.querySelector<HTMLElement>('.manage-activities')?.focus();
 }
 
-openExtraEditor(): void {
+openExtraEditor(item: NonTimelineEvent | null = null): void {
+  this.extraToEdit.set(item);
   this.extraEditorOpen.set(true);
 }
 
 closeExtraEditor(): void {
+  const item = this.extraToEdit();
   this.extraEditorOpen.set(false);
-  document.querySelector<HTMLElement>('.manage-extra')?.focus();
+  this.extraToEdit.set(null);
+  document.querySelector<HTMLElement>(item ? `#edit-extra-${item.id}` : '.manage-extra')?.focus();
 }
 ```
 
@@ -278,6 +281,8 @@ They open and close the two windows of the day shown: the activity window
 **When it is called**
 - `openActivityEditor` and `openExtraEditor`: from the template, with the two buttons under the date
   (classes `manage-activities` and `manage-extra`);
+- `openExtraEditor(item)`: from the template, with the "Edit" button of a card of the
+  "Expenses, notes and other info" panel;
 - `closeActivityEditor` and `closeExtraEditor`: from the template, when the window emits `closed`
   (× button, Esc or click on the background).
 
@@ -285,12 +290,21 @@ They open and close the two windows of the day shown: the activity window
 1. `editorOpen` and `extraEditorOpen` tell whether each window is open: in the template
    `@if (editorOpen())` and `@if (extraEditorOpen())` create or remove it.
 2. Each window receives the page day with `[date]="date()"`.
-3. On closing, the signal goes back to `false` and the focus returns to the button that opened
-   the window (class `manage-activities` or `manage-extra`).
+3. `openExtraEditor` has an optional parameter: without arguments `item` is `null`
+   and the extra window opens empty, in "Add" mode; with an entry,
+   `extraToEdit` remembers it and the window receives it with `[item]="extraToEdit()"`,
+   opening in "Edit" mode.
+4. On closing, the signal goes back to `false` and the focus returns to the button that opened
+   the window: `manage-activities` or `manage-extra` at the top, or the "Edit" button of the card,
+   found by its `id` (`edit-extra-` followed by the `id` of the entry).
 
 **Notes**
-- Accessibility: without point 3, closing the window would lose the focus and
+- Accessibility: without point 4, closing the window would lose the focus and
   keyboard or screen reader users would start again from the top of the page.
+- `closeExtraEditor` reads `extraToEdit` before setting it back to `null`: it needs it to know
+  which button must receive the focus.
+- After a save the card stays the same in the page, because the list uses
+  `track item.id`: its "Edit" button still exists and can receive the focus.
 - Nothing needs updating after closing: timeline and lists read the data
   through signals (4.4) and already show the changes.
 

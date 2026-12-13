@@ -60,11 +60,15 @@
         @for (item of extra(); track item.id) {
           <li class="extra-item">
             <img [src]="'/img/extra-icons/' + item.type.toLowerCase() + '.png'" alt="">
-            <h3>{{ 'EventTypes.' + item.type | translate }}</h3>
+            <h3 [id]="'extra-' + item.id">{{ 'EventTypes.' + item.type | translate }}</h3>
             @if (item.type === 'Expense' || item.type === 'Income') {
               <span class="amount" [class.income]="item.type === 'Income'">{{ extraAmount(item, currentLang()) }}</span>
             }
             <span>{{ extraDetails(item) }}</span>
+            <div class="item-actions">
+              <button type="button" [id]="'edit-extra-' + item.id" [attr.aria-describedby]="'extra-' + item.id"
+                (click)="openExtraEditor(item)">{{ 'DayDetailComponent.Edit' | translate }}</button>
+            </div>
           </li>
         } @empty {
           <li class="empty-state">{{ 'DayDetailComponent.EmptyExtra' | translate }}</li>
@@ -79,5 +83,5 @@
 }
 
 @if (extraEditorOpen()) {
-  <app-day-extra-editor [date]="date()" (closed)="closeExtraEditor()" />
+  <app-day-extra-editor [date]="date()" [item]="extraToEdit()" (closed)="closeExtraEditor()" />
 }
