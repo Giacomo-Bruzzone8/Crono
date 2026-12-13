@@ -22,7 +22,7 @@ per essere usabile anche da tastiera e con screen reader.
 | Import | A cosa serve qui |
 |---|---|
 | `Component` | Dichiara la classe come componente Angular (selettore, template, stili). |
-| `input`, `output` | Ricevono il giorno dalla pagina che apre la finestra (`date`) e le segnalano la chiusura (`closed`). |
+| `input`, `output` | Ricevono dalla pagina che apre la finestra il giorno (`date`) e l'eventuale voce da modificare (`item`), e le segnalano la chiusura (`closed`). |
 | `signal`, `computed` | Stato reattivo della finestra e valori derivati dalla data (es. `dateKey`, `extra`). |
 | `inject` | Ottiene i servizi necessari (`StorageService`, `Injector`, `TranslateService`). |
 | `Injector` | Serve ad `afterNextRender` quando è chiamato dentro un metodo. |
@@ -139,9 +139,15 @@ Dal template, sulla `<section role="dialog">`: `(keydown.tab)` e `(keydown.shift
 **Note**
 - Identico a `DayActivityEditor` (5.2), dove ogni riga è spiegata nel dettaglio.
 
-### 7.3 — @ViewChild closeButton + ngAfterViewInit()
+### 7.3 — ngOnInit() + @ViewChild closeButton + ngAfterViewInit()
 
 ```ts
+ngOnInit(): void
+{
+  const item = this.item();
+  if (item) this.edit(item);
+}
+
 @ViewChild('closeButton') private closeButton?: ElementRef<HTMLButtonElement>;
 ngAfterViewInit(): void
 {
@@ -150,19 +156,24 @@ ngAfterViewInit(): void
 ```
 
 **Scopo**
-All'apertura della finestra porta il focus sul pulsante di chiusura (la X),
+Prepara la finestra appena si apre: se la pagina le ha passato una voce da modificare,
+la carica nel form; poi porta il focus sul pulsante di chiusura (la X),
 così chi usa la tastiera o uno screen reader si trova subito dentro la finestra.
 
 **Quando viene chiamato**
-`ngAfterViewInit` è chiamato da Angular una sola volta, appena il template
-della finestra è stato disegnato.
+Da Angular, una sola volta ciascuno: `ngOnInit` appena gli input sono disponibili,
+`ngAfterViewInit` appena il template della finestra è stato disegnato.
 
 **Come funziona**
-1. `@ViewChild('closeButton')` trova nel template il pulsante segnato con `#closeButton`.
-2. In `ngAfterViewInit` il pulsante esiste ormai nella pagina e riceve il focus.
+1. `ngOnInit` legge l'input `item`: se c'è una voce, `edit` (7.8) la carica nel form
+   e la finestra parte in modalità "Modifica voce"; se è `null`, parte vuota, in modalità "Aggiungi voce".
+2. `@ViewChild('closeButton')` trova nel template il pulsante segnato con `#closeButton`.
+3. In `ngAfterViewInit` il pulsante esiste ormai nella pagina e riceve il focus.
 
 **Note**
-- Identico a `DayActivityEditor` (5.3), dove è spiegato perché il focus
+- La voce si carica in `ngOnInit` e non nel `constructor`, perché nel `constructor`
+  gli input non sono ancora disponibili.
+- La parte del focus è identica a `DayActivityEditor` (5.3), dove è spiegato perché
   non si può dare nel `constructor`.
 
 ### 7.4 — close()
@@ -180,10 +191,11 @@ Chiede alla pagina del giorno di chiudere la finestra:
 la finestra non si chiude da sola, avvisa la pagina, che la rimuove.
 
 **Quando viene chiamato**
-In tre modi:
 - clic sul pulsante di chiusura (la X);
 - clic sullo sfondo semitrasparente (`.editor-overlay`);
-- tasto Esc, grazie a `@HostListener('document:keydown.escape')`.
+- tasto Esc, grazie a `@HostListener('document:keydown.escape')`;
+- clic su "Annulla", che in modalità "Modifica voce" sostituisce "Pulisci modulo";
+- da `save` (7.6), dopo aver salvato una modifica.
 
 **Come funziona**
 1. `this.closed.emit()` invia l'evento di output `closed` alla pagina del giorno.
@@ -250,8 +262,12 @@ save(): void
     timeline: current?.timeline ?? [],
     extra: list,
   });
+  if (editing) {
+    this.close();
+    return;
+  }
   this.resetForm();
-  this.savedMessage.set(editing ? 'DayExtraEditor.Updated' : 'DayExtraEditor.Added');
+  this.savedMessage.set('DayExtraEditor.Added');
   setTimeout(() => this.savedMessage.set(null), 2500);
 }
 ```
@@ -278,9 +294,12 @@ o premendo Invio in un campo.
 3. **Salvataggio della giornata**
    `saveDay` riceve la giornata intera: stesso `id` (o uno nuovo, `day-YYYY-MM-DD`),
    stessa data, la `timeline` di prima così com'è e la nuova lista di voci.
-4. **Conferma**
-   Il form si svuota (`resetForm`, 7.5) e `savedMessage` mostra "Voce aggiunta"
-   o "Voce modificata", che sparisce da solo dopo qualche secondo.
+4. **Conclusione**
+   - dopo una modifica, `close` (7.4) chiede alla pagina di chiudere la finestra:
+     la modifica nasce da una card e lì riporta;
+   - dopo un'aggiunta, il form si svuota (`resetForm`, 7.5) e `savedMessage` mostra
+     "Voce aggiunta", che sparisce da solo dopo qualche secondo: la finestra resta aperta
+     per inserire altre voci.
 
 **Note**
 - `saveDay` sostituisce la giornata intera (blocco 6.6 di `StorageService`):

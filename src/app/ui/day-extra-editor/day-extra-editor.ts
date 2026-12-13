@@ -39,6 +39,8 @@ export class DayExtraEditor {
   // COMUNICAZIONE CON LA PAGINA DEL GIORNO
   // Giorno mostrato dalla pagina che apre la finestra.
   readonly date = input.required<Date>();
+  // Voce da modificare, se la finestra è aperta dal pulsante "Modifica" di una card; null per aggiungere.
+  readonly item = input<NonTimelineEvent | null>(null);
   // Avvisa la pagina che la finestra va chiusa.
   readonly closed = output<void>();
 
@@ -102,6 +104,12 @@ export class DayExtraEditor {
   }
 
   // 7.3
+  ngOnInit(): void
+  {
+    const item = this.item();
+    if (item) this.edit(item);
+  }
+
   @ViewChild('closeButton') private closeButton?: ElementRef<HTMLButtonElement>;
   ngAfterViewInit(): void
   {
@@ -146,8 +154,12 @@ export class DayExtraEditor {
       timeline: current?.timeline ?? [],
       extra: list,
     });
+    if (editing) {
+      this.close();
+      return;
+    }
     this.resetForm();
-    this.savedMessage.set(editing ? 'DayExtraEditor.Updated' : 'DayExtraEditor.Added');
+    this.savedMessage.set('DayExtraEditor.Added');
     setTimeout(() => this.savedMessage.set(null), 2500);
   }
 

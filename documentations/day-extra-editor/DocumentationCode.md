@@ -22,7 +22,7 @@ to be usable with the keyboard and with a screen reader.
 | Import | What it is used for here |
 |---|---|
 | `Component` | Declares the class as an Angular component (selector, template, styles). |
-| `input`, `output` | Receive the day from the page that opens the window (`date`) and notify it of the closing (`closed`). |
+| `input`, `output` | Receive from the page that opens the window the day (`date`) and the entry to edit, if any (`item`), and notify it of the closing (`closed`). |
 | `signal`, `computed` | Reactive state of the window and values derived from the date (e.g. `dateKey`, `extra`). |
 | `inject` | Obtains the required services (`StorageService`, `Injector`, `TranslateService`). |
 | `Injector` | Needed by `afterNextRender` when it is called inside a method. |
@@ -139,9 +139,15 @@ From the template, on the `<section role="dialog">`: `(keydown.tab)` and `(keydo
 **Notes**
 - Identical to `DayActivityEditor` (5.2), where every line is explained in detail.
 
-### 7.3 — @ViewChild closeButton + ngAfterViewInit()
+### 7.3 — ngOnInit() + @ViewChild closeButton + ngAfterViewInit()
 
 ```ts
+ngOnInit(): void
+{
+  const item = this.item();
+  if (item) this.edit(item);
+}
+
 @ViewChild('closeButton') private closeButton?: ElementRef<HTMLButtonElement>;
 ngAfterViewInit(): void
 {
@@ -150,20 +156,25 @@ ngAfterViewInit(): void
 ```
 
 **Purpose**
-When the window opens, it moves the focus to the close button (the X),
+Prepares the window as soon as it opens: if the page passed it an entry to edit,
+it loads it into the form; then it moves the focus to the close button (the X),
 so keyboard or screen reader users find themselves inside the window straight away.
 
 **When it is called**
-`ngAfterViewInit` is called by Angular only once, as soon as the template
-of the window has been drawn.
+By Angular, only once each: `ngOnInit` as soon as the inputs are available,
+`ngAfterViewInit` as soon as the template of the window has been drawn.
 
 **How it works**
-1. `@ViewChild('closeButton')` finds in the template the button marked with `#closeButton`.
-2. In `ngAfterViewInit` the button is already in the page and receives the focus.
+1. `ngOnInit` reads the `item` input: if there is an entry, `edit` (7.8) loads it into the form
+   and the window starts in "Edit entry" mode; if it is `null`, it starts empty, in "Add entry" mode.
+2. `@ViewChild('closeButton')` finds in the template the button marked with `#closeButton`.
+3. In `ngAfterViewInit` the button is already in the page and receives the focus.
 
 **Notes**
-- Identical to `DayActivityEditor` (5.3), which explains why the focus
-  cannot be given in the `constructor`.
+- The entry is loaded in `ngOnInit` and not in the `constructor`, because in the `constructor`
+  the inputs are not available yet.
+- The focus part is identical to `DayActivityEditor` (5.3), which explains why
+  it cannot be given in the `constructor`.
 
 ### 7.4 — close()
 
@@ -180,10 +191,11 @@ Asks the day detail page to close the window:
 the window does not close by itself, it notifies the page, which removes it.
 
 **When it is called**
-In three ways:
 - click on the close button (the X);
 - click on the semi-transparent background (`.editor-overlay`);
-- Esc key, thanks to `@HostListener('document:keydown.escape')`.
+- Esc key, thanks to `@HostListener('document:keydown.escape')`;
+- click on "Cancel", which replaces "Clear form" in "Edit entry" mode;
+- from `save` (7.6), after saving an edit.
 
 **How it works**
 1. `this.closed.emit()` sends the `closed` output event to the day detail page.
@@ -250,8 +262,12 @@ save(): void
     timeline: current?.timeline ?? [],
     extra: list,
   });
+  if (editing) {
+    this.close();
+    return;
+  }
   this.resetForm();
-  this.savedMessage.set(editing ? 'DayExtraEditor.Updated' : 'DayExtraEditor.Added');
+  this.savedMessage.set('DayExtraEditor.Added');
   setTimeout(() => this.savedMessage.set(null), 2500);
 }
 ```
@@ -278,9 +294,12 @@ or by pressing Enter in a field.
 3. **Saving the day**
    `saveDay` receives the whole day: same `id` (or a new one, `day-YYYY-MM-DD`),
    same date, the previous `timeline` as it is and the new list of entries.
-4. **Confirmation**
-   The form is emptied (`resetForm`, 7.5) and `savedMessage` shows "Entry added"
-   or "Entry updated", which disappears by itself after a few seconds.
+4. **Conclusion**
+   - after an edit, `close` (7.4) asks the page to close the window:
+     the edit starts from a card and goes back there;
+   - after an addition, the form is emptied (`resetForm`, 7.5) and `savedMessage` shows
+     "Entry added", which disappears by itself after a few seconds: the window stays open
+     to enter more entries.
 
 **Notes**
 - `saveDay` replaces the whole day (block 6.6 of `StorageService`):

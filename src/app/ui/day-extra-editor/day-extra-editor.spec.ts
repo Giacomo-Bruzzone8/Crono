@@ -57,11 +57,14 @@ describe('DayExtraEditor', () => {
     component.save();
     const [memo] = storage.getDay(day)!.extra;
 
+    const closed = vi.fn();
+    component.closed.subscribe(closed);
     component.edit(memo);
     component.form.patchValue({ note: 'Dopo' });
     component.save();
 
     expect(storage.getDay(day)!.extra).toEqual([{ ...memo, note: 'Dopo' }]);
+    expect(closed).toHaveBeenCalled();
   });
 
   it('deletes an entry and keeps the timed activities', () => {
