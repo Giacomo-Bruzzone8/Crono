@@ -139,7 +139,7 @@ export class DayActivityEditor {
   // 5.7
   edit(event: TimelineEvent): void
   {
-    if (!this.events().includes(event)) return;
+    if (!this.events().some(existing => existing.id === event.id)) return;
     this.resetForm();
     this.pendingDelete.set(null);
     this.editingEvent.set(event);
@@ -198,7 +198,7 @@ export class DayActivityEditor {
     const next = this.storage.getDay(this.shiftDay(day, 1))?.timeline ?? [];
     const editing = this.editingEvent();
     const event = this.toEvent(value);
-    const overlaps = [...previous, ...timeline, ...next].some(existing => existing !== editing
+    const overlaps = [...previous, ...timeline, ...next].some(existing => existing.id !== editing?.id
       && event.start < existing.end
       && event.end > existing.start);
     if (overlaps || event.end <= `${this.dateKey()}T00:00`) {
@@ -207,7 +207,7 @@ export class DayActivityEditor {
     }
 
     if (editing) {
-      const index = timeline.indexOf(editing);
+      const index = timeline.findIndex(existing => existing.id === editing.id);
       if (index < 0) {
         this.resetForm();
         return;

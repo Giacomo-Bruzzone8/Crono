@@ -307,7 +307,7 @@ Dal template, con il pulsante "Pulisci modulo" sotto il form
 ```ts
 edit(event: TimelineEvent): void
 {
-  if (!this.events().includes(event)) return;
+  if (!this.events().some(existing => existing.id === event.id)) return;
   this.resetForm();
   this.pendingDelete.set(null);
   this.editingEvent.set(event);
@@ -345,7 +345,7 @@ Dal template, con il pulsante "Modifica" di ogni attività dell'elenco
 (`(click)="edit(event)"`).
 
 **Come funziona**
-1. Se l'attività non è più tra quelle del giorno (`events()`), il metodo si ferma.
+1. Se nessuna attività del giorno (`events()`) ha lo stesso `id`, il metodo si ferma.
 2. `resetForm()` cancella i valori di una modifica precedente (vedi 5.8).
 3. `pendingDelete.set(null)` chiude un'eventuale conferma di eliminazione.
 4. `editingEvent.set(event)` ricorda quale attività sostituire al salvataggio.
@@ -427,7 +427,7 @@ save(): void
   const next = this.storage.getDay(this.shiftDay(day, 1))?.timeline ?? [];
   const editing = this.editingEvent();
   const event = this.toEvent(value);
-  const overlaps = [...previous, ...timeline, ...next].some(existing => existing !== editing
+  const overlaps = [...previous, ...timeline, ...next].some(existing => existing.id !== editing?.id
     && event.start < existing.end
     && event.end > existing.start);
   if (overlaps || event.end <= `${this.dateKey()}T00:00`) {
@@ -436,7 +436,7 @@ save(): void
   }
 
   if (editing) {
-    const index = timeline.indexOf(editing);
+    const index = timeline.findIndex(existing => existing.id === editing.id);
     if (index < 0) {
       this.resetForm();
       return;
@@ -486,13 +486,13 @@ l'errore e si ferma, senza salvare nulla.
    (lista vuota se il giorno non esiste): servono per le attività che oltrepassano
    la mezzanotte. Bastano i due giorni vicini, perché un'attività dura meno di 24 ore.
    `overlaps` è vero se un'attività esistente dei tre giorni (diversa da quella in
-   modifica) si sovrappone a quella nuova. Il confronto funziona anche tra giorni
+   modifica, riconosciuta dall'`id`) si sovrappone a quella nuova. Il confronto funziona anche tra giorni
    diversi perché inizio e fine sono stringhe ISO complete di data (es. `2026-11-18T22:00`).
    In quel caso si mostra il messaggio di intervallo.
    Lo stesso messaggio compare se l'attività non toccherebbe più il giorno della
    finestra (vedi Note).
 4. **Nuova o modificata**
-   - In modifica: si cerca la posizione dell'attività originale e la si sostituisce.
+   - In modifica: `findIndex` cerca la posizione dell'attività con lo stesso `id` e la si sostituisce.
      Se non c'è più, si annulla la modifica senza salvare.
    - Altrimenti: l'attività viene aggiunta in fondo.
 5. **Salvataggio**
@@ -513,6 +513,9 @@ l'errore e si ferma, senza salvare nulla.
   alfabetico coincide con l'ordine nel tempo.
 - `timeline` è una copia (`[...]`) per non modificare direttamente i dati dello
   storage: il giorno cambia solo con `saveDay`.
+- L'attività in modifica si riconosce dall'`id` e non dall'oggetto: così `save` funziona
+  anche se riceve una copia dell'attività invece dell'oggetto salvato in memoria.
+  Se cercasse l'oggetto, con una copia non lo troverebbe.
 - Avviso di salvataggio: nel template c'è uno `<span class="success" role="status">`
   sempre presente ma **vuoto**. Si valorizza nel momento esatto in cui un'attività
   viene aggiunta o modificata, perché `savedMessage` passa da `null` alla chiave

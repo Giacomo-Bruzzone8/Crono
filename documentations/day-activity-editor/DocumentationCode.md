@@ -307,7 +307,7 @@ From the template, with the "Clear form" button under the form
 ```ts
 edit(event: TimelineEvent): void
 {
-  if (!this.events().includes(event)) return;
+  if (!this.events().some(existing => existing.id === event.id)) return;
   this.resetForm();
   this.pendingDelete.set(null);
   this.editingEvent.set(event);
@@ -345,7 +345,7 @@ From the template, with the "Edit" button of each activity in the list
 (`(click)="edit(event)"`).
 
 **How it works**
-1. If the activity is no longer among those of the day (`events()`), the method stops.
+1. If no activity of the day (`events()`) has the same `id`, the method stops.
 2. `resetForm()` clears the values of a previous edit (see 5.8).
 3. `pendingDelete.set(null)` closes any open delete confirmation.
 4. `editingEvent.set(event)` remembers which activity to replace on save.
@@ -427,7 +427,7 @@ save(): void
   const next = this.storage.getDay(this.shiftDay(day, 1))?.timeline ?? [];
   const editing = this.editingEvent();
   const event = this.toEvent(value);
-  const overlaps = [...previous, ...timeline, ...next].some(existing => existing !== editing
+  const overlaps = [...previous, ...timeline, ...next].some(existing => existing.id !== editing?.id
     && event.start < existing.end
     && event.end > existing.start);
   if (overlaps || event.end <= `${this.dateKey()}T00:00`) {
@@ -436,7 +436,7 @@ save(): void
   }
 
   if (editing) {
-    const index = timeline.indexOf(editing);
+    const index = timeline.findIndex(existing => existing.id === editing.id);
     if (index < 0) {
       this.resetForm();
       return;
@@ -486,13 +486,13 @@ the error and stops, without saving anything.
    (empty list if the day does not exist): they are needed for activities that continue past
    midnight. The two neighbouring days are enough, because an activity lasts less than 24 hours.
    `overlaps` is true if an existing activity of the three days (other than the one being
-   edited) overlaps the new one. The comparison also works across different
+   edited, recognised by its `id`) overlaps the new one. The comparison also works across different
    days because start and end are full ISO strings including the date (e.g. `2026-11-18T22:00`).
    In that case the interval message is shown.
    The same message appears if the activity would no longer touch the window's
    day (see Notes).
 4. **New or edited**
-   - When editing: the position of the original activity is found and it is replaced.
+   - When editing: `findIndex` finds the position of the activity with the same `id` and it is replaced.
      If it is no longer there, the edit is cancelled without saving.
    - Otherwise: the activity is added at the end.
 5. **Saving**
@@ -513,6 +513,9 @@ the error and stops, without saving anything.
   order matches chronological order.
 - `timeline` is a copy (`[...]`) so as not to modify the storage data
   directly: the day changes only with `saveDay`.
+- The activity being edited is recognised by its `id` and not by the object: this way `save` works
+  even if it receives a copy of the activity instead of the object saved in memory.
+  If it looked for the object, it would not find it in a copy.
 - Save notice: the template contains a `<span class="success" role="status">`
   that is always present but **empty**. It is filled at the exact moment an activity
   is added or edited, because `savedMessage` goes from `null` to the message
