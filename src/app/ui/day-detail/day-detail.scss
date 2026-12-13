@@ -105,7 +105,10 @@ h3 { margin: 0; font-size: 1rem; }
   display: flex;
   flex-wrap: wrap;
   flex-basis: 100%;
+  align-items: center;
   gap: 8px;
+
+  p { margin: 0; }
 
   button {
     @include theme.pixel-button(secondary);
@@ -113,6 +116,9 @@ h3 { margin: 0; font-size: 1rem; }
     font: inherit;
     &:focus-visible { outline: 2px solid var(--focus-color); outline-offset: 4px; }
   }
+
+  // Rossi i pulsanti che cancellano, come nelle finestre.
+  .request-delete, .confirm-delete { @include theme.pixel-button(danger); }
 }
 .activity-header span { font-variant-numeric: tabular-nums; }
 .empty-state { margin: 0; line-height: 1.6; }

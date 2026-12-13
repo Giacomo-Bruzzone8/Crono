@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { afterNextRender, Component, computed, inject, Injector, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -26,6 +26,7 @@ export class DayDetailComponent {
   // DATI DELLA GIORNATA
   private readonly route = inject(ActivatedRoute);
   private readonly storage = inject(StorageService);
+  private readonly injector = inject(Injector);
   private readonly params = toSignal(this.route.paramMap, { initialValue: this.route.snapshot.paramMap });
   // 4.1
   date = computed(() => parseDate(this.params().get('date') ?? '') ?? new Date());
@@ -37,6 +38,8 @@ export class DayDetailComponent {
   extraEditorOpen = signal(false);
   // Voce aperta in modifica nella finestra degli extra; null quando si aggiunge.
   extraToEdit = signal<NonTimelineEvent | null>(null);
+  // Voce la cui card mostra la domanda di conferma dell'eliminazione; null se nessuna.
+  extraToDelete = signal<NonTimelineEvent | null>(null);
 
   // COMPUTED SIGNAL
   // 4.2
@@ -113,5 +116,25 @@ export class DayDetailComponent {
     if (event.type === 'CustomActivity' && event.category) details.push(event.category);
     if (event.note) details.push(event.note);
     return details.filter(Boolean).join(' · ');
+  }
+
+  // 4.11
+  requestExtraDelete(item: NonTimelineEvent): void {
+    this.extraToDelete.set(item);
+    afterNextRender(() => document.querySelector<HTMLElement>('.cancel-delete')?.focus(), { injector: this.injector });
+  }
+
+  cancelExtraDelete(item: NonTimelineEvent): void {
+    this.extraToDelete.set(null);
+    afterNextRender(() => document.querySelector<HTMLElement>(`#delete-extra-${item.id}`)?.focus(), { injector: this.injector });
+  }
+
+  confirmExtraDelete(item: NonTimelineEvent): void {
+    const current = this.storage.getDay(this.dateKey());
+    if (current) {
+      this.storage.saveDay({ ...current, extra: current.extra.filter(extra => extra.id !== item.id) });
+    }
+    this.extraToDelete.set(null);
+    afterNextRender(() => document.querySelector<HTMLElement>('#extra-title')?.focus(), { injector: this.injector });
   }
 }

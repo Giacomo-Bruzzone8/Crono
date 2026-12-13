@@ -23,7 +23,8 @@ salvataggio, perché legge le giornate da `StorageService` tramite signal.
 |---|---|
 | `Component` | Dichiara la classe come componente Angular (selettore, template, stili). |
 | `signal`, `computed` | Stato reattivo della pagina e valori derivati dalla data (es. `dateKey`, `timeline`, `activityPortions`). |
-| `inject` | Ottiene i servizi necessari (`ActivatedRoute`, `StorageService`). |
+| `inject` | Ottiene i servizi necessari (`ActivatedRoute`, `StorageService`, `Injector`). |
+| `afterNextRender`, `Injector` | Spostano il focus dopo che Angular ha ridisegnato una card (blocco 4.11). |
 
 ### Angular — `@angular/core/rxjs-interop`
 | Import | A cosa serve qui |
@@ -391,3 +392,60 @@ solo se il testo non è vuoto.
   per esempio la materia per `Study` o il libro per `Reading`. Il titolo lo scrive
   `activityTitle`, cioè `eventTitle` di `functions/event-presentation`.
 - `Work` e `FreeTime` hanno solo la nota.
+
+### 4.11 — eliminazione delle voci extra
+
+```ts
+requestExtraDelete(item: NonTimelineEvent): void {
+  this.extraToDelete.set(item);
+  afterNextRender(() => document.querySelector<HTMLElement>('.cancel-delete')?.focus(), { injector: this.injector });
+}
+
+cancelExtraDelete(item: NonTimelineEvent): void {
+  this.extraToDelete.set(null);
+  afterNextRender(() => document.querySelector<HTMLElement>(`#delete-extra-${item.id}`)?.focus(), { injector: this.injector });
+}
+
+confirmExtraDelete(item: NonTimelineEvent): void {
+  const current = this.storage.getDay(this.dateKey());
+  if (current) {
+    this.storage.saveDay({ ...current, extra: current.extra.filter(extra => extra.id !== item.id) });
+  }
+  this.extraToDelete.set(null);
+  afterNextRender(() => document.querySelector<HTMLElement>('#extra-title')?.focus(), { injector: this.injector });
+}
+```
+
+**Scopo**
+Eliminano una voce senza orario direttamente dalla sua card, chiedendo prima conferma,
+così un clic sbagliato non cancella nulla.
+
+**Quando viene chiamato**
+Dal template, con i pulsanti di una card del pannello "Spese, note e altre info":
+- `requestExtraDelete`: pulsante "Elimina";
+- `cancelExtraDelete`: pulsante "Annulla" della domanda di conferma;
+- `confirmExtraDelete`: pulsante "Conferma" della domanda di conferma.
+
+**Come funziona**
+1. `extraToDelete` ricorda quale card mostra la domanda "Eliminare questa voce?":
+   il template la confronta con ogni voce (`extraToDelete()?.id === item.id`) e,
+   per quella card, mostra la domanda con "Conferma" e "Annulla" al posto di "Modifica" ed "Elimina".
+   Essendo un solo signal, una sola card per volta è in conferma.
+2. `requestExtraDelete` imposta la voce e porta il focus su "Annulla", la scelta sicura.
+3. `cancelExtraDelete` riporta `extraToDelete` a `null` e il focus sul pulsante "Elimina"
+   della card, ritrovato con il suo `id` (`delete-extra-` seguito dall'`id` della voce).
+4. `confirmExtraDelete` legge la giornata salvata, la risalva senza quella voce
+   e porta il focus sul titolo del pannello (`#extra-title`), perché la card non esiste più.
+
+**Note**
+- `afterNextRender` aspetta che Angular abbia ridisegnato la card prima di spostare il focus:
+  prima di allora il pulsante da raggiungere non esiste ancora. Fuori dal `constructor`
+  ha bisogno dell'`Injector`, che la classe ottiene con `inject(Injector)`.
+- Il titolo del pannello ha `tabindex="-1"`: può ricevere il focus dal codice,
+  ma non dal tasto Tab, quindi la navigazione normale non cambia.
+- `saveDay` sostituisce la giornata intera (blocco 6.6 di `StorageService`): `...current`
+  ricopia anche la `timeline`, così le attività con orario non si perdono.
+  Lo sorveglia il test "deletes an extra entry from its card and keeps the timed activities".
+- Accessibilità: "Elimina" è descritto dal titolo della card (`aria-describedby`), quindi lo
+  screen reader dice di quale voce si tratta; "Annulla" è descritto dalla domanda di conferma.
+- Non serve aggiornare l'elenco a mano: `extra` (4.4) legge i dati tramite signal.

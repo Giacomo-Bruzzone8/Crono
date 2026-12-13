@@ -23,7 +23,8 @@ It is designed to be usable with the keyboard and with a screen reader.
 |---|---|
 | `Component` | Declares the class as an Angular component (selector, template, styles). |
 | `signal`, `computed` | Reactive state of the page and values derived from the date (e.g. `dateKey`, `timeline`, `activityPortions`). |
-| `inject` | Obtains the required services (`ActivatedRoute`, `StorageService`). |
+| `inject` | Obtains the required services (`ActivatedRoute`, `StorageService`, `Injector`). |
+| `afterNextRender`, `Injector` | Move the focus after Angular has redrawn a card (block 4.11). |
 
 ### Angular — `@angular/core/rxjs-interop`
 | Import | What it is used for here |
@@ -391,3 +392,60 @@ only if the text is not empty.
   for example the subject for `Study` or the book for `Reading`. The title is written by
   `activityTitle`, that is `eventTitle` from `functions/event-presentation`.
 - `Work` and `FreeTime` only have the note.
+
+### 4.11 — deleting the extra entries
+
+```ts
+requestExtraDelete(item: NonTimelineEvent): void {
+  this.extraToDelete.set(item);
+  afterNextRender(() => document.querySelector<HTMLElement>('.cancel-delete')?.focus(), { injector: this.injector });
+}
+
+cancelExtraDelete(item: NonTimelineEvent): void {
+  this.extraToDelete.set(null);
+  afterNextRender(() => document.querySelector<HTMLElement>(`#delete-extra-${item.id}`)?.focus(), { injector: this.injector });
+}
+
+confirmExtraDelete(item: NonTimelineEvent): void {
+  const current = this.storage.getDay(this.dateKey());
+  if (current) {
+    this.storage.saveDay({ ...current, extra: current.extra.filter(extra => extra.id !== item.id) });
+  }
+  this.extraToDelete.set(null);
+  afterNextRender(() => document.querySelector<HTMLElement>('#extra-title')?.focus(), { injector: this.injector });
+}
+```
+
+**Purpose**
+They delete an entry without a time directly from its card, asking for confirmation first,
+so a wrong click deletes nothing.
+
+**When it is called**
+From the template, with the buttons of a card of the "Expenses, notes and other info" panel:
+- `requestExtraDelete`: "Delete" button;
+- `cancelExtraDelete`: "Cancel" button of the confirmation question;
+- `confirmExtraDelete`: "Confirm" button of the confirmation question.
+
+**How it works**
+1. `extraToDelete` remembers which card shows the question "Delete this entry?":
+   the template compares it with each entry (`extraToDelete()?.id === item.id`) and,
+   for that card, shows the question with "Confirm" and "Cancel" instead of "Edit" and "Delete".
+   Being a single signal, only one card at a time is in confirmation.
+2. `requestExtraDelete` sets the entry and moves the focus to "Cancel", the safe choice.
+3. `cancelExtraDelete` sets `extraToDelete` back to `null` and the focus back to the "Delete" button
+   of the card, found by its `id` (`delete-extra-` followed by the `id` of the entry).
+4. `confirmExtraDelete` reads the saved day, saves it again without that entry
+   and moves the focus to the panel title (`#extra-title`), because the card no longer exists.
+
+**Notes**
+- `afterNextRender` waits for Angular to redraw the card before moving the focus:
+  until then the button to reach does not exist yet. Outside the `constructor`
+  it needs the `Injector`, which the class obtains with `inject(Injector)`.
+- The panel title has `tabindex="-1"`: it can receive the focus from the code,
+  but not from the Tab key, so normal navigation does not change.
+- `saveDay` replaces the whole day (block 6.6 of `StorageService`): `...current`
+  copies the `timeline` too, so the timed activities are not lost.
+  The test "deletes an extra entry from its card and keeps the timed activities" watches this.
+- Accessibility: "Delete" is described by the card title (`aria-describedby`), so the
+  screen reader says which entry it is about; "Cancel" is described by the confirmation question.
+- There is no need to update the list by hand: `extra` (4.4) reads the data through signals.

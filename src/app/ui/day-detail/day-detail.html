@@ -55,7 +55,7 @@
     </section>
 
     <section class="extra-panel">
-      <h2>{{ 'DayDetailComponent.Extra' | translate }}</h2>
+      <h2 id="extra-title" tabindex="-1">{{ 'DayDetailComponent.Extra' | translate }}</h2>
       <ul class="extra-list">
         @for (item of extra(); track item.id) {
           <li class="extra-item">
@@ -66,8 +66,17 @@
             }
             <span>{{ extraDetails(item) }}</span>
             <div class="item-actions">
-              <button type="button" [id]="'edit-extra-' + item.id" [attr.aria-describedby]="'extra-' + item.id"
-                (click)="openExtraEditor(item)">{{ 'DayDetailComponent.Edit' | translate }}</button>
+              @if (extraToDelete()?.id === item.id) {
+                <p id="confirm-extra-delete">{{ 'DayDetailComponent.ConfirmDeleteExtra' | translate }}</p>
+                <button type="button" class="confirm-delete" (click)="confirmExtraDelete(item)">{{ 'DayDetailComponent.Confirm' | translate }}</button>
+                <button type="button" class="cancel-delete" aria-describedby="confirm-extra-delete"
+                  (click)="cancelExtraDelete(item)">{{ 'DayDetailComponent.Cancel' | translate }}</button>
+              } @else {
+                <button type="button" [id]="'edit-extra-' + item.id" [attr.aria-describedby]="'extra-' + item.id"
+                  (click)="openExtraEditor(item)">{{ 'DayDetailComponent.Edit' | translate }}</button>
+                <button type="button" class="request-delete" [id]="'delete-extra-' + item.id" [attr.aria-describedby]="'extra-' + item.id"
+                  (click)="requestExtraDelete(item)">{{ 'DayDetailComponent.Delete' | translate }}</button>
+              }
             </div>
           </li>
         } @empty {
