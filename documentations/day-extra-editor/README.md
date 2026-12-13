@@ -3,12 +3,12 @@
 ## English
 
 ### What it does
-`DayExtraEditor` lets you add, edit and delete the entries without a time of the
-selected day: notes, expenses, incomes and reminders. It opens from the day detail
-page, with the "Expenses, notes and other info" button next to the timed activities one.
-The entries are listed as cards with the icon of their type; expenses and incomes
-show the amount with its sign. Saving or deleting an entry never changes the
-timed activities of the day.
+`DayExtraEditor` is the form to add or edit an entry without a time of the
+selected day: a note, an expense, an income or a reminder. It opens from the day detail
+page: empty with the "Expenses, notes and other info" button next to the timed
+activities one, or filled in with the "Edit" button of an entry card. The entries,
+with their "Edit" and "Delete" buttons, are listed by the day detail page.
+Saving an entry never changes the timed activities of the day.
 The window can be used entirely with the keyboard and with a screen reader.
 
 ### Entry types
@@ -29,12 +29,12 @@ Code details: [DocumentationCode.md](DocumentationCode.md)
 ## Italiano
 
 ### Cosa fa
-`DayExtraEditor` permette di aggiungere, modificare ed eliminare le voci senza orario
-del giorno selezionato: note, spese, entrate e promemoria. Si apre dalla pagina del
-giorno, con il pulsante "Spese, note e altre info" accanto a quello delle attività temporali.
-Le voci sono elencate come card con l'icona del loro tipo; spese ed entrate mostrano
-l'importo con il segno. Salvare o eliminare una voce non cambia mai le attività con
-orario del giorno.
+`DayExtraEditor` è il form per aggiungere o modificare una voce senza orario
+del giorno selezionato: nota, spesa, entrata o promemoria. Si apre dalla pagina del
+giorno: vuoto con il pulsante "Spese, note e altre info" accanto a quello delle attività
+temporali, oppure già compilato con il pulsante "Modifica" di una card. Le voci, con i
+pulsanti "Modifica" ed "Elimina", sono elencate dalla pagina del giorno.
+Salvare una voce non cambia mai le attività con orario del giorno.
 La finestra è utilizzabile interamente da tastiera e con screen reader.
 
 ### Tipi di voce

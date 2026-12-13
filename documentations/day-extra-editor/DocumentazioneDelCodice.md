@@ -4,13 +4,14 @@
 
 Finestra modale che la pagina del giorno (`DayDetail`) apre con il pulsante
 "Spese, note e altre info", accanto a quello delle attività temporali.
-Permette di aggiungere, modificare ed eliminare le voci senza orario di quel giorno:
-note, spese, entrate e promemoria.
+Contiene solo il form per aggiungere o modificare una voce senza orario di quel giorno:
+nota, spesa, entrata o promemoria.
 Ogni tipo ha i suoi campi; prima di salvare controlla quelli obbligatori del tipo scelto
 e, per spese ed entrate, che l'importo sia maggiore di zero.
-Le voci compaiono nell'elenco "Voci registrate" come card con l'icona del tipo
-e, per spese ed entrate, l'importo con il segno.
-Salvando o eliminando una voce cambia solo l'elenco delle voci senza orario:
+Si apre vuota dal pulsante in alto, oppure già compilata dal pulsante "Modifica"
+di una card: le voci registrate, con "Modifica" ed "Elimina", sono mostrate dalla
+pagina del giorno.
+Salvando una voce cambia solo l'elenco delle voci senza orario:
 le attività con orario della giornata restano invariate.
 I dati vengono letti e salvati tramite `StorageService`.
 Ha lo stesso aspetto e lo stesso comportamento di `DayActivityEditor` ed è pensata
@@ -23,10 +24,8 @@ per essere usabile anche da tastiera e con screen reader.
 |---|---|
 | `Component` | Dichiara la classe come componente Angular (selettore, template, stili). |
 | `input`, `output` | Ricevono dalla pagina che apre la finestra il giorno (`date`) e l'eventuale voce da modificare (`item`), e le segnalano la chiusura (`closed`). |
-| `signal`, `computed` | Stato reattivo della finestra e valori derivati dalla data (es. `dateKey`, `extra`). |
-| `inject` | Ottiene i servizi necessari (`StorageService`, `Injector`, `TranslateService`). |
-| `Injector` | Serve ad `afterNextRender` quando è chiamato dentro un metodo. |
-| `afterNextRender` | Esegue codice dopo che Angular ha aggiornato la pagina (gestione del focus). |
+| `signal`, `computed` | Stato reattivo della finestra e valori derivati dalla data (`dateKey`). |
+| `inject` | Ottiene il servizio necessario (`StorageService`). |
 | `ViewChild`, `ElementRef` | Raggiungono il pulsante di chiusura nel template per dargli il focus. |
 | `HostListener` | Chiude la finestra quando si preme Esc. |
 
@@ -46,14 +45,12 @@ per essere usabile anche da tastiera e con screen reader.
 | Import | A cosa serve qui |
 |---|---|
 | `TranslateModule` | Rende disponibile nel template il pipe `translate` per i testi in italiano e inglese. |
-| `TranslateService` | Fornisce la lingua attuale per scrivere gli importi nel suo formato (`amountLabel`). |
 
 ### File del progetto
 | Import | Da dove | A cosa serve qui |
 |---|---|---|
 | `formatDate` | `functions/date-utils` | Trasforma una `Date` nel testo `YYYY-MM-DD` usato come chiave del giorno. |
-| `NonTimelineEvent`, `Expense`, `Income` | `models/calendar-event.model` | Tipi delle voci senza orario; `Expense` e `Income` sono le voci con un importo. |
-| `extraAmount`, `extraDetails` | `functions/event-presentation` | Importo con segno e dettagli di una voce, condivisi con la pagina del giorno. |
+| `NonTimelineEvent` | `models/calendar-event.model` | Tipo delle voci senza orario. |
 | `StorageService` | `services/storage.service` | Legge e salva le giornate con le loro voci. |
 
 ## 3. Blocchi di codice
@@ -88,7 +85,7 @@ Una sola volta, da Angular, quando la pagina del giorno apre la finestra.
    `form.controls.type.valueChanges` emette un valore ogni volta che cambia
    la tendina del tipo. A ogni cambio:
    - `selectedType` viene aggiornato, e il template mostra i campi di quel tipo;
-   - `updateRequiredFields(type)` (7.13) rende obbligatori i campi previsti da `REQUIRED_BY_TYPE`.
+   - `updateRequiredFields(type)` (7.9) rende obbligatori i campi previsti da `REQUIRED_BY_TYPE`.
 2. **Modifica di un qualsiasi campo**
    `form.valueChanges` emette a ogni modifica del form: `invalidFields` torna a `false`
    e `savedMessage` a `null`, così l'errore e l'avviso di salvataggio spariscono
@@ -225,7 +222,7 @@ Svuota il form ed esce dalla modifica, lasciando scelto il tipo attuale.
 **Quando viene chiamato**
 - dal template, con il pulsante "Pulisci modulo";
 - da `save` (7.6), dopo ogni salvataggio riuscito;
-- da `edit` (7.8) e `requestDelete` (7.9), prima di caricare una voce o di chiedere conferma.
+- da `edit` (7.8), prima di caricare una voce.
 
 **Come funziona**
 1. `editingExtra` torna a `null`: il form torna in modalità "Aggiungi voce".
@@ -345,7 +342,7 @@ Solo dall'interno del componente (`private`): da `save` (7.6).
 
 **Note**
 - `value.amount ?? 0` serve solo a TypeScript, che vede l'importo come possibile `null`:
-  il validatore di 7.13 garantisce già che sia presente e maggiore di zero.
+  il validatore di 7.9 garantisce già che sia presente e maggiore di zero.
 - I campi degli altri tipi rimasti nel form non finiscono nella voce salvata.
 - Stesso schema di `DayActivityEditor` (5.15).
 
@@ -355,24 +352,23 @@ Solo dall'interno del componente (`private`): da `save` (7.6).
 edit(item: NonTimelineEvent): void
 {
   this.resetForm();
-  this.pendingDelete.set(null);
   this.editingExtra.set(item);
   this.form.patchValue(item);
 }
 ```
 
 **Scopo**
-Carica una voce registrata nel form, per modificarla.
+Carica nel form la voce da modificare.
 
 **Quando viene chiamato**
-Dal template, con il pulsante "Modifica voce" di ogni card dell'elenco "Voci registrate".
+Da `ngOnInit` (7.3), quando la pagina del giorno apre la finestra dal pulsante "Modifica"
+di una card e le passa la voce con l'input `item`.
 
 **Come funziona**
 1. `resetForm()` (7.5) svuota il form, così non restano valori di un'altra voce.
-2. `pendingDelete` torna a `null`, chiudendo un'eventuale conferma di eliminazione.
-3. `editingExtra` ricorda la voce: il titolo del form diventa "Modifica voce"
+2. `editingExtra` ricorda la voce: il titolo del form diventa "Modifica voce"
    e `save` (7.6) la sostituirà invece di aggiungerne una nuova.
-4. `form.patchValue(item)` copia nei campi i valori della voce.
+3. `form.patchValue(item)` copia nei campi i valori della voce.
 
 **Note**
 - `patchValue` copia solo le proprietà che hanno un campo con lo stesso nome
@@ -382,126 +378,7 @@ Dal template, con il pulsante "Modifica voce" di ogni card dell'elenco "Voci reg
 - Copiando `type`, scatta l'ascolto di 7.1: il template mostra i campi giusti
   e le regole di validazione si aggiornano.
 
-### 7.9 — requestDelete(item)
-
-```ts
-requestDelete(item: NonTimelineEvent): void
-{
-  this.resetForm();
-  this.pendingDelete.set(item);
-  afterNextRender(() => document.querySelector<HTMLElement>('.cancel-delete')?.focus(), { injector: this.injector });
-}
-```
-
-**Scopo**
-Chiede conferma prima di eliminare una voce, invece di eliminarla subito.
-
-**Quando viene chiamato**
-Dal template, con il pulsante "Elimina" di ogni card.
-
-**Come funziona**
-1. `resetForm()` (7.5) esce da un'eventuale modifica in corso.
-2. `pendingDelete` ricorda la voce: nella sua card il template mostra la domanda
-   "Eliminare questa voce?" con i pulsanti "Conferma" e "Annulla".
-3. `afterNextRender` aspetta che Angular abbia disegnato la domanda,
-   poi porta il focus su "Annulla".
-
-**Note**
-- Il focus va su "Annulla", la scelta che non fa danni: chi preme Invio per sbaglio
-  non perde la voce.
-- La card in conferma si riconosce confrontando gli `id` (`pendingDelete()?.id === item.id`),
-  per la stessa ragione spiegata in 7.6.
-- Identico nel funzionamento a `DayActivityEditor` (5.11).
-
-### 7.10 — cancelDelete(click)
-
-```ts
-cancelDelete(click: Event): void
-{
-  const item = (click.currentTarget as HTMLElement).closest('li');
-  this.pendingDelete.set(null);
-  afterNextRender(() => item?.querySelector<HTMLElement>('.request-delete')?.focus(), { injector: this.injector });
-}
-```
-
-**Scopo**
-Annulla l'eliminazione e riporta il focus sul pulsante "Elimina" della stessa voce.
-
-**Quando viene chiamato**
-Dal template, con il pulsante "Annulla" della domanda di conferma.
-
-**Come funziona**
-1. `closest('li')` trova la card che contiene il pulsante premuto.
-2. `pendingDelete` torna a `null`: la card torna a mostrare "Modifica voce" ed "Elimina".
-3. Dopo il nuovo disegno, il focus va sul pulsante "Elimina" di quella card.
-
-**Note**
-- Senza il punto 3 il focus andrebbe perso, perché il pulsante "Annulla" sparisce.
-- Identico a `DayActivityEditor` (5.10).
-
-### 7.11 — confirmDelete(item)
-
-```ts
-confirmDelete(item: NonTimelineEvent): void
-{
-  const current = this.storage.getDay(this.dateKey());
-  if (current) {
-    this.storage.saveDay({ ...current, extra: current.extra.filter(extra => extra.id !== item.id) });
-  }
-  this.pendingDelete.set(null);
-  afterNextRender(() => document.querySelector<HTMLElement>('.recorded-title')?.focus(), { injector: this.injector });
-}
-```
-
-**Scopo**
-Elimina la voce confermata, lasciando invariate le attività con orario.
-
-**Quando viene chiamato**
-Dal template, con il pulsante "Conferma" della domanda di conferma.
-
-**Come funziona**
-1. `getDay` legge la giornata attuale.
-2. `{ ...current, extra: … }` copia la giornata così com'è (`id`, data e `timeline`)
-   e sostituisce solo la lista delle voci, da cui `filter` toglie quella con lo stesso `id`.
-3. `saveDay` salva la giornata e l'elenco si aggiorna da solo tramite signal.
-4. `pendingDelete` torna a `null` e il focus va sul titolo "Voci registrate".
-
-**Note**
-- Il focus va sul titolo perché la card eliminata, con i suoi pulsanti, non esiste più.
-  Il titolo ha `tabindex="-1"`: può ricevere il focus dal codice senza entrare
-  nel giro del Tab.
-- Il test "deletes an entry and keeps the timed activities" sorveglia che la `timeline` resti intatta.
-- Rispetto a `DayActivityEditor` (5.12) la voce si cerca per `id` invece che con `indexOf`.
-
-### 7.12 — amountLabel(item)
-
-```ts
-amountLabel(item: Expense | Income): string
-{
-  return extraAmount(item, this.translate.getCurrentLang() || 'en');
-}
-```
-
-**Scopo**
-Restituisce l'importo da mostrare nella card di una spesa o di un'entrata
-(es. "− 12,50 €" in italiano, "+ €50.00" in inglese).
-
-**Quando viene chiamato**
-Dal template, nelle card dell'elenco "Voci registrate", solo per spese ed entrate.
-
-**Come funziona**
-1. `translate.getCurrentLang()` dà la lingua attuale dell'app; se non è ancora
-   impostata si usa l'inglese.
-2. `extraAmount` (di `functions/event-presentation`) scrive l'importo in euro nel formato
-   di quella lingua, con il segno − per le spese e + per le entrate.
-
-**Note**
-- La stessa funzione `extraAmount` scrive gli importi nella pagina del giorno:
-  finestra e pagina li mostrano allo stesso modo.
-- La lingua si legge al momento del disegno e non si ascoltano i cambi: mentre
-  la finestra è aperta, lo sfondo copre il selettore della lingua, quindi non può cambiare.
-
-### 7.13 — updateRequiredFields(type)
+### 7.9 — updateRequiredFields(type)
 
 ```ts
 private updateRequiredFields(type: NonTimelineEvent['type']): void

@@ -66,16 +66,4 @@ describe('DayExtraEditor', () => {
     expect(storage.getDay(day)!.extra).toEqual([{ ...memo, note: 'Dopo' }]);
     expect(closed).toHaveBeenCalled();
   });
-
-  it('deletes an entry and keeps the timed activities', () => {
-    component.form.patchValue({ type: 'Memo', note: 'Da eliminare' });
-    component.save();
-    const [memo] = storage.getDay(day)!.extra;
-
-    component.confirmDelete(memo);
-
-    const saved = storage.getDay(day)!;
-    expect(saved.extra).toEqual([]);
-    expect(saved.timeline).toEqual([work]);
-  });
 });

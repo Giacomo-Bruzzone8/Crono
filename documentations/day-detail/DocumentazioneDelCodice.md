@@ -11,9 +11,10 @@ l'elenco delle attività con orario e l'elenco delle informazioni senza orario.
 Le attività che proseguono oltre la mezzanotte compaiono in entrambi i giorni,
 limitate alle ore del giorno mostrato.
 I pulsanti sotto la data aprono la finestra delle attività (`DayActivityEditor`) e quella
-di spese, note e altre informazioni (`DayExtraEditor`):
-la pagina non modifica direttamente i dati, ma si aggiorna da sola dopo ogni
-salvataggio, perché legge le giornate da `StorageService` tramite signal.
+di spese, note e altre informazioni (`DayExtraEditor`); il pulsante "Modifica" di una
+voce apre la seconda già compilata, mentre "Elimina" la cancella dalla pagina stessa,
+dopo una conferma. La pagina si aggiorna da sola dopo ogni salvataggio o eliminazione,
+perché legge le giornate da `StorageService` tramite signal.
 È pensata per essere usabile da tastiera e con screen reader.
 
 ## 2. Librerie e import
@@ -61,7 +62,7 @@ salvataggio, perché legge le giornate da `StorageService` tramite signal.
 | `StorageService` | `services/storage.service` | Fornisce le giornate salvate. |
 | `CircularTimeline` | `ui/circular-timeline` | Componente che disegna la timeline circolare della giornata. |
 | `DayActivityEditor` | `ui/day-activity-editor` | Finestra per aggiungere, modificare ed eliminare le attività del giorno. |
-| `DayExtraEditor` | `ui/day-extra-editor` | Finestra per aggiungere, modificare ed eliminare spese, note e altre informazioni del giorno. |
+| `DayExtraEditor` | `ui/day-extra-editor` | Finestra per aggiungere o modificare spese, note e altre informazioni del giorno. |
 
 ## 3. Blocchi di codice
 

@@ -11,9 +11,10 @@ the list of timed activities and the list of information without a time.
 Activities that continue past midnight appear on both days,
 limited to the hours of the day shown.
 The buttons under the date open the activity window (`DayActivityEditor`) and the window
-of expenses, notes and other information (`DayExtraEditor`):
-the page does not change the data directly, but it updates by itself after every
-save, because it reads the days from `StorageService` through signals.
+of expenses, notes and other information (`DayExtraEditor`); the "Edit" button of an
+entry opens the second one already filled in, while "Delete" removes it from the page itself,
+after a confirmation. The page updates by itself after every save or deletion,
+because it reads the days from `StorageService` through signals.
 It is designed to be usable with the keyboard and with a screen reader.
 
 ## 2. Libraries and imports
@@ -61,7 +62,7 @@ It is designed to be usable with the keyboard and with a screen reader.
 | `StorageService` | `services/storage.service` | Provides the saved days. |
 | `CircularTimeline` | `ui/circular-timeline` | Component that draws the circular timeline of the day. |
 | `DayActivityEditor` | `ui/day-activity-editor` | Window to add, edit and delete the activities of the day. |
-| `DayExtraEditor` | `ui/day-extra-editor` | Window to add, edit and delete the expenses, notes and other information of the day. |
+| `DayExtraEditor` | `ui/day-extra-editor` | Window to add or edit the expenses, notes and other information of the day. |
 
 ## 3. Code blocks
 

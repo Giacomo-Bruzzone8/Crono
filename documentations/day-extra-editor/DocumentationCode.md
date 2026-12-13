@@ -4,13 +4,14 @@
 
 Modal window that the day detail page (`DayDetail`) opens with the
 "Expenses, notes and other info" button, next to the timed activities one.
-It lets the user add, edit and delete the entries without a time of that day:
-notes, expenses, incomes and reminders.
+It holds only the form to add or edit an entry without a time of that day:
+a note, an expense, an income or a reminder.
 Each type has its own fields; before saving, it checks the required ones of the chosen type
 and, for expenses and incomes, that the amount is greater than zero.
-The entries appear in the "Recorded entries" list as cards with the icon of their type
-and, for expenses and incomes, the amount with its sign.
-Saving or deleting an entry changes only the list of the entries without a time:
+It opens empty from the button at the top, or already filled in from the "Edit" button
+of a card: the recorded entries, with "Edit" and "Delete", are shown by the
+day detail page.
+Saving an entry changes only the list of the entries without a time:
 the timed activities of the day stay unchanged.
 Data is read and saved through `StorageService`.
 It has the same look and behaviour as `DayActivityEditor` and is designed
@@ -23,10 +24,8 @@ to be usable with the keyboard and with a screen reader.
 |---|---|
 | `Component` | Declares the class as an Angular component (selector, template, styles). |
 | `input`, `output` | Receive from the page that opens the window the day (`date`) and the entry to edit, if any (`item`), and notify it of the closing (`closed`). |
-| `signal`, `computed` | Reactive state of the window and values derived from the date (e.g. `dateKey`, `extra`). |
-| `inject` | Obtains the required services (`StorageService`, `Injector`, `TranslateService`). |
-| `Injector` | Needed by `afterNextRender` when it is called inside a method. |
-| `afterNextRender` | Runs code after Angular has updated the page (focus management). |
+| `signal`, `computed` | Reactive state of the window and values derived from the date (`dateKey`). |
+| `inject` | Obtains the required service (`StorageService`). |
 | `ViewChild`, `ElementRef` | Reach the close button in the template to give it focus. |
 | `HostListener` | Closes the window when Esc is pressed. |
 
@@ -46,14 +45,12 @@ to be usable with the keyboard and with a screen reader.
 | Import | What it is used for here |
 |---|---|
 | `TranslateModule` | Makes the `translate` pipe available in the template for the Italian and English texts. |
-| `TranslateService` | Provides the current language, to write the amounts in its format (`amountLabel`). |
 
 ### Project files
 | Import | From | What it is used for here |
 |---|---|---|
 | `formatDate` | `functions/date-utils` | Turns a `Date` into the `YYYY-MM-DD` text used as the day key. |
-| `NonTimelineEvent`, `Expense`, `Income` | `models/calendar-event.model` | Types of the entries without a time; `Expense` and `Income` are the entries with an amount. |
-| `extraAmount`, `extraDetails` | `functions/event-presentation` | Signed amount and details of an entry, shared with the day detail page. |
+| `NonTimelineEvent` | `models/calendar-event.model` | Type of the entries without a time. |
 | `StorageService` | `services/storage.service` | Reads and saves the days with their entries. |
 
 ## 3. Code blocks
@@ -88,7 +85,7 @@ Only once, by Angular, when the day detail page opens the window.
    `form.controls.type.valueChanges` emits a value every time the type
    drop-down changes. On every change:
    - `selectedType` is updated, and the template shows the fields of that type;
-   - `updateRequiredFields(type)` (7.13) makes required the fields listed in `REQUIRED_BY_TYPE`.
+   - `updateRequiredFields(type)` (7.9) makes required the fields listed in `REQUIRED_BY_TYPE`.
 2. **Change of any field**
    `form.valueChanges` emits on every change of the form: `invalidFields` goes back to `false`
    and `savedMessage` to `null`, so the error and the save notice disappear
@@ -225,7 +222,7 @@ Empties the form and leaves the editing mode, keeping the current type selected.
 **When it is called**
 - from the template, with the "Clear form" button;
 - from `save` (7.6), after every successful save;
-- from `edit` (7.8) and `requestDelete` (7.9), before loading an entry or asking for confirmation.
+- from `edit` (7.8), before loading an entry.
 
 **How it works**
 1. `editingExtra` goes back to `null`: the form returns to "Add entry" mode.
@@ -345,7 +342,7 @@ Only from inside the component (`private`): from `save` (7.6).
 
 **Notes**
 - `value.amount ?? 0` is only for TypeScript, which sees the amount as possibly `null`:
-  the validator of 7.13 already guarantees that it is present and greater than zero.
+  the validator of 7.9 already guarantees that it is present and greater than zero.
 - The fields of the other types left in the form do not end up in the saved entry.
 - Same pattern as `DayActivityEditor` (5.15).
 
@@ -355,24 +352,23 @@ Only from inside the component (`private`): from `save` (7.6).
 edit(item: NonTimelineEvent): void
 {
   this.resetForm();
-  this.pendingDelete.set(null);
   this.editingExtra.set(item);
   this.form.patchValue(item);
 }
 ```
 
 **Purpose**
-Loads a recorded entry into the form, to edit it.
+Loads the entry to edit into the form.
 
 **When it is called**
-From the template, with the "Edit entry" button of each card of the "Recorded entries" list.
+From `ngOnInit` (7.3), when the day detail page opens the window from the "Edit" button
+of a card and passes it the entry with the `item` input.
 
 **How it works**
 1. `resetForm()` (7.5) empties the form, so no values of another entry are left.
-2. `pendingDelete` goes back to `null`, closing any delete confirmation.
-3. `editingExtra` remembers the entry: the form title becomes "Edit entry"
+2. `editingExtra` remembers the entry: the form title becomes "Edit entry"
    and `save` (7.6) will replace it instead of adding a new one.
-4. `form.patchValue(item)` copies the values of the entry into the fields.
+3. `form.patchValue(item)` copies the values of the entry into the fields.
 
 **Notes**
 - `patchValue` copies only the properties that have a field with the same name
@@ -382,126 +378,7 @@ From the template, with the "Edit entry" button of each card of the "Recorded en
 - Copying `type` triggers the listener of 7.1: the template shows the right fields
   and the validation rules are updated.
 
-### 7.9 — requestDelete(item)
-
-```ts
-requestDelete(item: NonTimelineEvent): void
-{
-  this.resetForm();
-  this.pendingDelete.set(item);
-  afterNextRender(() => document.querySelector<HTMLElement>('.cancel-delete')?.focus(), { injector: this.injector });
-}
-```
-
-**Purpose**
-Asks for confirmation before deleting an entry, instead of deleting it straight away.
-
-**When it is called**
-From the template, with the "Delete" button of each card.
-
-**How it works**
-1. `resetForm()` (7.5) leaves any editing in progress.
-2. `pendingDelete` remembers the entry: in its card the template shows the question
-   "Delete this entry?" with the "Confirm" and "Cancel" buttons.
-3. `afterNextRender` waits for Angular to draw the question,
-   then moves the focus to "Cancel".
-
-**Notes**
-- The focus goes to "Cancel", the harmless choice: whoever presses Enter by mistake
-  does not lose the entry.
-- The card being confirmed is recognised by comparing the `id`s (`pendingDelete()?.id === item.id`),
-  for the same reason explained in 7.6.
-- Works the same as `DayActivityEditor` (5.11).
-
-### 7.10 — cancelDelete(click)
-
-```ts
-cancelDelete(click: Event): void
-{
-  const item = (click.currentTarget as HTMLElement).closest('li');
-  this.pendingDelete.set(null);
-  afterNextRender(() => item?.querySelector<HTMLElement>('.request-delete')?.focus(), { injector: this.injector });
-}
-```
-
-**Purpose**
-Cancels the deletion and brings the focus back to the "Delete" button of the same entry.
-
-**When it is called**
-From the template, with the "Cancel" button of the confirmation question.
-
-**How it works**
-1. `closest('li')` finds the card that contains the pressed button.
-2. `pendingDelete` goes back to `null`: the card shows "Edit entry" and "Delete" again.
-3. After the new drawing, the focus goes to the "Delete" button of that card.
-
-**Notes**
-- Without point 3 the focus would be lost, because the "Cancel" button disappears.
-- Identical to `DayActivityEditor` (5.10).
-
-### 7.11 — confirmDelete(item)
-
-```ts
-confirmDelete(item: NonTimelineEvent): void
-{
-  const current = this.storage.getDay(this.dateKey());
-  if (current) {
-    this.storage.saveDay({ ...current, extra: current.extra.filter(extra => extra.id !== item.id) });
-  }
-  this.pendingDelete.set(null);
-  afterNextRender(() => document.querySelector<HTMLElement>('.recorded-title')?.focus(), { injector: this.injector });
-}
-```
-
-**Purpose**
-Deletes the confirmed entry, leaving the timed activities unchanged.
-
-**When it is called**
-From the template, with the "Confirm" button of the confirmation question.
-
-**How it works**
-1. `getDay` reads the current day.
-2. `{ ...current, extra: … }` copies the day as it is (`id`, date and `timeline`)
-   and replaces only the list of entries, from which `filter` removes the one with the same `id`.
-3. `saveDay` saves the day and the list updates by itself through signals.
-4. `pendingDelete` goes back to `null` and the focus goes to the "Recorded entries" title.
-
-**Notes**
-- The focus goes to the title because the deleted card, with its buttons, no longer exists.
-  The title has `tabindex="-1"`: it can receive the focus from the code without entering
-  the Tab sequence.
-- The test "deletes an entry and keeps the timed activities" watches that the `timeline` stays intact.
-- Compared with `DayActivityEditor` (5.12) the entry is found by `id` instead of with `indexOf`.
-
-### 7.12 — amountLabel(item)
-
-```ts
-amountLabel(item: Expense | Income): string
-{
-  return extraAmount(item, this.translate.getCurrentLang() || 'en');
-}
-```
-
-**Purpose**
-Returns the amount to show in the card of an expense or an income
-(e.g. "− 12,50 €" in Italian, "+ €50.00" in English).
-
-**When it is called**
-From the template, in the cards of the "Recorded entries" list, only for expenses and incomes.
-
-**How it works**
-1. `translate.getCurrentLang()` gives the current language of the app; if it is not
-   set yet, English is used.
-2. `extraAmount` (from `functions/event-presentation`) writes the amount in euros in the format
-   of that language, with the sign − for expenses and + for incomes.
-
-**Notes**
-- The same `extraAmount` function writes the amounts in the day detail page:
-  window and page show them the same way.
-- The language is read when drawing and changes are not listened to: while
-  the window is open, the background covers the language selector, so it cannot change.
-
-### 7.13 — updateRequiredFields(type)
+### 7.9 — updateRequiredFields(type)
 
 ```ts
 private updateRequiredFields(type: NonTimelineEvent['type']): void
