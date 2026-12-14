@@ -210,10 +210,14 @@ Chiede alla pagina del giorno di chiudere la finestra.
 La finestra non si chiude da sola: avvisa la pagina, che decide di rimuoverla.
 
 **Quando viene chiamato**
-In tre modi:
+Dall'utente, in quattro modi:
 - clic sul pulsante di chiusura (la X) (template, `(click)="close()"` sul pulsante con `#closeButton`);
 - clic sullo sfondo semitrasparente (template, `(click)="close()"` su `.editor-overlay`);
-- tasto Esc, grazie a `@HostListener('document:keydown.escape')`.
+- tasto Esc, grazie a `@HostListener('document:keydown.escape')`;
+- clic sul pulsante "Annulla" sotto il form, presente solo durante una modifica
+  (template, `(click)="close()"`, testo `DayActivityEditor.Cancel`).
+
+Dal codice: da `save()` (5.9), dopo aver salvato una modifica.
 
 **Come funziona**
 1. `@HostListener('document:keydown.escape')` ascolta il tasto Esc su tutta la pagina
@@ -299,10 +303,11 @@ e chiude un'eventuale conferma di eliminazione aperta.
 **Quando viene chiamato**
 Dal template, con il pulsante "Pulisci modulo" sotto il form
 (`(click)="startNew()"`, testo `DayActivityEditor.ClearForm`).
+Il pulsante c'è solo quando si aggiunge un'attività: durante una modifica
+al suo posto compare "Annulla", che chiude la finestra (5.4).
 
 **Come funziona**
-1. `resetForm()` riporta il form ai valori iniziali e annulla un'eventuale
-   modifica in corso (vedi 5.8).
+1. `resetForm()` riporta il form ai valori iniziali (vedi 5.8).
 2. `pendingDelete.set(null)` nasconde la conferma di eliminazione, se era aperta.
 
 **Note**
