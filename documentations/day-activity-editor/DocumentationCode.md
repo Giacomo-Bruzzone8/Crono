@@ -21,9 +21,8 @@ It is designed to be usable with the keyboard and with a screen reader.
 | Import | What it is used for here |
 |---|---|
 | `Component` | Declares the class as an Angular component (selector, template, styles). |
-| `input`, `output` | Receive the day from the page that opens the window (`date`) and notify it of the closing (`closed`). |
+| `input`, `output` | Receive from the page that opens the window the day (`date`) and the activity to edit, if any (`item`), and notify it of the closing (`closed`). |
 | `signal`, `computed` | Reactive state of the window and values derived from the date (e.g. `dateKey`, `events`, `startDay`). |
-| `effect` | Resets the form every time the day changes. |
 | `inject` | Obtains the required services (`StorageService`, `Injector`). |
 | `Injector` | Needed by `afterNextRender` when it is called inside a method. |
 | `afterNextRender` | Runs code after Angular has updated the page (focus management). |
@@ -77,18 +76,13 @@ constructor()
     this.invalidInterval.set(false);
     this.savedMessage.set(null);
   });
-  effect(() => {
-    this.dateKey();
-    this.resetForm();
-    this.pendingDelete.set(null);
-  });
 }
 ```
 
 **Purpose**
 Sets up the automatic behaviours of the window as soon as it is created:
-it reacts to the change of activity type, hides the errors when the user
-edits a field and resets the form every time the day changes.
+it reacts to the change of activity type and hides the errors when the user
+edits a field.
 
 **When it is called**
 Only once, by Angular, when the day detail page opens the window.
@@ -104,18 +98,14 @@ Only once, by Angular, when the day detail page opens the window.
    `invalidFields` and `invalidInterval` go back to `false` and `savedMessage` goes back to `null`:
    the error messages and the save notice disappear as soon as the user
    edits the form.
-3. **Change of day**
-   `effect` re-runs its content every time a signal read inside it changes.
-   It reads `dateKey()`, so it runs again when the window opens and for every new day received. Then:
-   - `resetForm()` clears the form and sets the current time of the chosen day as the start;
-   - `pendingDelete` goes back to `null`, closing any open delete confirmation.
 
 **Notes**
 - `takeUntilDestroyed()` automatically stops listeners 1 and 2
   when the window is closed, so they do not stay active in memory.
-- The required fields of the initial type are set thanks to point 3:
-  `resetForm()` sets the type `Work`, this triggers point 1
-  and therefore `updateRequiredFields`.
+- The form is prepared in `ngOnInit` (5.3), not here: in the `constructor`
+  the `item` input is not available yet.
+- The required fields of the initial type are set by `resetForm()` in `ngOnInit` (5.3):
+  it sets the type `Work`, this triggers point 1 and therefore `updateRequiredFields`.
 
 ### 5.2 — trapFocus(event)
 
@@ -154,9 +144,16 @@ which is why both are needed.
 6. `event.preventDefault()` blocks the normal Tab movement,
    which would otherwise take the focus outside the window (onto the page underneath).
 
-### 5.3 — @ViewChild closeButton + ngAfterViewInit()
+### 5.3 — ngOnInit() + @ViewChild closeButton + ngAfterViewInit()
 
 ```ts
+ngOnInit(): void
+{
+  this.resetForm();
+  const item = this.item();
+  if (item) this.edit(item);
+}
+
 @ViewChild('closeButton') private closeButton?: ElementRef<HTMLButtonElement>;
 ngAfterViewInit(): void
 {
@@ -165,23 +162,33 @@ ngAfterViewInit(): void
 ```
 
 **Purpose**
-When the window opens, it moves the focus to the close button (the X).
+Prepares the window as soon as it opens: it sets up the form for a new activity or,
+if the page passed an activity to edit, loads it into the form;
+then it moves the focus to the close button (the X).
 This way, keyboard and screen reader users find themselves inside the window straight away,
 instead of staying on the page underneath.
 
 **When it is called**
-`ngAfterViewInit` is called by Angular only once, as soon as the window
-template has been rendered.
+By Angular, only once each: `ngOnInit` as soon as the inputs are available,
+`ngAfterViewInit` as soon as the window template has been rendered.
 
 **How it works**
-1. `@ViewChild('closeButton')` looks in the template for the element marked with
+1. `resetForm()` (5.8) prepares the form for a new activity, with the current time as the start.
+2. If the `item` input contains an activity, `edit(item)` (5.7) loads it into the form
+   and the window starts in "Edit activity" mode; if it is `null`, it stays in
+   "Add activity" mode.
+3. `@ViewChild('closeButton')` looks in the template for the element marked with
    `#closeButton` (the close button, the X) and stores it in the `closeButton` property.
-2. `ElementRef<HTMLButtonElement>` is the wrapper Angular uses for the element:
+4. `ElementRef<HTMLButtonElement>` is the wrapper Angular uses for the element:
    the actual button is reached with `.nativeElement`.
-3. In `ngAfterViewInit` the button is available, so
+5. In `ngAfterViewInit` the button is available, so
    `this.closeButton?.nativeElement.focus()` gives it focus.
 
 **Notes**
+- `resetForm()` is always called, even though `edit` calls it again: this way the form is
+  ready even when `edit` stops because the activity is not among the day's ones (5.7, point 1).
+- The window does not react to a change of day while it is open (this only happens with the
+  browser's "Back" button): the form is prepared only once, when the window opens.
 - `closeButton` is not available in the `constructor`, because the template has not
   been rendered yet: this is why focus is given in `ngAfterViewInit`.
 - The `?` avoids an error in the purely theoretical case where the button is not found.
@@ -203,10 +210,14 @@ Asks the day detail page to close the window.
 The window does not close by itself: it notifies the page, which decides to remove it.
 
 **When it is called**
-In three ways:
+By the user, in four ways:
 - click on the close button (the X) (template, `(click)="close()"` on the button with `#closeButton`);
 - click on the semi-transparent background (template, `(click)="close()"` on `.editor-overlay`);
-- Esc key, thanks to `@HostListener('document:keydown.escape')`.
+- Esc key, thanks to `@HostListener('document:keydown.escape')`;
+- click on the "Cancel" button under the form, present only while editing
+  (template, `(click)="close()"`, text `DayActivityEditor.Cancel`).
+
+From the code: by `save()` (5.9), after saving an edit.
 
 **How it works**
 1. `@HostListener('document:keydown.escape')` listens for the Esc key on the whole page
@@ -292,10 +303,11 @@ and closes any open delete confirmation.
 **When it is called**
 From the template, with the "Clear form" button under the form
 (`(click)="startNew()"`, text `DayActivityEditor.ClearForm`).
+The button is there only when adding an activity: while editing,
+"Cancel" appears in its place, which closes the window (5.4).
 
 **How it works**
-1. `resetForm()` brings the form back to its initial values and cancels any
-   edit in progress (see 5.8).
+1. `resetForm()` brings the form back to its initial values (see 5.8).
 2. `pendingDelete.set(null)` hides the delete confirmation, if it was open.
 
 **Notes**
@@ -341,8 +353,9 @@ Loads the activity chosen from the list into the form, so the user can edit it.
 On save, `save()` will replace this activity instead of creating a new one.
 
 **When it is called**
-From the template, with the "Edit" button of each activity in the list
-(`(click)="edit(event)"`).
+- From the template, with the "Edit" button of each activity in the list
+  (`(click)="edit(event)"`);
+- when the window opens, from `ngOnInit` (5.3), if the page passed an activity to edit.
 
 **How it works**
 1. If no activity of the day (`events()`) has the same `id`, the method stops.
@@ -381,7 +394,7 @@ no visible error and the form with its initial values.
 
 **When it is called**
 From several points of the component:
-- when the window opens and when the day changes (5.1, `effect`);
+- when the window opens (5.3, `ngOnInit`);
 - from the "Clear form" button (5.6, `startNew`);
 - before loading an activity to edit (5.7, `edit`);
 - after a successful save (`save`);
@@ -452,15 +465,20 @@ save(): void
     timeline: timeline.sort((a, b) => a.start.localeCompare(b.start)),
     extra: current?.extra ?? [],
   });
+  if (editing) {
+    this.close();
+    return;
+  }
   this.resetForm();
-  this.savedMessage.set(editing ? 'DayActivityEditor.Updated' : 'DayActivityEditor.Added');
+  this.savedMessage.set('DayActivityEditor.Added');
   setTimeout(() => this.savedMessage.set(null), 2500);
 }
 ```
 
 **Purpose**
 Checks the form data and saves the activity in the day: it creates a new one
-or replaces the one being edited.
+or replaces the one being edited. After an edit it closes the window;
+after an addition it leaves it open, ready for another activity.
 
 **When it is called**
 From the template, when the form is submitted with the "Save" button (`(ngSubmit)="save()"`).
@@ -498,12 +516,14 @@ the error and stops, without saving anything.
 5. **Saving**
    `storage.saveDay` saves the day `day` with the activities sorted by start time.
    It reuses the `id` and the `extra` of the day, if it already existed, otherwise it creates them.
-6. **Restart and notice**
+6. **Closing after an edit**
+   If it was an edit, `close()` (see 5.4) closes the window and `return` exits straight away:
+   clearing the form or showing a notice would be pointless, because the window disappears.
+7. **Restart and notice after an addition**
    `resetForm()` (see 5.8) prepares the form for a new activity.
-   Right after, `savedMessage` receives the key of the message to show:
-   `DayActivityEditor.Updated` if it was an edit, `DayActivityEditor.Added`
-   if it was a new activity. `setTimeout` sets it back to `null` after 2.5 seconds
-   (2500 milliseconds), so the notice disappears by itself.
+   Right after, `savedMessage` receives the key of the message `DayActivityEditor.Added`.
+   `setTimeout` sets it back to `null` after the time given in the code,
+   so the notice disappears by itself.
 
 **Notes**
 - Consecutive activities are allowed: if one ends at `10:00` and the other starts
@@ -518,7 +538,7 @@ the error and stops, without saving anything.
   If it looked for the object, it would not find it in a copy.
 - Save notice: the template contains a `<span class="success" role="status">`
   that is always present but **empty**. It is filled at the exact moment an activity
-  is added or edited, because `savedMessage` goes from `null` to the message
+  is added, because `savedMessage` goes from `null` to the message
   key and `@if` writes the translated text.
   The span always stays on the page because the screen reader reliably announces
   only text changes inside an already existing `role="status"` region.
@@ -536,6 +556,8 @@ the error and stops, without saving anything.
   an activity started the day before with times that no longer cross
   midnight, the activity would move entirely to the previous day and
   disappear from the window. To move it, simply delete it and create it again.
+- After an edit there is no notice: the window closes and the day page
+  moves the focus back to the button that opened it, where the updated activity is visible.
 
 ### 5.10 — cancelDelete(click)
 
