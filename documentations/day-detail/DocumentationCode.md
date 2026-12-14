@@ -11,9 +11,9 @@ the list of timed activities and the list of information without a time.
 Activities that continue past midnight appear on both days,
 limited to the hours of the day shown.
 The buttons under the date open the activity window (`DayActivityEditor`) and the window
-of expenses, notes and other information (`DayExtraEditor`); the "Edit" button of an
-entry opens the second one already filled in, while "Delete" removes it from the page itself,
-after a confirmation. The page updates by itself after every save or deletion,
+of expenses, notes and other information (`DayExtraEditor`); the "Edit" button of
+an activity or of an entry opens the matching window already filled in, while "Delete"
+of an entry removes it from the page itself, after a confirmation. The page updates by itself after every save or deletion,
 because it reads the days from `StorageService` through signals.
 It is designed to be usable with the keyboard and with a screen reader.
 
@@ -286,8 +286,8 @@ They open and close the two windows of the day shown: the activity window
 **When it is called**
 - `openActivityEditor` and `openExtraEditor`: from the template, with the two buttons under the date
   (classes `manage-activities` and `manage-extra`);
-- `openExtraEditor(item)`: from the template, with the "Edit" button of a card of the
-  "Expenses, notes and other info" panel;
+- `openActivityEditor(activity)` and `openExtraEditor(item)`: from the template, with the
+  "Edit" button of a card of the activities panel or of the "Expenses, notes and other info" panel;
 - `closeActivityEditor` and `closeExtraEditor`: from the template, when the window emits `closed`
   (× button, Esc, click on the background, "Cancel" while editing, or after
   saving an edit).
@@ -310,8 +310,10 @@ They open and close the two windows of the day shown: the activity window
   keyboard or screen reader users would start again from the top of the page.
 - `closeActivityEditor` and `closeExtraEditor` read `activityToEdit` and `extraToEdit` before
   setting them back to `null`: they need them to know which button must receive the focus.
-- After a save the card stays the same in the page, because the list uses
-  `track item.id`: its "Edit" button still exists and can receive the focus.
+- After a save the card stays the same in the page, because the lists use
+  `track portion.event.id` (activities) and `track item.id` (entries): its "Edit" button still
+  exists and can receive the focus. If an edit changes the start time, the card moves
+  in the list together with its activity, and the focus with it.
 - Nothing needs updating after closing: timeline and lists read the data
   through signals (4.4) and already show the changes.
 

@@ -20,7 +20,8 @@ the focus back to the button that opened it.
 - **Timeline**: the circular timeline of the day, split into day and night.
 - **Activities**: each timed activity with its time range on the day,
   type, duration and details, plus a summary of how many activities and
-  minutes have been recorded.
+  minutes have been recorded. The "Edit" button of each card opens the
+  window with that activity ready to be changed.
 - **Expenses, notes and other info**: reminders, notes, expenses and incomes
   of the day, which have no time range, each with the icon of its type and,
   for expenses and incomes, the amount with its sign. The "Edit" button of each
@@ -28,9 +29,10 @@ the focus back to the button that opened it.
   removes it after a confirmation shown in the card itself.
 
 ### Data
-The page only reads the days from `StorageService`, which saves them in the
-browser: they are kept when the app is reloaded. The data is changed only
-through the two windows: timed activities, and expenses, notes and other info.
+The page reads the days from `StorageService`, which saves them in the browser:
+they are kept when the app is reloaded. Data is added and changed through
+the two windows (timed activities; expenses, notes and other info); entries
+without a time are deleted directly from their card.
 In the future they can also be saved in a database.
 
 Code details: [DocumentationCode.md](DocumentationCode.md)
@@ -58,7 +60,8 @@ finestra, il focus torna sul pulsante che l'ha aperta.
 - **Timeline**: la timeline circolare della giornata, divisa tra giorno e notte.
 - **Attività**: ogni attività con orario, con la sua fascia oraria nel giorno,
   il tipo, la durata e i dettagli, più un riepilogo di quante attività e
-  quanti minuti sono stati registrati.
+  quanti minuti sono stati registrati. Il pulsante "Modifica" di ogni card apre
+  la finestra con quell'attività pronta da cambiare.
 - **Spese, note e altre info**: promemoria, note, spese ed entrate del giorno,
   che non hanno una fascia oraria, ognuna con l'icona del suo tipo e, per spese
   ed entrate, l'importo con il segno. Il pulsante "Modifica" di ogni card apre
@@ -66,9 +69,10 @@ finestra, il focus torna sul pulsante che l'ha aperta.
   dopo una conferma mostrata nella card stessa.
 
 ### Dati
-La pagina legge soltanto le giornate da `StorageService`, che le salva nel
-browser: restano anche ricaricando l'app. I dati si modificano solo tramite
-le due finestre: attività temporali, e spese, note e altre info.
+La pagina legge le giornate da `StorageService`, che le salva nel browser:
+restano anche ricaricando l'app. I dati si aggiungono e si modificano tramite
+le due finestre (attività temporali; spese, note e altre info); le voci senza
+orario si eliminano direttamente dalla loro card.
 In futuro potranno essere salvate anche in un database.
 
 Dettagli del codice: [DocumentazioneDelCodice.md](DocumentazioneDelCodice.md)

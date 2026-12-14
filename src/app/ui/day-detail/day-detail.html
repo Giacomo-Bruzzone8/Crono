@@ -35,10 +35,10 @@
       @if (activityPortions().length) {
         <p class="summary">{{ 'DayDetailComponent.Summary' | translate: { count: activityPortions().length, minutes: totalMinutes() } }}</p>
         <ul class="activity-list">
-          @for (portion of activityPortions(); track $index) {
+          @for (portion of activityPortions(); track portion.event.id) {
             @let activity = portion.event;
             <li class="activity" [style.--event-color]="eventColors[activity.type]">
-              <div class="activity-header">
+              <div class="activity-header" [id]="'activity-' + activity.id">
                 <h3>{{ activityTitle(activity) || ('EventTypes.' + activity.type | translate) }}</h3>
                 <span>{{ activityTime(portion) }}</span>
               </div>
@@ -46,6 +46,10 @@
               @if (activityDescription(activity)) {
                 <p>{{ activityDescription(activity) }}</p>
               }
+              <div class="item-actions">
+                <button type="button" [id]="'edit-activity-' + activity.id" [attr.aria-describedby]="'activity-' + activity.id"
+                  (click)="openActivityEditor(activity)">{{ 'DayDetailComponent.Edit' | translate }}</button>
+              </div>
             </li>
           }
         </ul>

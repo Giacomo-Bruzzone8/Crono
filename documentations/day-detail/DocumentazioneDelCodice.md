@@ -11,9 +11,9 @@ l'elenco delle attività con orario e l'elenco delle informazioni senza orario.
 Le attività che proseguono oltre la mezzanotte compaiono in entrambi i giorni,
 limitate alle ore del giorno mostrato.
 I pulsanti sotto la data aprono la finestra delle attività (`DayActivityEditor`) e quella
-di spese, note e altre informazioni (`DayExtraEditor`); il pulsante "Modifica" di una
-voce apre la seconda già compilata, mentre "Elimina" la cancella dalla pagina stessa,
-dopo una conferma. La pagina si aggiorna da sola dopo ogni salvataggio o eliminazione,
+di spese, note e altre informazioni (`DayExtraEditor`); il pulsante "Modifica" di
+un'attività o di una voce apre la rispettiva finestra già compilata, mentre "Elimina"
+di una voce la cancella dalla pagina stessa, dopo una conferma. La pagina si aggiorna da sola dopo ogni salvataggio o eliminazione,
 perché legge le giornate da `StorageService` tramite signal.
 È pensata per essere usabile da tastiera e con screen reader.
 
@@ -286,8 +286,8 @@ Aprono e chiudono le due finestre del giorno mostrato: quella delle attività
 **Quando viene chiamato**
 - `openActivityEditor` e `openExtraEditor`: dal template, con i due pulsanti sotto la data
   (classi `manage-activities` e `manage-extra`);
-- `openExtraEditor(item)`: dal template, con il pulsante "Modifica" di una card del pannello
-  "Spese, note e altre info";
+- `openActivityEditor(activity)` e `openExtraEditor(item)`: dal template, con il pulsante
+  "Modifica" di una card del pannello delle attività o di "Spese, note e altre info";
 - `closeActivityEditor` e `closeExtraEditor`: dal template, quando la finestra emette `closed`
   (pulsante ×, Esc, clic sullo sfondo, "Annulla" durante una modifica, oppure dopo
   aver salvato una modifica).
@@ -310,8 +310,10 @@ Aprono e chiudono le due finestre del giorno mostrato: quella delle attività
   chi usa tastiera o screen reader ripartirebbe dall'inizio della pagina.
 - `closeActivityEditor` e `closeExtraEditor` leggono `activityToEdit` ed `extraToEdit` prima
   di riportarli a `null`: serve per sapere quale pulsante deve ricevere il focus.
-- Dopo un salvataggio la card resta la stessa nella pagina, perché l'elenco usa
-  `track item.id`: il suo "Modifica" esiste ancora e può ricevere il focus.
+- Dopo un salvataggio la card resta la stessa nella pagina, perché gli elenchi usano
+  `track portion.event.id` (attività) e `track item.id` (voci): il suo "Modifica" esiste
+  ancora e può ricevere il focus. Se una modifica cambia l'ora d'inizio, la card si sposta
+  nell'elenco insieme alla sua attività, e il focus con lei.
 - Non serve aggiornare nulla dopo la chiusura: timeline ed elenchi leggono i dati
   tramite signal (4.4) e mostrano già le modifiche.
 

@@ -72,6 +72,8 @@
 }
 
 .activities-panel, .extra-panel { @include theme.surface; }
+// Il pannello delle attività misura la propria larghezza: le card la usano (@container) per decidere dove mettere i pulsanti.
+.activities-panel { container-type: inline-size; }
 .extra-panel { grid-column: 1 / -1; }
 h2 { margin: 0 0 20px; font-size: 1.4rem; }
 h3 { margin: 0; font-size: 1rem; }
@@ -83,6 +85,15 @@ h3 { margin: 0; font-size: 1rem; }
 }
 .activity-header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
 .activity p { margin: 8px 0 0; overflow-wrap: anywhere; }
+.activity .item-actions { margin-top: 8px; }
+// Pannello largo: dettagli a sinistra, pulsanti a destra sotto l'orario.
+// Pannello stretto (telefono, o finestra tra circa 700 e 900 px): i pulsanti restano sotto il testo, come negli extra.
+@container (min-width: 480px) {
+  .activity { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; }
+  .activity-header { grid-column: 1 / -1; }
+  .activity p { grid-column: 1; }
+  .activity .item-actions { grid-column: 2; grid-row: 2 / span 2; align-self: start; justify-content: flex-end; }
+}
 // Voci senza orario: tessera grigia con l'icona del tipo, come nella finestra degli extra.
 .extra-item {
   display: flex;
@@ -100,7 +111,8 @@ h3 { margin: 0; font-size: 1rem; }
 // Importo: rosso per le spese, verde acqua per le entrate (oltre al segno − / +).
 .amount { color: var(--danger-color); }
 .amount.income { color: var(--success-color); }
-// Pulsanti della card: su una riga propria sotto i dettagli, bianchi come le azioni normali delle finestre.
+// Pulsanti della card, bianchi come le azioni normali delle finestre: su una riga propria sotto i dettagli
+// (nelle attività su pannello largo vanno a destra, vedi @container).
 .item-actions {
   display: flex;
   flex-wrap: wrap;
@@ -108,7 +120,8 @@ h3 { margin: 0; font-size: 1rem; }
   align-items: center;
   gap: 8px;
 
-  p { margin: 0; }
+  // La domanda di conferma occupa una riga intera: "Conferma" e "Annulla" vanno sotto, affiancati.
+  p { margin: 0; flex-basis: 100%; }
 
   button {
     @include theme.pixel-button(secondary);
