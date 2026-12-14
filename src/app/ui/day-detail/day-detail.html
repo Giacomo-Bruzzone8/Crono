@@ -88,7 +88,7 @@
 </section>
 
 @if (activityEditorOpen()) {
-  <app-day-activity-editor [date]="date()" (closed)="closeActivityEditor()" />
+  <app-day-activity-editor [date]="date()" [item]="activityToEdit()" (closed)="closeActivityEditor()" />
 }
 
 @if (extraEditorOpen()) {

@@ -36,6 +36,8 @@ export class DayDetailComponent {
   currentLang = signal<string>('en');
   activityEditorOpen = signal(false);
   extraEditorOpen = signal(false);
+  // Attività aperta in modifica nella finestra delle attività; null quando si aggiunge.
+  activityToEdit = signal<TimelineEvent | null>(null);
   // Voce aperta in modifica nella finestra degli extra; null quando si aggiunge.
   extraToEdit = signal<NonTimelineEvent | null>(null);
   // Voce la cui card mostra la domanda di conferma dell'eliminazione; null se nessuna.
@@ -73,14 +75,17 @@ export class DayDetailComponent {
   }
 
   // 4.7
-  openActivityEditor(): void {
+  openActivityEditor(item: TimelineEvent | null = null): void {
+    this.activityToEdit.set(item);
     this.activityEditorOpen.set(true);
   }
 
   closeActivityEditor(): void {
+    const item = this.activityToEdit();
     this.activityEditorOpen.set(false);
+    this.activityToEdit.set(null);
     // Accessibilità: riporta il focus sul pulsante che ha aperto la finestra, così chi usa uno screen reader riprende da lì.
-    document.querySelector<HTMLElement>('.manage-activities')?.focus();
+    document.querySelector<HTMLElement>(item ? `#edit-activity-${item.id}` : '.manage-activities')?.focus();
   }
 
   openExtraEditor(item: NonTimelineEvent | null = null): void {
