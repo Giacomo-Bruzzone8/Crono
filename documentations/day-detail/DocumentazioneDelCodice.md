@@ -253,14 +253,17 @@ Una sola volta, da Angular, quando la pagina viene creata.
 ### 4.7 — apertura e chiusura delle finestre
 
 ```ts
-openActivityEditor(): void {
+openActivityEditor(item: TimelineEvent | null = null): void {
+  this.activityToEdit.set(item);
   this.activityEditorOpen.set(true);
 }
 
 closeActivityEditor(): void {
+  const item = this.activityToEdit();
   this.activityEditorOpen.set(false);
+  this.activityToEdit.set(null);
   // Accessibilità: riporta il focus sul pulsante che ha aperto la finestra, così chi usa uno screen reader riprende da lì.
-  document.querySelector<HTMLElement>('.manage-activities')?.focus();
+  document.querySelector<HTMLElement>(item ? `#edit-activity-${item.id}` : '.manage-activities')?.focus();
 }
 
 openExtraEditor(item: NonTimelineEvent | null = null): void {
@@ -286,25 +289,27 @@ Aprono e chiudono le due finestre del giorno mostrato: quella delle attività
 - `openExtraEditor(item)`: dal template, con il pulsante "Modifica" di una card del pannello
   "Spese, note e altre info";
 - `closeActivityEditor` e `closeExtraEditor`: dal template, quando la finestra emette `closed`
-  (pulsante ×, Esc o clic sullo sfondo).
+  (pulsante ×, Esc, clic sullo sfondo, "Annulla" durante una modifica, oppure dopo
+  aver salvato una modifica).
 
 **Come funziona**
 1. `activityEditorOpen` ed `extraEditorOpen` dicono se ciascuna finestra è aperta: nel template
    `@if (activityEditorOpen())` e `@if (extraEditorOpen())` la creano o la rimuovono.
 2. Ogni finestra riceve il giorno della pagina con `[date]="date()"`.
-3. `openExtraEditor` ha un parametro facoltativo: senza argomenti `item` vale `null`
-   e la finestra degli extra si apre vuota, in modalità "Aggiungi"; con una voce,
-   `extraToEdit` la ricorda e la finestra la riceve con `[item]="extraToEdit()"`,
-   aprendosi in modalità "Modifica".
-4. Alla chiusura, il signal torna a `false` e il focus torna sul pulsante che ha aperto
-   la finestra: `manage-activities` o `manage-extra` in alto, oppure il "Modifica" della card,
-   ritrovato con il suo `id` (`edit-extra-` seguito dall'`id` della voce).
+3. `openActivityEditor` e `openExtraEditor` hanno un parametro facoltativo: senza argomenti
+   `item` vale `null` e la finestra si apre vuota, in modalità "Aggiungi"; con un'attività
+   o una voce, `activityToEdit` o `extraToEdit` la ricorda e la finestra la riceve con
+   `[item]="activityToEdit()"` o `[item]="extraToEdit()"`, aprendosi in modalità "Modifica".
+4. Alla chiusura, i signal della finestra tornano a `false` e a `null` e il focus torna sul
+   pulsante che ha aperto la finestra: `manage-activities` o `manage-extra` in alto, oppure
+   il "Modifica" della card, ritrovato con il suo `id` (`edit-activity-` o `edit-extra-`
+   seguito dall'`id` dell'attività o della voce).
 
 **Note**
 - Accessibilità: senza il punto 4, chiudendo la finestra il focus andrebbe perso e
   chi usa tastiera o screen reader ripartirebbe dall'inizio della pagina.
-- `closeExtraEditor` legge `extraToEdit` prima di riportarlo a `null`: serve per sapere
-  quale pulsante deve ricevere il focus.
+- `closeActivityEditor` e `closeExtraEditor` leggono `activityToEdit` ed `extraToEdit` prima
+  di riportarli a `null`: serve per sapere quale pulsante deve ricevere il focus.
 - Dopo un salvataggio la card resta la stessa nella pagina, perché l'elenco usa
   `track item.id`: il suo "Modifica" esiste ancora e può ricevere il focus.
 - Non serve aggiornare nulla dopo la chiusura: timeline ed elenchi leggono i dati
