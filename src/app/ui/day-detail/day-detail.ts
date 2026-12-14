@@ -34,7 +34,7 @@ export class DayDetailComponent {
 
   // SIGNAL
   currentLang = signal<string>('en');
-  editorOpen = signal(false);
+  activityEditorOpen = signal(false);
   extraEditorOpen = signal(false);
   // Voce aperta in modifica nella finestra degli extra; null quando si aggiunge.
   extraToEdit = signal<NonTimelineEvent | null>(null);
@@ -74,11 +74,11 @@ export class DayDetailComponent {
 
   // 4.7
   openActivityEditor(): void {
-    this.editorOpen.set(true);
+    this.activityEditorOpen.set(true);
   }
 
   closeActivityEditor(): void {
-    this.editorOpen.set(false);
+    this.activityEditorOpen.set(false);
     // Accessibilità: riporta il focus sul pulsante che ha aperto la finestra, così chi usa uno screen reader riprende da lì.
     document.querySelector<HTMLElement>('.manage-activities')?.focus();
   }

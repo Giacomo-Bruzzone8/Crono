@@ -87,7 +87,7 @@
   </div>
 </section>
 
-@if (editorOpen()) {
+@if (activityEditorOpen()) {
   <app-day-activity-editor [date]="date()" (closed)="closeActivityEditor()" />
 }
 

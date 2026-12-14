@@ -224,7 +224,7 @@ Dal codice: da `save()` (5.9), dopo aver salvato una modifica.
    e, quando viene premuto, chiama `close()`.
 2. `this.closed.emit()` invia l'evento di output `closed` alla pagina del giorno.
 3. La pagina lo riceve con `(closed)="closeActivityEditor()"`: imposta
-   `editorOpen` a `false`, così la finestra viene rimossa, e riporta il focus
+   `activityEditorOpen` a `false`, così la finestra viene rimossa, e riporta il focus
    sul pulsante che l'aveva aperta.
 
 **Note**

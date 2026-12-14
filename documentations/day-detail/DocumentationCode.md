@@ -254,11 +254,11 @@ Only once, by Angular, when the page is created.
 
 ```ts
 openActivityEditor(): void {
-  this.editorOpen.set(true);
+  this.activityEditorOpen.set(true);
 }
 
 closeActivityEditor(): void {
-  this.editorOpen.set(false);
+  this.activityEditorOpen.set(false);
   // Accessibilità: riporta il focus sul pulsante che ha aperto la finestra, così chi usa uno screen reader riprende da lì.
   document.querySelector<HTMLElement>('.manage-activities')?.focus();
 }
@@ -289,8 +289,8 @@ They open and close the two windows of the day shown: the activity window
   (× button, Esc or click on the background).
 
 **How it works**
-1. `editorOpen` and `extraEditorOpen` tell whether each window is open: in the template
-   `@if (editorOpen())` and `@if (extraEditorOpen())` create or remove it.
+1. `activityEditorOpen` and `extraEditorOpen` tell whether each window is open: in the template
+   `@if (activityEditorOpen())` and `@if (extraEditorOpen())` create or remove it.
 2. Each window receives the page day with `[date]="date()"`.
 3. `openExtraEditor` has an optional parameter: without arguments `item` is `null`
    and the extra window opens empty, in "Add" mode; with an entry,

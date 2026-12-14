@@ -224,7 +224,7 @@ From the code: by `save()` (5.9), after saving an edit.
    and, when it is pressed, calls `close()`.
 2. `this.closed.emit()` sends the `closed` output event to the day detail page.
 3. The page receives it with `(closed)="closeActivityEditor()"`: it sets
-   `editorOpen` to `false`, so the window is removed, and moves the focus back
+   `activityEditorOpen` to `false`, so the window is removed, and moves the focus back
    to the button that opened it.
 
 **Notes**
