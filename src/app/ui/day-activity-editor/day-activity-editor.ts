@@ -227,8 +227,12 @@ export class DayActivityEditor {
       timeline: timeline.sort((a, b) => a.start.localeCompare(b.start)),
       extra: current?.extra ?? [],
     });
+    if (editing) {
+      this.close();
+      return;
+    }
     this.resetForm();
-    this.savedMessage.set(editing ? 'DayActivityEditor.Updated' : 'DayActivityEditor.Added');
+    this.savedMessage.set('DayActivityEditor.Added');
     setTimeout(() => this.savedMessage.set(null), 2500);
   }
 

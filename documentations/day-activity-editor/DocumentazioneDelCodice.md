@@ -460,15 +460,20 @@ save(): void
     timeline: timeline.sort((a, b) => a.start.localeCompare(b.start)),
     extra: current?.extra ?? [],
   });
+  if (editing) {
+    this.close();
+    return;
+  }
   this.resetForm();
-  this.savedMessage.set(editing ? 'DayActivityEditor.Updated' : 'DayActivityEditor.Added');
+  this.savedMessage.set('DayActivityEditor.Added');
   setTimeout(() => this.savedMessage.set(null), 2500);
 }
 ```
 
 **Scopo**
 Controlla i dati del form e salva l'attività nel giorno: ne crea una nuova
-oppure sostituisce quella in modifica.
+oppure sostituisce quella in modifica. Dopo una modifica chiude la finestra;
+dopo un'aggiunta la lascia aperta, pronta per un'altra attività.
 
 **Quando viene chiamato**
 Dal template, all'invio del form con il pulsante "Salva" (`(ngSubmit)="save()"`).
@@ -506,12 +511,14 @@ l'errore e si ferma, senza salvare nulla.
 5. **Salvataggio**
    `storage.saveDay` salva il giorno `day` con le attività ordinate per orario di inizio.
    Riusa l'`id` e gli `extra` del giorno, se esisteva già, altrimenti li crea.
-6. **Ripartenza e avviso**
+6. **Chiusura dopo una modifica**
+   Se era una modifica, `close()` (vedi 5.4) chiude la finestra e `return` esce subito:
+   azzerare il form o mostrare un avviso non servirebbe, perché la finestra sparisce.
+7. **Ripartenza e avviso dopo un'aggiunta**
    `resetForm()` (vedi 5.8) prepara il form per una nuova attività.
-   Subito dopo, `savedMessage` riceve la chiave del messaggio da mostrare:
-   `DayActivityEditor.Updated` se era una modifica, `DayActivityEditor.Added`
-   se era una nuova attività. `setTimeout` lo riporta a `null` dopo 2,5 secondi
-   (2500 millisecondi), così l'avviso sparisce da solo.
+   Subito dopo, `savedMessage` riceve la chiave del messaggio `DayActivityEditor.Added`.
+   `setTimeout` lo riporta a `null` dopo il tempo indicato nel codice,
+   così l'avviso sparisce da solo.
 
 **Note**
 - Attività consecutive sono ammesse: se una finisce alle `10:00` e l'altra inizia
@@ -526,7 +533,7 @@ l'errore e si ferma, senza salvare nulla.
   Se cercasse l'oggetto, con una copia non lo troverebbe.
 - Avviso di salvataggio: nel template c'è uno `<span class="success" role="status">`
   sempre presente ma **vuoto**. Si valorizza nel momento esatto in cui un'attività
-  viene aggiunta o modificata, perché `savedMessage` passa da `null` alla chiave
+  viene aggiunta, perché `savedMessage` passa da `null` alla chiave
   del messaggio e `@if` scrive il testo tradotto.
   Lo span resta sempre nella pagina perché lo screen reader annuncia in modo
   affidabile solo i cambi di testo dentro una zona `role="status"` già esistente.
@@ -544,6 +551,8 @@ l'errore e si ferma, senza salvare nulla.
   fine un'attività iniziata il giorno prima con orari che non oltrepassano più
   la mezzanotte, l'attività si sposterebbe tutta nel giorno precedente e
   sparirebbe dalla finestra. Per spostarla basta eliminarla e ricrearla.
+- Dopo una modifica non c'è un avviso: la finestra si chiude e la pagina del giorno
+  riporta il focus sul pulsante che l'aveva aperta, dove si vede l'attività aggiornata.
 
 ### 5.10 — cancelDelete(click)
 
