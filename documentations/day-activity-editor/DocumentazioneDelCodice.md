@@ -21,9 +21,8 @@ I dati vengono letti e salvati tramite `StorageService`.
 | Import | A cosa serve qui |
 |---|---|
 | `Component` | Dichiara la classe come componente Angular (selettore, template, stili). |
-| `input`, `output` | Ricevono il giorno dalla pagina che apre la finestra (`date`) e le segnalano la chiusura (`closed`). |
+| `input`, `output` | Ricevono dalla pagina che apre la finestra il giorno (`date`) e l'eventuale attività da modificare (`item`), e le segnalano la chiusura (`closed`). |
 | `signal`, `computed` | Stato reattivo della finestra e valori derivati dalla data (es. `dateKey`, `events`, `startDay`). |
-| `effect` | Ripristina il form ogni volta che cambia il giorno. |
 | `inject` | Ottiene i servizi necessari (`StorageService`, `Injector`). |
 | `Injector` | Serve ad `afterNextRender` quando è chiamato dentro un metodo. |
 | `afterNextRender` | Esegue codice dopo che Angular ha aggiornato la pagina (gestione del focus). |
@@ -77,18 +76,13 @@ constructor()
     this.invalidInterval.set(false);
     this.savedMessage.set(null);
   });
-  effect(() => {
-    this.dateKey();
-    this.resetForm();
-    this.pendingDelete.set(null);
-  });
 }
 ```
 
 **Scopo**
 Prepara i comportamenti automatici della finestra appena viene creata:
-reagisce al cambio del tipo di attività, nasconde gli errori quando l'utente
-modifica un campo e ripristina il form ogni volta che cambia il giorno.
+reagisce al cambio del tipo di attività e nasconde gli errori quando l'utente
+modifica un campo.
 
 **Quando viene chiamato**
 Una sola volta, da Angular, quando la pagina del giorno apre la finestra.
@@ -104,18 +98,14 @@ Una sola volta, da Angular, quando la pagina del giorno apre la finestra.
    `invalidFields` e `invalidInterval` tornano a `false` e `savedMessage` torna a `null`:
    i messaggi di errore e l'avviso di salvataggio spariscono appena l'utente
    modifica il form.
-3. **Cambio del giorno**
-   `effect` riesegue il suo contenuto ogni volta che cambia un signal letto al suo interno.
-   Legge `dateKey()`, quindi si riattiva all'apertura e a ogni nuovo giorno ricevuto. Allora:
-   - `resetForm()` svuota il form e imposta come inizio l'ora attuale del giorno scelto;
-   - `pendingDelete` torna a `null`, chiudendo un'eventuale conferma di eliminazione.
 
 **Note**
 - `takeUntilDestroyed()` interrompe automaticamente gli ascolti 1 e 2
   quando la finestra viene chiusa, così non restano attivi in memoria.
-- I campi obbligatori del tipo iniziale vengono impostati grazie al punto 3:
-  `resetForm()` imposta il tipo `Work`, questo fa scattare il punto 1
-  e quindi `updateRequiredFields`.
+- Il form viene preparato in `ngOnInit` (5.3), non qui: nel `constructor`
+  l'input `item` non è ancora disponibile.
+- I campi obbligatori del tipo iniziale vengono impostati da `resetForm()` in `ngOnInit` (5.3):
+  imposta il tipo `Work`, questo fa scattare il punto 1 e quindi `updateRequiredFields`.
 
 ### 5.2 — trapFocus(event)
 
@@ -154,9 +144,16 @@ per questo servono entrambi.
 6. `event.preventDefault()` blocca lo spostamento normale del Tab,
    che altrimenti porterebbe il focus fuori dalla finestra (sulla pagina sottostante).
 
-### 5.3 — @ViewChild closeButton + ngAfterViewInit()
+### 5.3 — ngOnInit() + @ViewChild closeButton + ngAfterViewInit()
 
 ```ts
+ngOnInit(): void
+{
+  this.resetForm();
+  const item = this.item();
+  if (item) this.edit(item);
+}
+
 @ViewChild('closeButton') private closeButton?: ElementRef<HTMLButtonElement>;
 ngAfterViewInit(): void
 {
@@ -165,23 +162,33 @@ ngAfterViewInit(): void
 ```
 
 **Scopo**
-All'apertura della finestra porta il focus sul pulsante di chiusura (la X).
+Prepara la finestra appena si apre: imposta il form per una nuova attività oppure,
+se la pagina le ha passato un'attività da modificare, la carica nel form;
+poi porta il focus sul pulsante di chiusura (la X).
 Così chi usa la tastiera o uno screen reader si trova subito dentro la finestra,
 invece di restare sulla pagina sottostante.
 
 **Quando viene chiamato**
-`ngAfterViewInit` è chiamato da Angular una sola volta, appena il template
-della finestra è stato disegnato.
+Da Angular, una sola volta ciascuno: `ngOnInit` appena gli input sono disponibili,
+`ngAfterViewInit` appena il template della finestra è stato disegnato.
 
 **Come funziona**
-1. `@ViewChild('closeButton')` cerca nel template l'elemento segnato con
+1. `resetForm()` (5.8) prepara il form per una nuova attività, con l'ora attuale come inizio.
+2. Se l'input `item` contiene un'attività, `edit(item)` (5.7) la carica nel form
+   e la finestra parte in modalità "Modifica attività"; se è `null`, resta in
+   modalità "Aggiungi attività".
+3. `@ViewChild('closeButton')` cerca nel template l'elemento segnato con
    `#closeButton` (il pulsante di chiusura, la X) e lo salva nella proprietà `closeButton`.
-2. `ElementRef<HTMLButtonElement>` è il contenitore che Angular usa per l'elemento:
+4. `ElementRef<HTMLButtonElement>` è il contenitore che Angular usa per l'elemento:
    il pulsante vero si raggiunge con `.nativeElement`.
-3. In `ngAfterViewInit` il pulsante è ormai disponibile, quindi
+5. In `ngAfterViewInit` il pulsante è ormai disponibile, quindi
    `this.closeButton?.nativeElement.focus()` gli dà il focus.
 
 **Note**
+- `resetForm()` viene chiamato sempre, anche se poi `edit` lo richiama: così il form è
+  pronto anche quando `edit` si ferma perché l'attività non è tra quelle del giorno (5.7, punto 1).
+- La finestra non reagisce a un cambio di giorno mentre è aperta (succede solo con il tasto
+  "Indietro" del browser): il form si prepara una volta sola, all'apertura.
 - `closeButton` non è disponibile nel `constructor`, perché il template non è
   ancora stato disegnato: per questo il focus viene dato in `ngAfterViewInit`.
 - Il `?` evita un errore nel caso, solo teorico, in cui il pulsante non venga trovato.
@@ -341,8 +348,9 @@ Carica nel form l'attività scelta dall'elenco, così l'utente può modificarla.
 Al salvataggio, `save()` sostituirà questa attività invece di crearne una nuova.
 
 **Quando viene chiamato**
-Dal template, con il pulsante "Modifica" di ogni attività dell'elenco
-(`(click)="edit(event)"`).
+- Dal template, con il pulsante "Modifica" di ogni attività dell'elenco
+  (`(click)="edit(event)"`);
+- all'apertura, da `ngOnInit` (5.3), se la pagina ha passato un'attività da modificare.
 
 **Come funziona**
 1. Se nessuna attività del giorno (`events()`) ha lo stesso `id`, il metodo si ferma.
@@ -381,7 +389,7 @@ nessun errore visibile e form con i valori iniziali.
 
 **Quando viene chiamato**
 Da diversi punti del componente:
-- all'apertura e al cambio del giorno (5.1, `effect`);
+- all'apertura (5.3, `ngOnInit`);
 - dal pulsante "Pulisci modulo" (5.6, `startNew`);
 - prima di caricare un'attività da modificare (5.7, `edit`);
 - dopo un salvataggio riuscito (`save`);

@@ -1,4 +1,4 @@
-import { Component, ElementRef, HostListener, Injector, ViewChild, afterNextRender, computed, effect, inject, input, output, signal } from '@angular/core';
+import { Component, ElementRef, HostListener, Injector, ViewChild, afterNextRender, computed, inject, input, output, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
@@ -40,6 +40,8 @@ export class DayActivityEditor {
   private readonly injector = inject(Injector);
 
   readonly date = input.required<Date>();
+  // Attività da modificare, se la finestra è aperta dal pulsante "Modifica" di una card; null per aggiungere.
+  readonly item = input<TimelineEvent | null>(null);
   readonly closed = output<void>();
 
   readonly dateKey = computed(() => formatDate(this.date()));// indicizza la data di input del calendario con il metodo `formatDate`
@@ -87,11 +89,6 @@ export class DayActivityEditor {
       this.invalidInterval.set(false);
       this.savedMessage.set(null);
     });
-    effect(() => {
-      this.dateKey();
-      this.resetForm();
-      this.pendingDelete.set(null);
-    });
   }
 
   // 5.2
@@ -107,6 +104,13 @@ export class DayActivityEditor {
   }
 
   // 5.3
+  ngOnInit(): void
+  {
+    this.resetForm();
+    const item = this.item();
+    if (item) this.edit(item);
+  }
+
   @ViewChild('closeButton') private closeButton?: ElementRef<HTMLButtonElement>;
   ngAfterViewInit(): void
   {
