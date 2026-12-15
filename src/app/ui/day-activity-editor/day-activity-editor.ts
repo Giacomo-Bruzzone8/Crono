@@ -128,18 +128,18 @@ export class DayActivityEditor {
     });
 
     switch (event.type) {
-      case 'Sleep': 
+      case 'Sleep':
         this.form.patchValue({ dream: event.dream ?? '' }); break;
-      case 'Work': break; 
-      case 'Study': 
+      case 'Work': break;
+      case 'Study':
         this.form.patchValue({ subject: event.subject, goal: event.goal ?? '' }); break;
-      case 'Reading': 
+      case 'Reading':
         this.form.patchValue({ book: event.book, author: event.author }); break;
-      case 'Sport': 
+      case 'Sport':
         this.form.patchValue({ sport: event.sport, workout: event.workout ?? '' }); break;
-      case 'FreeTime': 
+      case 'FreeTime':
         this.form.patchValue({ hobby: event.hobby ?? '' }); break;
-      case 'CustomActivity': 
+      case 'CustomActivity':
         this.form.patchValue({ activity: event.activity, category: event.category ?? '' }); break;
     }
   }
