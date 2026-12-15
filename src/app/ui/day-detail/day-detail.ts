@@ -124,14 +124,14 @@ export class DayDetailComponent {
   }
 
   // 4.11
-  requestExtraDelete(item: NonTimelineEvent): void {
+  requestDelete(item: TimelineEvent | NonTimelineEvent): void {
     this.itemToDelete.set(item);
     afterNextRender(() => document.querySelector<HTMLElement>('.cancel-delete')?.focus(), { injector: this.injector });
   }
 
-  cancelExtraDelete(item: NonTimelineEvent): void {
+  cancelDelete(item: TimelineEvent | NonTimelineEvent): void {
     this.itemToDelete.set(null);
-    afterNextRender(() => document.querySelector<HTMLElement>(`#delete-extra-${item.id}`)?.focus(), { injector: this.injector });
+    afterNextRender(() => document.querySelector<HTMLElement>(`#delete-${item.id}`)?.focus(), { injector: this.injector });
   }
 
   confirmExtraDelete(item: NonTimelineEvent): void {

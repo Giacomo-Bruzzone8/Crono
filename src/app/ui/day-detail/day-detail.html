@@ -74,12 +74,12 @@
                 <p id="confirm-extra-delete">{{ 'DayDetailComponent.ConfirmDeleteExtra' | translate }}</p>
                 <button type="button" class="confirm-delete" (click)="confirmExtraDelete(item)">{{ 'DayDetailComponent.Confirm' | translate }}</button>
                 <button type="button" class="cancel-delete" aria-describedby="confirm-extra-delete"
-                  (click)="cancelExtraDelete(item)">{{ 'DayDetailComponent.Cancel' | translate }}</button>
+                  (click)="cancelDelete(item)">{{ 'DayDetailComponent.Cancel' | translate }}</button>
               } @else {
                 <button type="button" [id]="'edit-extra-' + item.id" [attr.aria-describedby]="'extra-' + item.id"
                   (click)="openExtraEditor(item)">{{ 'DayDetailComponent.Edit' | translate }}</button>
-                <button type="button" class="request-delete" [id]="'delete-extra-' + item.id" [attr.aria-describedby]="'extra-' + item.id"
-                  (click)="requestExtraDelete(item)">{{ 'DayDetailComponent.Delete' | translate }}</button>
+                <button type="button" class="request-delete" [id]="'delete-' + item.id" [attr.aria-describedby]="'extra-' + item.id"
+                  (click)="requestDelete(item)">{{ 'DayDetailComponent.Delete' | translate }}</button>
               }
             </div>
           </li>

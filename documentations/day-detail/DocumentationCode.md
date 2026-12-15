@@ -404,14 +404,14 @@ only if the text is not empty.
 ### 4.11 — deleting the extra entries
 
 ```ts
-requestExtraDelete(item: NonTimelineEvent): void {
+requestDelete(item: TimelineEvent | NonTimelineEvent): void {
   this.itemToDelete.set(item);
   afterNextRender(() => document.querySelector<HTMLElement>('.cancel-delete')?.focus(), { injector: this.injector });
 }
 
-cancelExtraDelete(item: NonTimelineEvent): void {
+cancelDelete(item: TimelineEvent | NonTimelineEvent): void {
   this.itemToDelete.set(null);
-  afterNextRender(() => document.querySelector<HTMLElement>(`#delete-extra-${item.id}`)?.focus(), { injector: this.injector });
+  afterNextRender(() => document.querySelector<HTMLElement>(`#delete-${item.id}`)?.focus(), { injector: this.injector });
 }
 
 confirmExtraDelete(item: NonTimelineEvent): void {
@@ -430,8 +430,8 @@ so a wrong click deletes nothing.
 
 **When it is called**
 From the template, with the buttons of a card of the "Expenses, notes and other info" panel:
-- `requestExtraDelete`: "Delete" button;
-- `cancelExtraDelete`: "Cancel" button of the confirmation question;
+- `requestDelete`: "Delete" button;
+- `cancelDelete`: "Cancel" button of the confirmation question;
 - `confirmExtraDelete`: "Confirm" button of the confirmation question.
 
 **How it works**
@@ -439,9 +439,9 @@ From the template, with the buttons of a card of the "Expenses, notes and other 
    the template compares it with each entry (`itemToDelete()?.id === item.id`) and,
    for that card, shows the question with "Confirm" and "Cancel" instead of "Edit" and "Delete".
    Being a single signal, only one card at a time is in confirmation.
-2. `requestExtraDelete` sets the entry and moves the focus to "Cancel", the safe choice.
-3. `cancelExtraDelete` sets `itemToDelete` back to `null` and the focus back to the "Delete" button
-   of the card, found by its `id` (`delete-extra-` followed by the `id` of the entry).
+2. `requestDelete` sets the entry and moves the focus to "Cancel", the safe choice.
+3. `cancelDelete` sets `itemToDelete` back to `null` and the focus back to the "Delete" button
+   of the card, found by its `id` (`delete-` followed by the `id` of the entry).
 4. `confirmExtraDelete` reads the saved day, saves it again without that entry
    and moves the focus to the panel title (`#extra-title`), because the card no longer exists.
 

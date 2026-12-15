@@ -404,14 +404,14 @@ solo se il testo non è vuoto.
 ### 4.11 — eliminazione delle voci extra
 
 ```ts
-requestExtraDelete(item: NonTimelineEvent): void {
+requestDelete(item: TimelineEvent | NonTimelineEvent): void {
   this.itemToDelete.set(item);
   afterNextRender(() => document.querySelector<HTMLElement>('.cancel-delete')?.focus(), { injector: this.injector });
 }
 
-cancelExtraDelete(item: NonTimelineEvent): void {
+cancelDelete(item: TimelineEvent | NonTimelineEvent): void {
   this.itemToDelete.set(null);
-  afterNextRender(() => document.querySelector<HTMLElement>(`#delete-extra-${item.id}`)?.focus(), { injector: this.injector });
+  afterNextRender(() => document.querySelector<HTMLElement>(`#delete-${item.id}`)?.focus(), { injector: this.injector });
 }
 
 confirmExtraDelete(item: NonTimelineEvent): void {
@@ -430,8 +430,8 @@ così un clic sbagliato non cancella nulla.
 
 **Quando viene chiamato**
 Dal template, con i pulsanti di una card del pannello "Spese, note e altre info":
-- `requestExtraDelete`: pulsante "Elimina";
-- `cancelExtraDelete`: pulsante "Annulla" della domanda di conferma;
+- `requestDelete`: pulsante "Elimina";
+- `cancelDelete`: pulsante "Annulla" della domanda di conferma;
 - `confirmExtraDelete`: pulsante "Conferma" della domanda di conferma.
 
 **Come funziona**
@@ -439,9 +439,9 @@ Dal template, con i pulsanti di una card del pannello "Spese, note e altre info"
    il template la confronta con ogni voce (`itemToDelete()?.id === item.id`) e,
    per quella card, mostra la domanda con "Conferma" e "Annulla" al posto di "Modifica" ed "Elimina".
    Essendo un solo signal, una sola card per volta è in conferma.
-2. `requestExtraDelete` imposta la voce e porta il focus su "Annulla", la scelta sicura.
-3. `cancelExtraDelete` riporta `itemToDelete` a `null` e il focus sul pulsante "Elimina"
-   della card, ritrovato con il suo `id` (`delete-extra-` seguito dall'`id` della voce).
+2. `requestDelete` imposta la voce e porta il focus su "Annulla", la scelta sicura.
+3. `cancelDelete` riporta `itemToDelete` a `null` e il focus sul pulsante "Elimina"
+   della card, ritrovato con il suo `id` (`delete-` seguito dall'`id` della voce).
 4. `confirmExtraDelete` legge la giornata salvata, la risalva senza quella voce
    e porta il focus sul titolo del pannello (`#extra-title`), perché la card non esiste più.
 
