@@ -227,27 +227,6 @@ Dal codice: da `save()` (5.9), dopo aver salvato una modifica.
 - Un clic dentro la finestra non la chiude, perché la `<section>` blocca il clic
   con `$event.stopPropagation()` prima che arrivi allo sfondo.
 
-### 5.6 — startNew()
-
-```ts
-startNew(): void
-{
-  this.resetForm();
-}
-```
-
-**Scopo**
-Prepara la finestra per inserire una nuova attività: svuota il form.
-
-**Quando viene chiamato**
-Dal template, con il pulsante "Pulisci modulo" sotto il form
-(`(click)="startNew()"`, testo `DayActivityEditor.ClearForm`).
-Il pulsante c'è solo quando si aggiunge un'attività: durante una modifica
-al suo posto compare "Annulla", che chiude la finestra (5.4).
-
-**Come funziona**
-1. `resetForm()` riporta il form ai valori iniziali (vedi 5.8).
-
 ### 5.7 — edit(event)
 
 ```ts
@@ -321,7 +300,9 @@ Non cambia la modalità della finestra (aggiungere o modificare), che dipende so
 **Quando viene chiamato**
 Da diversi punti del componente:
 - all'apertura (5.3, `ngOnInit`);
-- dal pulsante "Pulisci modulo" (5.6, `startNew`);
+- dal template, con il pulsante "Pulisci modulo" (`(click)="resetForm()"`, testo
+  `DayActivityEditor.ClearForm`), presente solo quando si aggiunge un'attività:
+  durante una modifica al suo posto compare "Annulla", che chiude la finestra (5.4);
 - dopo un salvataggio riuscito (`save`).
 
 **Come funziona**

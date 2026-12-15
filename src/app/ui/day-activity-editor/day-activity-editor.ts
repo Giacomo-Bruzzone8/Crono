@@ -117,12 +117,6 @@ export class DayActivityEditor {
     this.closed.emit();
   }
 
-  // 5.6
-  startNew(): void
-  {
-    this.resetForm();
-  }
-
   // 5.7
   edit(event: TimelineEvent): void
   {

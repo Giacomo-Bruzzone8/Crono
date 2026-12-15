@@ -227,27 +227,6 @@ From the code: by `save()` (5.9), after saving an edit.
 - A click inside the window does not close it, because the `<section>` stops the click
   with `$event.stopPropagation()` before it reaches the background.
 
-### 5.6 — startNew()
-
-```ts
-startNew(): void
-{
-  this.resetForm();
-}
-```
-
-**Purpose**
-Prepares the window to enter a new activity: it clears the form.
-
-**When it is called**
-From the template, with the "Clear form" button under the form
-(`(click)="startNew()"`, text `DayActivityEditor.ClearForm`).
-The button is there only when adding an activity: while editing,
-"Cancel" appears in its place, which closes the window (5.4).
-
-**How it works**
-1. `resetForm()` brings the form back to its initial values (see 5.8).
-
 ### 5.7 — edit(event)
 
 ```ts
@@ -321,7 +300,9 @@ It does not change the mode of the window (adding or editing), which depends onl
 **When it is called**
 From several points of the component:
 - when the window opens (5.3, `ngOnInit`);
-- from the "Clear form" button (5.6, `startNew`);
+- from the template, with the "Clear form" button (`(click)="resetForm()"`, text
+  `DayActivityEditor.ClearForm`), there only when adding an activity:
+  while editing, "Cancel" appears in its place, which closes the window (5.4);
 - after a successful save (`save`).
 
 **How it works**
