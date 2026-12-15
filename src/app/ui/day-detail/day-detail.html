@@ -47,8 +47,17 @@
                 <p>{{ activityDescription(activity) }}</p>
               }
               <div class="item-actions">
-                <button type="button" [id]="'edit-activity-' + activity.id" [attr.aria-describedby]="'activity-' + activity.id"
-                  (click)="openActivityEditor(activity)">{{ 'DayDetailComponent.Edit' | translate }}</button>
+                @if (itemToDelete()?.id === activity.id) {
+                  <p id="confirm-activity-delete">{{ 'DayDetailComponent.ConfirmDeleteActivity' | translate }}</p>
+                  <button type="button" class="confirm-delete" (click)="confirmActivityDelete(activity)">{{ 'DayDetailComponent.Confirm' | translate }}</button>
+                  <button type="button" class="cancel-delete" aria-describedby="confirm-activity-delete"
+                    (click)="cancelDelete(activity)">{{ 'DayDetailComponent.Cancel' | translate }}</button>
+                } @else {
+                  <button type="button" [id]="'edit-activity-' + activity.id" [attr.aria-describedby]="'activity-' + activity.id"
+                    (click)="openActivityEditor(activity)">{{ 'DayDetailComponent.Edit' | translate }}</button>
+                  <button type="button" class="request-delete" [id]="'delete-' + activity.id" [attr.aria-describedby]="'activity-' + activity.id"
+                    (click)="requestDelete(activity)">{{ 'DayDetailComponent.Delete' | translate }}</button>
+                }
               </div>
             </li>
           }
