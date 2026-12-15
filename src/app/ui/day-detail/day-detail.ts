@@ -142,4 +142,14 @@ export class DayDetailComponent {
     this.itemToDelete.set(null);
     afterNextRender(() => document.querySelector<HTMLElement>('#extra-title')?.focus(), { injector: this.injector });
   }
+
+  confirmActivityDelete(event: TimelineEvent): void {
+    // L'attività è salvata nel suo giorno d'inizio, che può essere il giorno prima di quello mostrato.
+    const current = this.storage.getDay(event.start.slice(0, 10));
+    if (current) {
+      this.storage.saveDay({ ...current, timeline: current.timeline.filter(activity => activity.id !== event.id) });
+    }
+    this.itemToDelete.set(null);
+    afterNextRender(() => document.querySelector<HTMLElement>('#activities-title')?.focus(), { injector: this.injector });
+  }
 }

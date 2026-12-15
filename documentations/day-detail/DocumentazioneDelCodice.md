@@ -422,6 +422,16 @@ confirmExtraDelete(item: NonTimelineEvent): void {
   this.itemToDelete.set(null);
   afterNextRender(() => document.querySelector<HTMLElement>('#extra-title')?.focus(), { injector: this.injector });
 }
+
+confirmActivityDelete(event: TimelineEvent): void {
+  // L'attività è salvata nel suo giorno d'inizio, che può essere il giorno prima di quello mostrato.
+  const current = this.storage.getDay(event.start.slice(0, 10));
+  if (current) {
+    this.storage.saveDay({ ...current, timeline: current.timeline.filter(activity => activity.id !== event.id) });
+  }
+  this.itemToDelete.set(null);
+  afterNextRender(() => document.querySelector<HTMLElement>('#activities-title')?.focus(), { injector: this.injector });
+}
 ```
 
 **Scopo**
@@ -444,6 +454,9 @@ Dal template, con i pulsanti di una card del pannello "Spese, note e altre info"
    della card, ritrovato con il suo `id` (`delete-` seguito dall'`id` della voce).
 4. `confirmExtraDelete` legge la giornata salvata, la risalva senza quella voce
    e porta il focus sul titolo del pannello (`#extra-title`), perché la card non esiste più.
+5. `confirmActivityDelete` fa lo stesso per un'attività, ma legge e risalva la giornata del suo
+   giorno d'inizio (`event.start.slice(0, 10)`), che per un'attività oltre la mezzanotte è il giorno
+   prima di quello mostrato; il focus va sul titolo del pannello attività (`#activities-title`).
 
 **Note**
 - `afterNextRender` aspetta che Angular abbia ridisegnato la card prima di spostare il focus:
