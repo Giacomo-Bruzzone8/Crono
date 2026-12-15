@@ -24,7 +24,7 @@ I dati vengono letti e salvati tramite `StorageService`.
 |---|---|
 | `Component` | Dichiara la classe come componente Angular (selettore, template, stili). |
 | `input`, `output` | Ricevono dalla pagina che apre la finestra il giorno (`date`) e l'eventuale attività da modificare (`item`), e le segnalano la chiusura (`closed`). |
-| `signal`, `computed` | Stato reattivo della finestra e valori derivati dalla data (es. `dateKey`, `events`, `startDay`). |
+| `signal`, `computed` | Stato reattivo della finestra e valori derivati dalla data (es. `dateKey`, `startDay`). |
 | `inject` | Ottiene il servizio necessario (`StorageService`). |
 | `ViewChild`, `ElementRef` | Raggiungono il pulsante di chiusura nel template per dargli il focus. |
 | `HostListener` | Chiude la finestra quando si preme Esc. |
@@ -55,7 +55,6 @@ I dati vengono letti e salvati tramite `StorageService`.
 | Import | Da dove | A cosa serve qui |
 |---|---|---|
 | `formatDate` | `functions/date-utils` | Trasforma una `Date` nel testo `YYYY-MM-DD` usato come chiave del giorno. |
-| `eventsOnDay` | `functions/day-events` | Restituisce le attività del giorno, incluse quelle iniziate il giorno prima (`events`). |
 | `TimelineEvent` | `models/calendar-event.model` | Tipo che descrive un'attività legata al tempo e i suoi 7 tipi. |
 | `EVENT_COLORS` | `functions/event-presentation` | Le sue chiavi danno i tipi di attività della tendina (`types`). |
 | `StorageService` | `services/storage.service` | Legge e salva le giornate con le loro attività. |
@@ -185,8 +184,6 @@ Da Angular, una sola volta ciascuno: `ngOnInit` appena gli input sono disponibil
    `this.closeButton?.nativeElement.focus()` gli dà il focus.
 
 **Note**
-- `resetForm()` viene chiamato sempre, anche se poi `edit` lo richiama: così il form è
-  pronto anche quando `edit` si ferma perché l'attività non è tra quelle del giorno (5.7, punto 1).
 - La finestra non reagisce a un cambio di giorno mentre è aperta (succede solo con il tasto
   "Indietro" del browser): il form si prepara una volta sola, all'apertura.
 - `closeButton` non è disponibile nel `constructor`, perché il template non è
@@ -256,9 +253,6 @@ al suo posto compare "Annulla", che chiude la finestra (5.4).
 ```ts
 edit(event: TimelineEvent): void
 {
-  if (!this.events().some(existing => existing.id === event.id)) return;
-  this.resetForm();
-  this.editingEvent.set(event);
   this.form.patchValue({
     type: event.type,
     start: event.start.slice(11, 16),
@@ -293,15 +287,11 @@ All'apertura, da `ngOnInit` (5.3), se la pagina ha passato un'attività da modif
 (pulsante "Modifica" di una card).
 
 **Come funziona**
-1. Se nessuna attività del giorno (`events()`) ha lo stesso `id`, il metodo si ferma.
-2. `resetForm()` cancella i valori di una modifica precedente (vedi 5.8).
-3. `editingEvent.set(event)` ricorda quale attività sostituire al salvataggio.
-   Viene dopo `resetForm()`, che altrimenti lo riporterebbe a `null`.
-4. Il primo `patchValue` carica i campi comuni a tutti i tipi: tipo, inizio, fine e nota.
+1. Il primo `patchValue` carica i campi comuni a tutti i tipi: tipo, inizio, fine e nota.
    Di inizio e fine carica solo l'ora (`slice(11, 16)`, es. `23:00`), perché i campi
    del form sono di tipo `time`; la data viene ricostruita al salvataggio (vedi 5.16).
    Se la nota manca (`?? ''`), il campo resta vuoto.
-5. Lo `switch` carica i campi specifici del tipo (es. libro e autore per `Reading`).
+2. Lo `switch` carica i campi specifici del tipo (es. libro e autore per `Reading`).
    `Work` non ha campi specifici.
 
 **Note**
@@ -309,13 +299,15 @@ All'apertura, da `ngOnInit` (5.3), se la pagina ha passato un'attività da modif
   il template mostra i campi di quel tipo e `updateRequiredFields` li rende obbligatori.
 - `patchValue` aggiorna solo i campi indicati e lascia gli altri come sono:
   per questo può essere chiamato due volte, prima per i campi comuni e poi per quelli del tipo.
+- `edit` riempie solo il form: che la finestra sia in modalità "Modifica" lo decide l'input
+  `item`, letto dal template e da `save` (5.9). Il form è già stato ripulito da `resetForm()`
+  in `ngOnInit` (5.3), subito prima.
 
 ### 5.8 — resetForm()
 
 ```ts
 resetForm(): void
 {
-  this.editingEvent.set(null);
   this.invalidFields.set(false);
   this.invalidInterval.set(false);
   this.form.reset({ start: dayjs().format('HH:mm') });
@@ -323,21 +315,18 @@ resetForm(): void
 ```
 
 **Scopo**
-Riporta la finestra allo stato "nuova attività": nessuna modifica in corso,
-nessun errore visibile e form con i valori iniziali.
+Riporta il form ai valori iniziali, senza errori visibili.
+Non cambia la modalità della finestra (aggiungere o modificare), che dipende solo dall'input `item`.
 
 **Quando viene chiamato**
 Da diversi punti del componente:
 - all'apertura (5.3, `ngOnInit`);
 - dal pulsante "Pulisci modulo" (5.6, `startNew`);
-- prima di caricare un'attività da modificare (5.7, `edit`);
 - dopo un salvataggio riuscito (`save`).
 
 **Come funziona**
-1. `editingEvent.set(null)`: nessuna attività è più in modifica,
-   quindi il prossimo salvataggio creerà un'attività nuova.
-2. `invalidFields` e `invalidInterval` tornano a `false`: i messaggi di errore spariscono.
-3. `form.reset({ start: ... })` reimposta tutti i campi:
+1. `invalidFields` e `invalidInterval` tornano a `false`: i messaggi di errore spariscono.
+2. `form.reset({ start: ... })` reimposta tutti i campi:
    - `start` diventa l'ora attuale (es. `15:42`), così l'utente parte da un orario sensato;
    - tutti gli altri campi, non indicati, tornano al valore iniziale definito
      nel `form` (`Work` per `type`, vuoto per gli altri). Succede perché i
@@ -371,7 +360,7 @@ save(): void
   const timeline = [...(current?.timeline ?? [])];
   const previous = this.storage.getDay(this.shiftDay(day, -1))?.timeline ?? [];
   const next = this.storage.getDay(this.shiftDay(day, 1))?.timeline ?? [];
-  const editing = this.editingEvent();
+  const editing = this.item();
   const event = this.toEvent(value);
   const overlaps = [...previous, ...timeline, ...next].some(existing => existing.id !== editing?.id
     && event.start < existing.end
@@ -480,8 +469,6 @@ l'errore e si ferma, senza salvare nulla.
   allo screen reader.
 - `savedMessage` va impostato **dopo** `resetForm()`: il reset fa scattare
   `form.valueChanges` (5.1, punto 2), che altrimenti lo riporterebbe subito a `null`.
-- `day` va letto all'inizio, prima di `resetForm()`: il reset azzera `editingEvent`
-  e quindi `startDay()` tornerebbe al giorno della finestra.
 - Il form non permette di cambiare il giorno di inizio. Per questo un'attività
   modificata deve restare visibile nel giorno della finestra: se la nuova fine
   non supera la mezzanotte di `dateKey()` (`event.end <= ...T00:00`), si mostra
@@ -568,7 +555,7 @@ Restituisce `true` se `start` ed `end` sono diversi.
 private toEvent(value: ActivityFormValue): TimelineEvent
 {
   const note = value.note.trim();
-  const id = this.editingEvent()?.id ?? crypto.randomUUID();
+  const id = this.item()?.id ?? crypto.randomUUID();
   const interval = { id, ...this.toDateTimes(value.start, value.end), ...(note ? { note } : {}) };
   switch (value.type) {
     case 'Sleep': return { ...interval, type: 'Sleep', ...(value.dream.trim() ? { dream: value.dream.trim() } : {}) };
@@ -595,8 +582,8 @@ prima del controllo delle sovrapposizioni.
 1. `value` contiene tutti i campi del form (`ActivityFormValue`), anche quelli
    degli altri tipi, che sono vuoti.
 2. `id` identifica l'attività. In modifica si conserva quello dell'attività
-   originale (`this.editingEvent()?.id`), così resta la stessa attività; per
-   un'attività nuova `editingEvent()` è `null`, il `?.` restituisce `undefined`
+   originale (`this.item()?.id`), così resta la stessa attività; per
+   un'attività nuova `item()` è `null`, il `?.` restituisce `undefined`
    e il `??` passa a `crypto.randomUUID()`, che crea un codice casuale e unico.
 3. `interval` raccoglie i dati comuni: l'`id`, inizio e fine completi di data,
    calcolati da `toDateTimes` (vedi 5.16), e, se non vuota, la nota.

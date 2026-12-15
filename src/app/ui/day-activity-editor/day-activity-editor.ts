@@ -4,7 +4,6 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { TranslateModule } from '@ngx-translate/core';
 import dayjs from 'dayjs';
 import { formatDate } from '../../functions/date-utils';
-import { eventsOnDay } from '../../functions/day-events';
 import { TimelineEvent } from '../../models/calendar-event.model';
 import { EVENT_COLORS } from '../../functions/event-presentation';
 import { StorageService } from '../../services/storage.service';
@@ -44,7 +43,6 @@ export class DayActivityEditor {
   readonly closed = output<void>();
 
   readonly dateKey = computed(() => formatDate(this.date()));// indicizza la data di input del calendario con il metodo `formatDate`
-  readonly events = computed(() => eventsOnDay(this.storage.days(), this.dateKey()));// restituisce le attività del giorno indicizzato, incluse quelle iniziate il giorno prima
 
   readonly types = Object.keys(EVENT_COLORS) as TimelineEvent['type'][];// ricava i tipi di attività legate al tempo
 
@@ -67,8 +65,7 @@ export class DayActivityEditor {
   });
 
   readonly selectedType = signal<TimelineEvent['type']>('Work');
-  readonly editingEvent = signal<TimelineEvent | null>(null);
-  readonly startDay = computed(() => this.editingEvent()?.start.slice(0, 10) ?? this.dateKey());
+  readonly startDay = computed(() => this.item()?.start.slice(0, 10) ?? this.dateKey());
   readonly invalidFields = signal(false);
   readonly invalidInterval = signal(false);
   readonly savedMessage = signal<string | null>(null);
@@ -129,9 +126,6 @@ export class DayActivityEditor {
   // 5.7
   edit(event: TimelineEvent): void
   {
-    if (!this.events().some(existing => existing.id === event.id)) return;
-    this.resetForm();
-    this.editingEvent.set(event);
     this.form.patchValue({
       type: event.type,
       start: event.start.slice(11, 16),
@@ -159,7 +153,6 @@ export class DayActivityEditor {
   // 5.8
   resetForm(): void
   {
-    this.editingEvent.set(null);
     this.invalidFields.set(false);
     this.invalidInterval.set(false);
     this.form.reset({ start: dayjs().format('HH:mm') });
@@ -185,7 +178,7 @@ export class DayActivityEditor {
     const timeline = [...(current?.timeline ?? [])];
     const previous = this.storage.getDay(this.shiftDay(day, -1))?.timeline ?? [];
     const next = this.storage.getDay(this.shiftDay(day, 1))?.timeline ?? [];
-    const editing = this.editingEvent();
+    const editing = this.item();
     const event = this.toEvent(value);
     const overlaps = [...previous, ...timeline, ...next].some(existing => existing.id !== editing?.id
       && event.start < existing.end
@@ -244,7 +237,7 @@ export class DayActivityEditor {
   private toEvent(value: ActivityFormValue): TimelineEvent
   {
     const note = value.note.trim();
-    const id = this.editingEvent()?.id ?? crypto.randomUUID();
+    const id = this.item()?.id ?? crypto.randomUUID();
     const interval = { id, ...this.toDateTimes(value.start, value.end), ...(note ? { note } : {}) };
     switch (value.type) {
       case 'Sleep': return { ...interval, type: 'Sleep', ...(value.dream.trim() ? { dream: value.dream.trim() } : {}) };
