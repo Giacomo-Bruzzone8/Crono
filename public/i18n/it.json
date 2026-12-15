@@ -57,13 +57,8 @@
     "Manage": "Gestisci le attività del giorno",
     "Close": "Chiudi finestra",
     "ClearForm": "Pulisci modulo",
-    "RecordedActivities": "Attività registrate",
-    "EmptyActivities": "Nessuna attività registrata per questo giorno.",
     "Add": "Aggiungi attività",
     "Edit": "Modifica",
-    "Delete": "Elimina",
-    "ConfirmDelete": "Eliminare questa attività?",
-    "Confirm": "Conferma",
     "Save": "Salva",
     "Cancel": "Annulla",
     "Type": "Tipo di attività",
@@ -83,9 +78,6 @@
     "RequiredFields": "Compila i campi obbligatori.",
     "InvalidInterval": "L'intervallo non è valido o si sovrappone a un'altra attività.",
     "Added": "Attività aggiunta.",
-    "Time": "{{time}}",
-    "PreviousDayTime": "{{time}} (Giorno precedente)",
-    "NextDayTime": "{{time}} (Giorno successivo)",
     "MidnightHint": "Per far iniziare un'attività alle 24:00, apri il giorno successivo e inseriscila con inizio alle 00:00."
   },
   "DayExtraEditor": {

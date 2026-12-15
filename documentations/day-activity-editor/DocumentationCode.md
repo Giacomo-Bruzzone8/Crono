@@ -2,16 +2,18 @@
 
 ## 1. The component at a glance
 
-Modal window that the day detail page (`DayDetail`) opens with the button under the date.
-It lets the user add, edit and delete the time-based activities of that day
-(Sleep, Work, Study, Reading, Sport, Free time, Custom activity).
+Modal window that the day detail page (`DayDetail`) opens with the button under the date,
+to add an activity, or with the "Edit" button of a card, to edit it.
+It lets the user add and edit the time-based activities of that day
+(Sleep, Work, Study, Reading, Sport, Free time, Custom activity);
+the activities are deleted from their card, in the day detail page.
 Each activity takes up a time interval (start and end): this interval is what allows
 the circular timeline to draw the time taken up during the day.
 Before saving, it checks the required fields of the chosen type, that start and end
 are different and that the activity does not overlap with others.
 An activity can continue past midnight: in that case it ends the next day.
-It is saved in the day it starts, but it also appears in the list of the day it
-ends and can be edited or deleted from both days.
+It is saved in the day it starts, but it also appears in the page of the day it
+ends and can be edited from both days.
 Data is read and saved through `StorageService`.
 It is designed to be usable with the keyboard and with a screen reader.
 
@@ -23,9 +25,7 @@ It is designed to be usable with the keyboard and with a screen reader.
 | `Component` | Declares the class as an Angular component (selector, template, styles). |
 | `input`, `output` | Receive from the page that opens the window the day (`date`) and the activity to edit, if any (`item`), and notify it of the closing (`closed`). |
 | `signal`, `computed` | Reactive state of the window and values derived from the date (e.g. `dateKey`, `events`, `startDay`). |
-| `inject` | Obtains the required services (`StorageService`, `Injector`). |
-| `Injector` | Needed by `afterNextRender` when it is called inside a method. |
-| `afterNextRender` | Runs code after Angular has updated the page (focus management). |
+| `inject` | Obtains the required service (`StorageService`). |
 | `ViewChild`, `ElementRef` | Reach the close button in the template to give it focus. |
 | `HostListener` | Closes the window when Esc is pressed. |
 
@@ -57,7 +57,7 @@ It is designed to be usable with the keyboard and with a screen reader.
 | `formatDate` | `functions/date-utils` | Turns a `Date` into the `YYYY-MM-DD` text used as the day key. |
 | `eventsOnDay` | `functions/day-events` | Returns the activities of the day, including those started the day before (`events`). |
 | `TimelineEvent` | `models/calendar-event.model` | Type describing a time-based activity and its 7 types. |
-| `EVENT_COLORS`, `eventTitle` | `functions/event-presentation` | Colour of each activity type and title to show in the list. |
+| `EVENT_COLORS` | `functions/event-presentation` | Its keys give the activity types of the drop-down (`types`). |
 | `StorageService` | `services/storage.service` | Reads and saves the days with their activities. |
 
 ## 3. Code blocks
@@ -192,8 +192,7 @@ By Angular, only once each: `ngOnInit` as soon as the inputs are available,
 - `closeButton` is not available in the `constructor`, because the template has not
   been rendered yet: this is why focus is given in `ngAfterViewInit`.
 - The `?` avoids an error in the purely theoretical case where the button is not found.
-- Together with 5.2 (`trapFocus`) and the focus management in deletion,
-  it is part of the keyboard path of the window.
+- Together with 5.2 (`trapFocus`) it is part of the keyboard path of the window.
 
 ### 5.4 — close()
 
@@ -231,74 +230,17 @@ From the code: by `save()` (5.9), after saving an edit.
 - A click inside the window does not close it, because the `<section>` stops the click
   with `$event.stopPropagation()` before it reaches the background.
 
-### 5.5 — timeLabel(value)
-
-```ts
-timeLabel(value: string): { key: string; time: string }
-{
-  const time = value.slice(11, 16);
-  const day = value.slice(0, 10);
-  if (day === this.dateKey()) return { key: 'DayActivityEditor.Time', time };
-  return { key: day < this.dateKey() ? 'DayActivityEditor.PreviousDayTime' : 'DayActivityEditor.NextDayTime', time };
-}
-```
-
-**Purpose**
-Prepares an activity's time to be shown in the list: it returns the time
-(e.g. `09:30`) and the translation key to use, which tells whether the time falls
-in the window's day, in the previous one or in the next one.
-
-**When it is called**
-From the template, in the list of recorded activities:
-```html
-@let start = timeLabel(event.start);
-@let end = timeLabel(event.end);
-<span>{{ start.key | translate: start }}–{{ end.key | translate: end }}</span>
-```
-`@let` creates a local variable in the template, so the method is called
-only once per time. `translate: start` passes the object as translation
-parameters: `time` fills the `{{time}}` placeholder, `key` is ignored.
-
-**How it works**
-1. `value` has the format `YYYY-MM-DDTHH:mm`, for example `2026-11-09T09:30`.
-2. `time = value.slice(11, 16)` takes the time (`09:30`).
-3. `day = value.slice(0, 10)` takes the date part (`2026-11-09`)
-   and compares it with `dateKey()`, the window's day.
-4. If it is the same day, it returns the key `DayActivityEditor.Time`
-   (text: the time only, e.g. `09:30`).
-5. If it is an earlier day it returns `DayActivityEditor.PreviousDayTime`
-   (e.g. `22:34 (Previous day)`), otherwise `DayActivityEditor.NextDayTime`
-   (e.g. `07:00 (Next day)`). Dates are compared as text,
-   like times (see 5.9, Notes).
-
-**Notes**
-- "Next day" appears on the end of an activity that continues past midnight,
-  seen in the day it starts. "Previous day" appears on its start, seen
-  in the day it ends (see `events`).
-- Midnight appears as `00:00 (Next day)`, consistent with how it is
-  entered (end `00:00`).
-- The text lives only in the translation files: the method chooses the key, the
-  `translate` pipe writes the text and updates it automatically when the language changes.
-- The `Time` key contains only `{{time}}`: it lets the template handle
-  the three cases in the same way, without an `@if`.
-- The translations stay generic ("previous day", not "yesterday"): the reference
-  is the day open in the window, which is not necessarily today.
-- Accessibility: the screen reader reads a clear text (e.g. "22:34 previous day")
-  instead of symbols such as `(-1)`.
-
 ### 5.6 — startNew()
 
 ```ts
 startNew(): void
 {
   this.resetForm();
-  this.pendingDelete.set(null);
 }
 ```
 
 **Purpose**
-Prepares the window to enter a new activity: it clears the form
-and closes any open delete confirmation.
+Prepares the window to enter a new activity: it clears the form.
 
 **When it is called**
 From the template, with the "Clear form" button under the form
@@ -308,11 +250,6 @@ The button is there only when adding an activity: while editing,
 
 **How it works**
 1. `resetForm()` brings the form back to its initial values (see 5.8).
-2. `pendingDelete.set(null)` hides the delete confirmation, if it was open.
-
-**Notes**
-- Compared with `resetForm()` it does one more thing: it also closes the delete confirmation.
-  This is why the button calls `startNew()` and not `resetForm()` directly.
 
 ### 5.7 — edit(event)
 
@@ -321,7 +258,6 @@ edit(event: TimelineEvent): void
 {
   if (!this.events().some(existing => existing.id === event.id)) return;
   this.resetForm();
-  this.pendingDelete.set(null);
   this.editingEvent.set(event);
   this.form.patchValue({
     type: event.type,
@@ -349,25 +285,23 @@ edit(event: TimelineEvent): void
 ```
 
 **Purpose**
-Loads the activity chosen from the list into the form, so the user can edit it.
+Loads the activity received from the day detail page into the form, so the user can edit it.
 On save, `save()` will replace this activity instead of creating a new one.
 
 **When it is called**
-- From the template, with the "Edit" button of each activity in the list
-  (`(click)="edit(event)"`);
-- when the window opens, from `ngOnInit` (5.3), if the page passed an activity to edit.
+When the window opens, from `ngOnInit` (5.3), if the page passed an activity to edit
+("Edit" button of a card).
 
 **How it works**
 1. If no activity of the day (`events()`) has the same `id`, the method stops.
 2. `resetForm()` clears the values of a previous edit (see 5.8).
-3. `pendingDelete.set(null)` closes any open delete confirmation.
-4. `editingEvent.set(event)` remembers which activity to replace on save.
+3. `editingEvent.set(event)` remembers which activity to replace on save.
    It comes after `resetForm()`, which would otherwise set it back to `null`.
-5. The first `patchValue` loads the fields common to all types: type, start, end and note.
+4. The first `patchValue` loads the fields common to all types: type, start, end and note.
    For start and end it loads only the time (`slice(11, 16)`, e.g. `23:00`), because the
    form fields are of type `time`; the date is rebuilt on save (see 5.16).
    If the note is missing (`?? ''`), the field stays empty.
-6. The `switch` loads the fields specific to the type (e.g. book and author for `Reading`).
+5. The `switch` loads the fields specific to the type (e.g. book and author for `Reading`).
    `Work` has no specific fields.
 
 **Notes**
@@ -397,8 +331,7 @@ From several points of the component:
 - when the window opens (5.3, `ngOnInit`);
 - from the "Clear form" button (5.6, `startNew`);
 - before loading an activity to edit (5.7, `edit`);
-- after a successful save (`save`);
-- when the user asks to delete an activity (`requestDelete`).
+- after a successful save (`save`).
 
 **How it works**
 1. `editingEvent.set(null)`: no activity is being edited any more,
@@ -558,130 +491,6 @@ the error and stops, without saving anything.
   disappear from the window. To move it, simply delete it and create it again.
 - After an edit there is no notice: the window closes and the day page
   moves the focus back to the button that opened it, where the updated activity is visible.
-
-### 5.10 — cancelDelete(click)
-
-```ts
-cancelDelete(click: Event): void
-{
-  const item = (click.currentTarget as HTMLElement).closest('li');
-  this.pendingDelete.set(null);
-  afterNextRender(() => item?.querySelector<HTMLElement>('.request-delete')?.focus(), { injector: this.injector });
-}
-```
-
-**Purpose**
-Cancels the delete request: it hides the confirmation without deleting
-the activity and moves the focus back to the "Delete" button of the same activity.
-
-**When it is called**
-From the template, with the "Cancel" button of the delete confirmation
-(`(click)="cancelDelete($event)"`).
-
-**How it works**
-1. `click.currentTarget` is the "Cancel" button that was pressed; `closest('li')` goes up
-   to the list row that contains it. The row must be remembered straight away,
-   because the button is about to disappear.
-2. `pendingDelete.set(null)` hides the confirmation: the "Edit" and "Delete"
-   buttons reappear in the row.
-3. `afterNextRender` waits for Angular to update the page, then looks in the
-   row for the button with class `request-delete` ("Delete") and gives it focus.
-
-**Notes**
-- Accessibility: without point 3 the "Cancel" button would disappear while focused,
-  and keyboard or screen reader users would be taken back to the top of the page.
-- `injector` is needed by `afterNextRender` because it is called inside a method
-  and not in the `constructor`.
-- The `<li>` row stays on the page: only the buttons inside it change.
-  This is why `item` is still valid after the update.
-
-### 5.11 — requestDelete(event)
-
-```ts
-requestDelete(event: TimelineEvent): void
-{
-  if (!this.events().includes(event)) return;
-  this.resetForm();
-  this.pendingDelete.set(event);
-  afterNextRender(() => document.querySelector<HTMLElement>('.cancel-delete')?.focus(), { injector: this.injector });
-}
-```
-
-**Purpose**
-First step of the deletion: it deletes nothing, but shows in the activity's row
-the confirmation question with the "Confirm" and "Cancel" buttons.
-
-**When it is called**
-From the template, with the "Delete" button of each activity in the list
-(`(click)="requestDelete(event)"`, class `request-delete`).
-
-**How it works**
-1. If the activity is no longer among those of the day (`events()`), the method stops.
-2. `resetForm()` closes any edit in progress (see 5.8), so the same activity is not
-   edited and deleted at the same time.
-3. `pendingDelete.set(event)` remembers the activity to delete: the template shows
-   the confirmation in its row, in place of "Edit" and "Delete".
-4. `afterNextRender` waits for the confirmation to appear, then gives focus to the button
-   with class `cancel-delete` ("Cancel").
-
-**Notes**
-- The focus goes to "Cancel" and not to "Confirm" for safety: an Enter pressed
-  by mistake deletes nothing.
-- In the template "Cancel" has `aria-describedby="confirm-delete-question"`:
-  the screen reader reads the button together with the confirmation question.
-- Only one confirmation is open at a time, so `document.querySelector`
-  always finds the right button.
-
-### 5.12 — confirmDelete(event)
-
-```ts
-confirmDelete(event: TimelineEvent): void
-{
-  if (this.pendingDelete() !== event) return;
-  const current = this.storage.getDay(event.start.slice(0, 10));
-  const index = current?.timeline.indexOf(event) ?? -1;
-  if (current && index >= 0) {
-    this.storage.saveDay({
-      ...current,
-      timeline: current.timeline.filter((_, eventIndex) => eventIndex !== index),
-    });
-  }
-  this.pendingDelete.set(null);
-  afterNextRender(() => document.querySelector<HTMLElement>('.recorded-title')?.focus(), { injector: this.injector });
-}
-```
-
-**Purpose**
-Second step of the deletion: it actually deletes the confirmed activity,
-saves the updated day and moves the focus to the list title.
-
-**When it is called**
-From the template, with the "Confirm" button of the delete confirmation
-(`(click)="confirmDelete(event)"`).
-
-**How it works**
-1. If `event` is not the activity awaiting confirmation (`pendingDelete()`),
-   the method stops.
-2. `current` is the day in which the activity is saved, that is its start day
-   (`event.start.slice(0, 10)`): it can be the day before, if the activity
-   continues past midnight. `index` is the position of the activity among its
-   activities, or `-1` if it is not there (`?? -1` also covers a missing day).
-3. If the day and the activity exist, `storage.saveDay` saves the day:
-   - `...current` copies all its data (id, date, extra);
-   - `timeline` is replaced by a new list without the activity at position `index`.
-4. `pendingDelete.set(null)` closes the confirmation.
-5. `afterNextRender` waits for the deleted row to disappear, then gives focus
-   to the "Recorded activities" title (class `recorded-title`).
-
-**Notes**
-- Accessibility: the title has `tabindex="-1"` in the template, which allows giving it
-  focus from code without adding it to the Tab path. It also works if
-  the list ends up empty.
-- `filter` creates a new list instead of modifying the existing one: the storage
-  data changes only with `saveDay`, as in `save()` (5.9).
-- Looking ahead to a database: today the deletion saves the whole day without the activity.
-  With a database it will become a request to delete the single activity
-  through its `id`, and points 4 and 5 will have to run after the server responds.
 
 ### 5.13 — updateRequiredFields(type)
 

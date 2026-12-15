@@ -2,16 +2,18 @@
 
 ## 1. Il componente in sintesi
 
-Finestra modale che la pagina del giorno (`DayDetail`) apre con il pulsante sotto la data.
-Permette di aggiungere, modificare ed eliminare le attività legate al tempo di quel giorno
-(Sonno, Lavoro, Studio, Lettura, Sport, Tempo libero, Attività personalizzata).
+Finestra modale che la pagina del giorno (`DayDetail`) apre con il pulsante sotto la data,
+per aggiungere un'attività, o con il pulsante "Modifica" di una card, per modificarla.
+Permette di aggiungere e modificare le attività legate al tempo di quel giorno
+(Sonno, Lavoro, Studio, Lettura, Sport, Tempo libero, Attività personalizzata);
+le attività si eliminano dalla loro card, nella pagina del giorno.
 Ogni attività occupa un intervallo orario (inizio e fine): è questo intervallo che permette
 di disegnare sulla timeline circolare il tempo occupato nella giornata.
 Prima di salvare controlla i campi obbligatori del tipo scelto, che inizio e fine
 siano diversi e che l'attività non si sovrapponga ad altre.
 Un'attività può proseguire oltre la mezzanotte: in quel caso finisce il giorno dopo.
-Si salva nel giorno in cui inizia, ma compare anche nell'elenco del giorno in cui
-finisce e si può modificare o eliminare da entrambi i giorni.
+Si salva nel giorno in cui inizia, ma compare anche nella pagina del giorno in cui
+finisce e si può modificare da entrambi i giorni.
 I dati vengono letti e salvati tramite `StorageService`.
 È pensata per essere usabile anche da tastiera e con screen reader.
 
@@ -23,9 +25,7 @@ I dati vengono letti e salvati tramite `StorageService`.
 | `Component` | Dichiara la classe come componente Angular (selettore, template, stili). |
 | `input`, `output` | Ricevono dalla pagina che apre la finestra il giorno (`date`) e l'eventuale attività da modificare (`item`), e le segnalano la chiusura (`closed`). |
 | `signal`, `computed` | Stato reattivo della finestra e valori derivati dalla data (es. `dateKey`, `events`, `startDay`). |
-| `inject` | Ottiene i servizi necessari (`StorageService`, `Injector`). |
-| `Injector` | Serve ad `afterNextRender` quando è chiamato dentro un metodo. |
-| `afterNextRender` | Esegue codice dopo che Angular ha aggiornato la pagina (gestione del focus). |
+| `inject` | Ottiene il servizio necessario (`StorageService`). |
 | `ViewChild`, `ElementRef` | Raggiungono il pulsante di chiusura nel template per dargli il focus. |
 | `HostListener` | Chiude la finestra quando si preme Esc. |
 
@@ -57,7 +57,7 @@ I dati vengono letti e salvati tramite `StorageService`.
 | `formatDate` | `functions/date-utils` | Trasforma una `Date` nel testo `YYYY-MM-DD` usato come chiave del giorno. |
 | `eventsOnDay` | `functions/day-events` | Restituisce le attività del giorno, incluse quelle iniziate il giorno prima (`events`). |
 | `TimelineEvent` | `models/calendar-event.model` | Tipo che descrive un'attività legata al tempo e i suoi 7 tipi. |
-| `EVENT_COLORS`, `eventTitle` | `functions/event-presentation` | Colore di ogni tipo di attività e titolo da mostrare nell'elenco. |
+| `EVENT_COLORS` | `functions/event-presentation` | Le sue chiavi danno i tipi di attività della tendina (`types`). |
 | `StorageService` | `services/storage.service` | Legge e salva le giornate con le loro attività. |
 
 ## 3. Blocchi di codice
@@ -192,8 +192,7 @@ Da Angular, una sola volta ciascuno: `ngOnInit` appena gli input sono disponibil
 - `closeButton` non è disponibile nel `constructor`, perché il template non è
   ancora stato disegnato: per questo il focus viene dato in `ngAfterViewInit`.
 - Il `?` evita un errore nel caso, solo teorico, in cui il pulsante non venga trovato.
-- Insieme a 5.2 (`trapFocus`) e alla gestione del focus nell'eliminazione,
-  fa parte del percorso tastiera della finestra.
+- Insieme a 5.2 (`trapFocus`) fa parte del percorso tastiera della finestra.
 
 ### 5.4 — close()
 
@@ -231,74 +230,17 @@ Dal codice: da `save()` (5.9), dopo aver salvato una modifica.
 - Un clic dentro la finestra non la chiude, perché la `<section>` blocca il clic
   con `$event.stopPropagation()` prima che arrivi allo sfondo.
 
-### 5.5 — timeLabel(value)
-
-```ts
-timeLabel(value: string): { key: string; time: string }
-{
-  const time = value.slice(11, 16);
-  const day = value.slice(0, 10);
-  if (day === this.dateKey()) return { key: 'DayActivityEditor.Time', time };
-  return { key: day < this.dateKey() ? 'DayActivityEditor.PreviousDayTime' : 'DayActivityEditor.NextDayTime', time };
-}
-```
-
-**Scopo**
-Prepara l'orario di un'attività da mostrare nell'elenco: restituisce l'ora
-(es. `09:30`) e la chiave di traduzione da usare, che indica se l'orario cade
-nel giorno della finestra, in quello precedente o in quello successivo.
-
-**Quando viene chiamato**
-Dal template, nell'elenco delle attività registrate:
-```html
-@let start = timeLabel(event.start);
-@let end = timeLabel(event.end);
-<span>{{ start.key | translate: start }}–{{ end.key | translate: end }}</span>
-```
-`@let` crea una variabile locale nel template, così il metodo viene chiamato
-una sola volta per orario. `translate: start` passa l'oggetto come parametri
-della traduzione: `time` riempie il segnaposto `{{time}}`, `key` viene ignorata.
-
-**Come funziona**
-1. `value` ha il formato `YYYY-MM-DDTHH:mm`, ad esempio `2026-11-09T09:30`.
-2. `time = value.slice(11, 16)` prende l'ora (`09:30`).
-3. `day = value.slice(0, 10)` prende la parte della data (`2026-11-09`)
-   e la confronta con `dateKey()`, il giorno della finestra.
-4. Se è lo stesso giorno, restituisce la chiave `DayActivityEditor.Time`
-   (testo: solo l'ora, es. `09:30`).
-5. Se è un giorno precedente restituisce `DayActivityEditor.PreviousDayTime`
-   (es. `22:34 (Giorno precedente)`), altrimenti `DayActivityEditor.NextDayTime`
-   (es. `07:00 (Giorno successivo)`). Le date si confrontano come testi,
-   come gli orari (vedi 5.9, Note).
-
-**Note**
-- "Giorno successivo" compare sulla fine di un'attività che oltrepassa la mezzanotte,
-  vista nel giorno in cui inizia. "Giorno precedente" compare sul suo inizio, vista
-  nel giorno in cui finisce (vedi `events`).
-- La mezzanotte appare come `00:00 (Giorno successivo)`, coerente con come si
-  inserisce (fine `00:00`).
-- Il testo sta solo nei file di traduzione: il metodo sceglie la chiave, il pipe
-  `translate` scrive il testo e lo aggiorna da solo al cambio di lingua.
-- La chiave `Time` contiene solo `{{time}}`: serve perché il template tratti
-  i tre casi allo stesso modo, senza un `@if`.
-- Le traduzioni restano generiche ("giorno precedente", non "ieri"): il riferimento
-  è il giorno aperto nella finestra, che non è necessariamente oggi.
-- Accessibilità: lo screen reader legge un testo chiaro (es. "22:34 giorno precedente")
-  invece di simboli come `(-1)`.
-
 ### 5.6 — startNew()
 
 ```ts
 startNew(): void
 {
   this.resetForm();
-  this.pendingDelete.set(null);
 }
 ```
 
 **Scopo**
-Prepara la finestra per inserire una nuova attività: svuota il form
-e chiude un'eventuale conferma di eliminazione aperta.
+Prepara la finestra per inserire una nuova attività: svuota il form.
 
 **Quando viene chiamato**
 Dal template, con il pulsante "Pulisci modulo" sotto il form
@@ -308,11 +250,6 @@ al suo posto compare "Annulla", che chiude la finestra (5.4).
 
 **Come funziona**
 1. `resetForm()` riporta il form ai valori iniziali (vedi 5.8).
-2. `pendingDelete.set(null)` nasconde la conferma di eliminazione, se era aperta.
-
-**Note**
-- Rispetto a `resetForm()` fa una cosa in più: chiude anche la conferma di eliminazione.
-  Per questo il pulsante chiama `startNew()` e non direttamente `resetForm()`.
 
 ### 5.7 — edit(event)
 
@@ -321,7 +258,6 @@ edit(event: TimelineEvent): void
 {
   if (!this.events().some(existing => existing.id === event.id)) return;
   this.resetForm();
-  this.pendingDelete.set(null);
   this.editingEvent.set(event);
   this.form.patchValue({
     type: event.type,
@@ -349,25 +285,23 @@ edit(event: TimelineEvent): void
 ```
 
 **Scopo**
-Carica nel form l'attività scelta dall'elenco, così l'utente può modificarla.
+Carica nel form l'attività ricevuta dalla pagina del giorno, così l'utente può modificarla.
 Al salvataggio, `save()` sostituirà questa attività invece di crearne una nuova.
 
 **Quando viene chiamato**
-- Dal template, con il pulsante "Modifica" di ogni attività dell'elenco
-  (`(click)="edit(event)"`);
-- all'apertura, da `ngOnInit` (5.3), se la pagina ha passato un'attività da modificare.
+All'apertura, da `ngOnInit` (5.3), se la pagina ha passato un'attività da modificare
+(pulsante "Modifica" di una card).
 
 **Come funziona**
 1. Se nessuna attività del giorno (`events()`) ha lo stesso `id`, il metodo si ferma.
 2. `resetForm()` cancella i valori di una modifica precedente (vedi 5.8).
-3. `pendingDelete.set(null)` chiude un'eventuale conferma di eliminazione.
-4. `editingEvent.set(event)` ricorda quale attività sostituire al salvataggio.
+3. `editingEvent.set(event)` ricorda quale attività sostituire al salvataggio.
    Viene dopo `resetForm()`, che altrimenti lo riporterebbe a `null`.
-5. Il primo `patchValue` carica i campi comuni a tutti i tipi: tipo, inizio, fine e nota.
+4. Il primo `patchValue` carica i campi comuni a tutti i tipi: tipo, inizio, fine e nota.
    Di inizio e fine carica solo l'ora (`slice(11, 16)`, es. `23:00`), perché i campi
    del form sono di tipo `time`; la data viene ricostruita al salvataggio (vedi 5.16).
    Se la nota manca (`?? ''`), il campo resta vuoto.
-6. Lo `switch` carica i campi specifici del tipo (es. libro e autore per `Reading`).
+5. Lo `switch` carica i campi specifici del tipo (es. libro e autore per `Reading`).
    `Work` non ha campi specifici.
 
 **Note**
@@ -397,8 +331,7 @@ Da diversi punti del componente:
 - all'apertura (5.3, `ngOnInit`);
 - dal pulsante "Pulisci modulo" (5.6, `startNew`);
 - prima di caricare un'attività da modificare (5.7, `edit`);
-- dopo un salvataggio riuscito (`save`);
-- quando si chiede di eliminare un'attività (`requestDelete`).
+- dopo un salvataggio riuscito (`save`).
 
 **Come funziona**
 1. `editingEvent.set(null)`: nessuna attività è più in modifica,
@@ -558,130 +491,6 @@ l'errore e si ferma, senza salvare nulla.
   sparirebbe dalla finestra. Per spostarla basta eliminarla e ricrearla.
 - Dopo una modifica non c'è un avviso: la finestra si chiude e la pagina del giorno
   riporta il focus sul pulsante che l'aveva aperta, dove si vede l'attività aggiornata.
-
-### 5.10 — cancelDelete(click)
-
-```ts
-cancelDelete(click: Event): void
-{
-  const item = (click.currentTarget as HTMLElement).closest('li');
-  this.pendingDelete.set(null);
-  afterNextRender(() => item?.querySelector<HTMLElement>('.request-delete')?.focus(), { injector: this.injector });
-}
-```
-
-**Scopo**
-Annulla la richiesta di eliminazione: nasconde la conferma senza eliminare
-l'attività e riporta il focus sul pulsante "Elimina" della stessa attività.
-
-**Quando viene chiamato**
-Dal template, con il pulsante "Annulla" della conferma di eliminazione
-(`(click)="cancelDelete($event)"`).
-
-**Come funziona**
-1. `click.currentTarget` è il pulsante "Annulla" premuto; `closest('li')` risale
-   alla riga dell'elenco che lo contiene. La riga va ricordata subito,
-   perché il pulsante sta per sparire.
-2. `pendingDelete.set(null)` nasconde la conferma: nella riga ricompaiono
-   i pulsanti "Modifica" ed "Elimina".
-3. `afterNextRender` aspetta che Angular abbia aggiornato la pagina, poi cerca nella
-   riga il pulsante con classe `request-delete` ("Elimina") e gli dà il focus.
-
-**Note**
-- Accessibilità: senza il punto 3 il pulsante "Annulla" sparirebbe con il focus sopra,
-  e chi usa tastiera o screen reader verrebbe riportato all'inizio della pagina.
-- `injector` serve ad `afterNextRender` perché è chiamato dentro un metodo
-  e non nel `constructor`.
-- La riga `<li>` resta nella pagina: cambiano solo i pulsanti al suo interno.
-  Per questo `item` è ancora valido dopo l'aggiornamento.
-
-### 5.11 — requestDelete(event)
-
-```ts
-requestDelete(event: TimelineEvent): void
-{
-  if (!this.events().includes(event)) return;
-  this.resetForm();
-  this.pendingDelete.set(event);
-  afterNextRender(() => document.querySelector<HTMLElement>('.cancel-delete')?.focus(), { injector: this.injector });
-}
-```
-
-**Scopo**
-Primo passo dell'eliminazione: non elimina nulla, ma mostra nella riga
-dell'attività la domanda di conferma con i pulsanti "Conferma" e "Annulla".
-
-**Quando viene chiamato**
-Dal template, con il pulsante "Elimina" di ogni attività dell'elenco
-(`(click)="requestDelete(event)"`, classe `request-delete`).
-
-**Come funziona**
-1. Se l'attività non è più tra quelle del giorno (`events()`), il metodo si ferma.
-2. `resetForm()` chiude un'eventuale modifica in corso (vedi 5.8), così non si
-   modifica e si elimina la stessa attività nello stesso momento.
-3. `pendingDelete.set(event)` ricorda l'attività da eliminare: il template mostra
-   la conferma nella sua riga, al posto di "Modifica" ed "Elimina".
-4. `afterNextRender` aspetta che la conferma compaia, poi dà il focus al pulsante
-   con classe `cancel-delete` ("Annulla").
-
-**Note**
-- Il focus va su "Annulla" e non su "Conferma" per sicurezza: un Invio premuto
-  per sbaglio non cancella nulla.
-- Nel template "Annulla" ha `aria-describedby="confirm-delete-question"`:
-  lo screen reader legge il pulsante insieme alla domanda di conferma.
-- C'è una sola conferma aperta alla volta, quindi `document.querySelector`
-  trova sempre il pulsante giusto.
-
-### 5.12 — confirmDelete(event)
-
-```ts
-confirmDelete(event: TimelineEvent): void
-{
-  if (this.pendingDelete() !== event) return;
-  const current = this.storage.getDay(event.start.slice(0, 10));
-  const index = current?.timeline.indexOf(event) ?? -1;
-  if (current && index >= 0) {
-    this.storage.saveDay({
-      ...current,
-      timeline: current.timeline.filter((_, eventIndex) => eventIndex !== index),
-    });
-  }
-  this.pendingDelete.set(null);
-  afterNextRender(() => document.querySelector<HTMLElement>('.recorded-title')?.focus(), { injector: this.injector });
-}
-```
-
-**Scopo**
-Secondo passo dell'eliminazione: elimina davvero l'attività confermata,
-salva il giorno aggiornato e porta il focus sul titolo dell'elenco.
-
-**Quando viene chiamato**
-Dal template, con il pulsante "Conferma" della conferma di eliminazione
-(`(click)="confirmDelete(event)"`).
-
-**Come funziona**
-1. Se `event` non è l'attività in attesa di conferma (`pendingDelete()`),
-   il metodo si ferma.
-2. `current` è il giorno in cui l'attività è salvata, cioè il suo giorno di inizio
-   (`event.start.slice(0, 10)`): può essere il giorno prima, se l'attività
-   oltrepassa la mezzanotte. `index` è la posizione dell'attività nelle sue
-   attività, oppure `-1` se non c'è (`?? -1` copre anche il caso di giorno assente).
-3. Se giorno e attività esistono, `storage.saveDay` salva il giorno:
-   - `...current` copia tutti i suoi dati (id, data, extra);
-   - `timeline` viene sostituita da una nuova lista senza l'attività in posizione `index`.
-4. `pendingDelete.set(null)` chiude la conferma.
-5. `afterNextRender` aspetta che la riga eliminata sparisca, poi dà il focus
-   al titolo "Attività registrate" (classe `recorded-title`).
-
-**Note**
-- Accessibilità: il titolo ha `tabindex="-1"` nel template, che permette di dargli
-  il focus dal codice senza aggiungerlo al percorso del Tab. Funziona anche se
-  l'elenco resta vuoto.
-- `filter` crea una nuova lista invece di modificare quella esistente: i dati
-  dello storage cambiano solo con `saveDay`, come in `save()` (5.9).
-- In vista di un database: oggi l'eliminazione salva l'intero giorno senza l'attività.
-  Con un database diventerà una richiesta di eliminazione della singola attività
-  tramite il suo `id`, e i punti 4 e 5 andranno eseguiti dopo la risposta del server.
 
 ### 5.13 — updateRequiredFields(type)
 

@@ -57,13 +57,8 @@
     "Manage": "Manage day activities",
     "Close": "Close window",
     "ClearForm": "Clear form",
-    "RecordedActivities": "Recorded activities",
-    "EmptyActivities": "No activities recorded for this day.",
     "Add": "Add activity",
     "Edit": "Edit",
-    "Delete": "Delete",
-    "ConfirmDelete": "Delete this activity?",
-    "Confirm": "Confirm",
     "Save": "Save",
     "Cancel": "Cancel",
     "Type": "Activity type",
@@ -83,9 +78,6 @@
     "RequiredFields": "Complete the required fields.",
     "InvalidInterval": "The interval is invalid or overlaps another activity.",
     "Added": "Activity added.",
-    "Time": "{{time}}",
-    "PreviousDayTime": "{{time}} (Previous day)",
-    "NextDayTime": "{{time}} (Next day)",
     "MidnightHint": "To start an activity at midnight (24:00), open the next day and enter it with a start time of 00:00."
   },
   "DayExtraEditor": {

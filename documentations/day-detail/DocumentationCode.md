@@ -372,8 +372,6 @@ of the translation: `time` fills the placeholder `{{time}}`, `key` is ignored.
   the three cases the same way, without an `@if`.
 - The translations stay generic ("previous day", not "yesterday"): the reference
   is the day shown, which is not necessarily today.
-- It is the same method as the activity window (5.5), which used it in its internal
-  list; there it will disappear together with the list.
 
 ### 4.9 — activityMinutes(portion)
 

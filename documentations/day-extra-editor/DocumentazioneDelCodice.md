@@ -98,9 +98,8 @@ Una sola volta, da Angular, quando la pagina del giorno apre la finestra.
 **Note**
 - `takeUntilDestroyed()` interrompe automaticamente gli ascolti 1 e 2
   quando la finestra viene chiusa, così non restano attivi in memoria.
-- A differenza del costruttore di `DayActivityEditor` (5.1) non c'è un `effect` sul giorno:
-  il form non dipende dalla data (non ci sono orari da preimpostare),
-  quindi le regole iniziali si applicano direttamente al punto 3.
+- Non c'è un `effect` sul giorno: il form non dipende dalla data (non ci sono orari
+  da preimpostare), quindi le regole iniziali si applicano direttamente al punto 3.
 
 ### 7.2 — trapFocus(event)
 

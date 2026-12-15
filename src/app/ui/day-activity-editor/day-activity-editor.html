@@ -76,38 +76,5 @@
         <span class="success" role="status">@if (savedMessage(); as message) { {{ message | translate }} }</span>
       </div>
     </form>
-
-    <section class="recorded-items" [attr.aria-label]="'DayActivityEditor.RecordedActivities' | translate">
-      <h3 class="recorded-title" tabindex="-1">{{ 'DayActivityEditor.RecordedActivities' | translate }}</h3>
-      @if (events().length === 0) {
-        <p>{{ 'DayActivityEditor.EmptyActivities' | translate }}</p>
-      } @else {
-        <ul>
-          @for (event of events(); track event) {
-            <li [style.--event-color]="eventColors[event.type]">
-              <div class="item-summary">
-                <strong>{{ 'EventTypes.' + event.type | translate }}</strong>
-                @let start = timeLabel(event.start);
-                @let end = timeLabel(event.end);
-                <span>{{ start.key | translate: start }}–{{ end.key | translate: end }}</span>
-                @if (eventTitle(event)) { <span>{{ eventTitle(event) }}</span> }
-              </div>
-              @if (pendingDelete() === event) {
-                <p id="confirm-delete-question">{{ 'DayActivityEditor.ConfirmDelete' | translate }}</p>
-                <div class="item-actions">
-                  <button type="button" class="confirm-delete" (click)="confirmDelete(event)">{{ 'DayActivityEditor.Confirm' | translate }}</button>
-                  <button type="button" class="cancel-delete" aria-describedby="confirm-delete-question" (click)="cancelDelete($event)">{{ 'DayActivityEditor.Cancel' | translate }}</button>
-                </div>
-              } @else {
-                <div class="item-actions">
-                  <button type="button" (click)="edit(event)">{{ 'DayActivityEditor.Edit' | translate }}</button>
-                  <button type="button" class="request-delete" (click)="requestDelete(event)">{{ 'DayActivityEditor.Delete' | translate }}</button>
-                </div>
-              }
-            </li>
-          }
-        </ul>
-      }
-    </section>
   </section>
 </div>

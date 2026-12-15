@@ -1,4 +1,4 @@
-import { Component, ElementRef, HostListener, Injector, ViewChild, afterNextRender, computed, inject, input, output, signal } from '@angular/core';
+import { Component, ElementRef, HostListener, ViewChild, computed, inject, input, output, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
@@ -6,7 +6,7 @@ import dayjs from 'dayjs';
 import { formatDate } from '../../functions/date-utils';
 import { eventsOnDay } from '../../functions/day-events';
 import { TimelineEvent } from '../../models/calendar-event.model';
-import { EVENT_COLORS, eventTitle } from '../../functions/event-presentation';
+import { EVENT_COLORS } from '../../functions/event-presentation';
 import { StorageService } from '../../services/storage.service';
 
 type ActivityFormValue = ReturnType<DayActivityEditor['form']['getRawValue']>;
@@ -37,7 +37,6 @@ const REQUIRED_FIELDS = Object.values(REQUIRED_BY_TYPE).flat();
 })
 export class DayActivityEditor {
   private readonly storage = inject(StorageService);
-  private readonly injector = inject(Injector);
 
   readonly date = input.required<Date>();
   // Attività da modificare, se la finestra è aperta dal pulsante "Modifica" di una card; null per aggiungere.
@@ -48,8 +47,6 @@ export class DayActivityEditor {
   readonly events = computed(() => eventsOnDay(this.storage.days(), this.dateKey()));// restituisce le attività del giorno indicizzato, incluse quelle iniziate il giorno prima
 
   readonly types = Object.keys(EVENT_COLORS) as TimelineEvent['type'][];// ricava i tipi di attività legate al tempo
-  readonly eventTitle = eventTitle; // ricava il titolo dell'attività
-  readonly eventColors = EVENT_COLORS;// ricava i colori dei tipi di attività
 
   readonly form = new FormGroup(
   {
@@ -72,7 +69,6 @@ export class DayActivityEditor {
   readonly selectedType = signal<TimelineEvent['type']>('Work');
   readonly editingEvent = signal<TimelineEvent | null>(null);
   readonly startDay = computed(() => this.editingEvent()?.start.slice(0, 10) ?? this.dateKey());
-  readonly pendingDelete = signal<TimelineEvent | null>(null);
   readonly invalidFields = signal(false);
   readonly invalidInterval = signal(false);
   readonly savedMessage = signal<string | null>(null);
@@ -124,20 +120,10 @@ export class DayActivityEditor {
     this.closed.emit();
   }
 
-  // 5.5
-  timeLabel(value: string): { key: string; time: string }
-  {
-    const time = value.slice(11, 16);
-    const day = value.slice(0, 10);
-    if (day === this.dateKey()) return { key: 'DayActivityEditor.Time', time };
-    return { key: day < this.dateKey() ? 'DayActivityEditor.PreviousDayTime' : 'DayActivityEditor.NextDayTime', time };
-  }
-
   // 5.6
   startNew(): void
   {
     this.resetForm();
-    this.pendingDelete.set(null);
   }
 
   // 5.7
@@ -145,7 +131,6 @@ export class DayActivityEditor {
   {
     if (!this.events().some(existing => existing.id === event.id)) return;
     this.resetForm();
-    this.pendingDelete.set(null);
     this.editingEvent.set(event);
     this.form.patchValue({
       type: event.type,
@@ -234,39 +219,6 @@ export class DayActivityEditor {
     this.resetForm();
     this.savedMessage.set('DayActivityEditor.Added');
     setTimeout(() => this.savedMessage.set(null), 2500);
-  }
-
-  // 5.10
-  cancelDelete(click: Event): void
-  {
-    const item = (click.currentTarget as HTMLElement).closest('li');
-    this.pendingDelete.set(null);
-    afterNextRender(() => item?.querySelector<HTMLElement>('.request-delete')?.focus(), { injector: this.injector });
-  }
-
-  // 5.11
-  requestDelete(event: TimelineEvent): void
-  {
-    if (!this.events().includes(event)) return;
-    this.resetForm();
-    this.pendingDelete.set(event);
-    afterNextRender(() => document.querySelector<HTMLElement>('.cancel-delete')?.focus(), { injector: this.injector });
-  }
-
-  // 5.12
-  confirmDelete(event: TimelineEvent): void
-  {
-    if (this.pendingDelete() !== event) return;
-    const current = this.storage.getDay(event.start.slice(0, 10));
-    const index = current?.timeline.indexOf(event) ?? -1;
-    if (current && index >= 0) {
-      this.storage.saveDay({
-        ...current,
-        timeline: current.timeline.filter((_, eventIndex) => eventIndex !== index),
-      });
-    }
-    this.pendingDelete.set(null);
-    afterNextRender(() => document.querySelector<HTMLElement>('.recorded-title')?.focus(), { injector: this.injector });
   }
 
   // 5.13

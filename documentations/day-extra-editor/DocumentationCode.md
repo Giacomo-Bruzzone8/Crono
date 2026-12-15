@@ -98,9 +98,8 @@ Only once, by Angular, when the day detail page opens the window.
 **Notes**
 - `takeUntilDestroyed()` automatically stops listeners 1 and 2
   when the window is closed, so they do not stay active in memory.
-- Unlike the constructor of `DayActivityEditor` (5.1) there is no `effect` on the day:
-  the form does not depend on the date (there are no times to preset),
-  so the initial rules are applied directly in point 3.
+- There is no `effect` on the day: the form does not depend on the date (there are no
+  times to preset), so the initial rules are applied directly in point 3.
 
 ### 7.2 — trapFocus(event)
 

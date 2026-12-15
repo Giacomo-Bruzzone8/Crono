@@ -31,7 +31,7 @@
     p { margin-top: 4px; color: var(--surface-muted); }
   }
 
-  // Pulsanti della finestra: bianchi per le azioni normali, viola per salvare, rossi per eliminare e chiudere.
+  // Pulsanti della finestra: bianchi per le azioni normali, viola per salvare, rosso per chiudere.
   button {
     @include theme.pixel-button(secondary);
     padding: calc(var(--icon-pixel) * 4) calc(var(--icon-pixel) * 6);
@@ -39,7 +39,6 @@
   }
 
   .primary-button { @include theme.pixel-button; }
-  .request-delete, .confirm-delete { @include theme.pixel-button(danger); }
 
   // Chiusura: quadrato rosso con una X disegnata a pixel (7×7).
   .close-button {
@@ -74,29 +73,6 @@
         var(--x) 0 calc(var(--p) * 6) / var(--p) var(--p) no-repeat,
         var(--x) calc(var(--p) * 6) calc(var(--p) * 6) / var(--p) var(--p) no-repeat;
     }
-  }
-
-  .recorded-items {
-    margin-top: 24px;
-
-    h3 { margin: 0 0 12px; }
-    ul { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
-    // Voci: tessere grigie chiare con la banda del colore del tipo a sinistra e una riga d'ombra sotto.
-    li {
-      @include theme.event-band;
-      padding: calc(var(--icon-pixel) * 5);
-      padding-left: calc(var(--icon-pixel) * 8);
-      background-color: #f4f4f4;
-      box-shadow: inset 0 calc(var(--icon-pixel) * -1) 0 #94b0c2;
-    }
-    li > p { margin: 10px 0; }
-  }
-
-  .item-summary {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px 16px;
-    margin-bottom: 8px;
   }
 
   // Riquadro del modulo: contorno pixel grigio-blu, angoli vivi.
@@ -144,7 +120,7 @@
     background-repeat: no-repeat;
   }
 
-  .form-actions, .item-actions {
+  .form-actions {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;

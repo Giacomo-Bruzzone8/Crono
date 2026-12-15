@@ -4,8 +4,9 @@
 
 ### What it does
 `DayActivityEditor` connects the selected calendar day to its timeline: it lets you
-add, edit and delete the timed activities of that day. It opens from the day
-detail page, with the button under the date.
+add and edit the timed activities of that day, which are then deleted from their
+card. It opens from the day detail page: with the button under the date to add,
+with "Edit" of a card to edit.
 An activity can continue past midnight: it is saved in the day it starts and is
 shown, and can be edited, in both days.
 The window can be used entirely with the keyboard and with a screen reader.
@@ -32,8 +33,9 @@ Code details: [DocumentationCode.md](DocumentationCode.md)
 
 ### Cosa fa
 `DayActivityEditor` fa da tramite tra il giorno selezionato nel calendario e la sua
-timeline: permette di aggiungere, modificare ed eliminare le attività con orario di
-quel giorno. Si apre dalla pagina del giorno, con il pulsante sotto la data.
+timeline: permette di aggiungere e modificare le attività con orario di quel giorno,
+che si eliminano poi dalla loro card. Si apre dalla pagina del giorno: con il pulsante
+sotto la data per aggiungere, con "Modifica" di una card per modificare.
 Un'attività può proseguire oltre la mezzanotte: si salva nel giorno in cui inizia ed è
 visibile, e modificabile, in entrambi i giorni.
 La finestra è utilizzabile interamente da tastiera e con screen reader.

@@ -372,8 +372,6 @@ della traduzione: `time` riempie il segnaposto `{{time}}`, `key` viene ignorata.
   i tre casi allo stesso modo, senza un `@if`.
 - Le traduzioni restano generiche ("giorno precedente", non "ieri"): il riferimento
   è il giorno mostrato, che non è necessariamente oggi.
-- È lo stesso metodo della finestra delle attività (5.5), che lo usava nel suo elenco
-  interno; lì sparirà insieme all'elenco.
 
 ### 4.9 — activityMinutes(portion)
 
