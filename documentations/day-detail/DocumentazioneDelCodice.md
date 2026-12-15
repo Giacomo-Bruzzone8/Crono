@@ -317,31 +317,63 @@ Aprono e chiudono le due finestre del giorno mostrato: quella delle attività
 - Non serve aggiornare nulla dopo la chiusura: timeline ed elenchi leggono i dati
   tramite signal (4.4) e mostrano già le modifiche.
 
-### 4.8 — activityTime(portion)
+### 4.8 — timeLabel(value)
 
 ```ts
-activityTime(portion: EventPortion): string {
-  const endLabel = portion.end.isSame(portion.start, 'day') ? portion.end.format('HH:mm') : '24:00';
-  return `${portion.start.format('HH:mm')} – ${endLabel}`;
+timeLabel(value: string): { key: string; time: string }
+{
+  const time = value.slice(11, 16);
+  const day = value.slice(0, 10);
+  if (day === this.dateKey()) return { key: 'DayDetailComponent.Time', time };
+  return { key: day < this.dateKey() ? 'DayDetailComponent.PreviousDayTime' : 'DayDetailComponent.NextDayTime', time };
 }
 ```
 
 **Scopo**
-Restituisce la fascia oraria di un'attività nel giorno mostrato (es. "00:00 – 09:00"),
-già limitata alle ore del giorno.
+Prepara un orario di un'attività da mostrare nella sua card: restituisce l'ora
+(es. `09:30`) e la chiave di traduzione da usare, che indica se l'orario cade
+nel giorno mostrato, in quello precedente o in quello successivo.
 
 **Quando viene chiamato**
-Dal template, accanto al titolo di ogni attività dell'elenco.
+Dal template, nell'intestazione di ogni card dell'elenco delle attività:
+```html
+@let start = timeLabel(activity.start);
+@let end = timeLabel(activity.end);
+<span>{{ start.key | translate: start }} – {{ end.key | translate: end }}</span>
+```
+`@let` crea una variabile locale nel template, così il metodo viene chiamato
+una sola volta per orario. `translate: start` passa l'oggetto come parametri
+della traduzione: `time` riempie il segnaposto `{{time}}`, `key` viene ignorata.
 
 **Come funziona**
-1. Inizio e fine sono quelli della porzione, già tagliati ai confini del giorno (4.5).
-2. Se la fine cade nel giorno successivo, cioè esattamente a mezzanotte, si scrive "24:00".
+1. `value` ha il formato `YYYY-MM-DDTHH:mm`, ad esempio `2026-11-09T09:30`.
+2. `time = value.slice(11, 16)` prende l'ora (`09:30`).
+3. `day = value.slice(0, 10)` prende la parte della data (`2026-11-09`)
+   e la confronta con `dateKey()` (4.1), il giorno mostrato.
+4. Se è lo stesso giorno, restituisce la chiave `DayDetailComponent.Time`
+   (testo: solo l'ora, es. `09:30`).
+5. Se è un giorno precedente restituisce `DayDetailComponent.PreviousDayTime`
+   (es. `22:34 [ Giorno precedente ]`), altrimenti `DayDetailComponent.NextDayTime`
+   (es. `07:00 [ Giorno successivo ]`). Le date nel formato `YYYY-MM-DD` si
+   confrontano come testi: l'ordine alfabetico coincide con quello del calendario.
 
 **Note**
-- Per un sonno 22:34 → 09:00 mostra "22:34 – 24:00" nel giorno in cui inizia e
-  "00:00 – 09:00" nel giorno in cui finisce.
-- I confini del giorno li decide solo `dayEventPortions`: elenco e timeline
-  non possono dare orari diversi.
+- L'orario è quello intero dell'attività, non quello della porzione: per un sonno
+  22:34 → 09:00 la card mostra "22:34 – 09:00 [ Giorno successivo ]" nel giorno in cui
+  inizia e "22:34 [ Giorno precedente ] – 09:00" nel giorno in cui finisce (vedi 4.4).
+  La durata e il riepilogo, invece, contano solo le ore del giorno mostrato (4.5, 4.9).
+- La mezzanotte appare come `00:00 [ Giorno successivo ]`, coerente con come si
+  inserisce nella finestra (fine `00:00`).
+- L'orario sta nell'intestazione della card, che descrive "Modifica" ed "Elimina"
+  (`aria-describedby`): lo screen reader annuncia anche il giorno in cui l'attività continua.
+- Il testo sta solo nei file di traduzione: il metodo sceglie la chiave, il pipe
+  `translate` scrive il testo e lo aggiorna da solo al cambio di lingua.
+- La chiave `Time` contiene solo `{{time}}`: serve perché il template tratti
+  i tre casi allo stesso modo, senza un `@if`.
+- Le traduzioni restano generiche ("giorno precedente", non "ieri"): il riferimento
+  è il giorno mostrato, che non è necessariamente oggi.
+- È lo stesso metodo della finestra delle attività (5.5), che lo usava nel suo elenco
+  interno; lì sparirà insieme all'elenco.
 
 ### 4.9 — activityMinutes(portion)
 

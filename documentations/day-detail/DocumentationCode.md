@@ -317,31 +317,63 @@ They open and close the two windows of the day shown: the activity window
 - Nothing needs updating after closing: timeline and lists read the data
   through signals (4.4) and already show the changes.
 
-### 4.8 — activityTime(portion)
+### 4.8 — timeLabel(value)
 
 ```ts
-activityTime(portion: EventPortion): string {
-  const endLabel = portion.end.isSame(portion.start, 'day') ? portion.end.format('HH:mm') : '24:00';
-  return `${portion.start.format('HH:mm')} – ${endLabel}`;
+timeLabel(value: string): { key: string; time: string }
+{
+  const time = value.slice(11, 16);
+  const day = value.slice(0, 10);
+  if (day === this.dateKey()) return { key: 'DayDetailComponent.Time', time };
+  return { key: day < this.dateKey() ? 'DayDetailComponent.PreviousDayTime' : 'DayDetailComponent.NextDayTime', time };
 }
 ```
 
 **Purpose**
-Returns the time range of an activity on the day shown (e.g. "00:00 – 09:00"),
-already limited to the hours of the day.
+It prepares a time of an activity to show in its card: it returns the time
+(e.g. `09:30`) and the translation key to use, which tells whether the time falls
+on the day shown, on the previous one or on the next one.
 
 **When it is called**
-From the template, next to the title of each activity in the list.
+From the template, in the header of each card of the activity list:
+```html
+@let start = timeLabel(activity.start);
+@let end = timeLabel(activity.end);
+<span>{{ start.key | translate: start }} – {{ end.key | translate: end }}</span>
+```
+`@let` creates a local variable in the template, so the method is called
+only once per time. `translate: start` passes the object as the parameters
+of the translation: `time` fills the placeholder `{{time}}`, `key` is ignored.
 
 **How it works**
-1. Start and end are those of the portion, already cut at the boundaries of the day (4.5).
-2. If the end falls on the next day, that is exactly at midnight, "24:00" is written.
+1. `value` has the format `YYYY-MM-DDTHH:mm`, for example `2026-11-09T09:30`.
+2. `time = value.slice(11, 16)` takes the time (`09:30`).
+3. `day = value.slice(0, 10)` takes the date part (`2026-11-09`)
+   and compares it with `dateKey()` (4.1), the day shown.
+4. If it is the same day, it returns the key `DayDetailComponent.Time`
+   (text: the time only, e.g. `09:30`).
+5. If it is an earlier day it returns `DayDetailComponent.PreviousDayTime`
+   (e.g. `22:34 [ Previous day ]`), otherwise `DayDetailComponent.NextDayTime`
+   (e.g. `07:00 [ Next day ]`). Dates in the `YYYY-MM-DD` format are
+   compared as texts: the alphabetical order matches the calendar order.
 
 **Notes**
-- For a sleep 22:34 → 09:00 it shows "22:34 – 24:00" on the day it starts and
-  "00:00 – 09:00" on the day it ends.
-- The day boundaries are decided only by `dayEventPortions`: list and timeline
-  cannot give different times.
+- The time is the whole time of the activity, not the one of the portion: for a sleep
+  22:34 → 09:00 the card shows "22:34 – 09:00 [ Next day ]" on the day it
+  starts and "22:34 [ Previous day ] – 09:00" on the day it ends (see 4.4).
+  The duration and the summary, instead, count only the hours of the day shown (4.5, 4.9).
+- Midnight appears as `00:00 [ Next day ]`, consistent with how it is
+  entered in the window (end `00:00`).
+- The time is in the card header, which describes "Edit" and "Delete"
+  (`aria-describedby`): the screen reader also announces the day the activity continues on.
+- The text is only in the translation files: the method picks the key, the
+  `translate` pipe writes the text and updates it by itself when the language changes.
+- The `Time` key contains only `{{time}}`: it lets the template treat
+  the three cases the same way, without an `@if`.
+- The translations stay generic ("previous day", not "yesterday"): the reference
+  is the day shown, which is not necessarily today.
+- It is the same method as the activity window (5.5), which used it in its internal
+  list; there it will disappear together with the list.
 
 ### 4.9 — activityMinutes(portion)
 
