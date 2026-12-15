@@ -101,9 +101,12 @@ export class DayDetailComponent {
   }
 
   // 4.8
-  activityTime(portion: EventPortion): string {
-    const endLabel = portion.end.isSame(portion.start, 'day') ? portion.end.format('HH:mm') : '24:00';
-    return `${portion.start.format('HH:mm')} – ${endLabel}`;
+  timeLabel(value: string): { key: string; time: string }
+  {
+    const time = value.slice(11, 16);
+    const day = value.slice(0, 10);
+    if (day === this.dateKey()) return { key: 'DayDetailComponent.Time', time };
+    return { key: day < this.dateKey() ? 'DayDetailComponent.PreviousDayTime' : 'DayDetailComponent.NextDayTime', time };
   }
 
   // 4.9

@@ -40,7 +40,9 @@
             <li class="activity" [style.--event-color]="eventColors[activity.type]">
               <div class="activity-header" [id]="'activity-' + activity.id">
                 <h3>{{ activityTitle(activity) || ('EventTypes.' + activity.type | translate) }}</h3>
-                <span>{{ activityTime(portion) }}</span>
+                @let start = timeLabel(activity.start);
+                @let end = timeLabel(activity.end);
+                <span>{{ start.key | translate: start }} – {{ end.key | translate: end }}</span>
               </div>
               <p class="activity-category">{{ 'EventTypes.' + activity.type | translate }} · {{ 'DayDetailComponent.Duration' | translate: { minutes: activityMinutes(portion) } }}</p>
               @if (activityDescription(activity)) {
