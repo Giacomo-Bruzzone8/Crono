@@ -160,7 +160,7 @@ Returns the day of a date, if it exists.
 **When it is called**
 By the home page, for today's activities; by the day page, for the other information
 (`extra`, 4.4) and before deleting an activity or an entry (4.11); by the activity and
-extra windows, before saving (`save()`, 5.9 and 7.6).
+extra windows, before saving (`save()`, 5.7 and 7.6).
 
 **How it works**
 It looks for the date among the keys of `daysState` (6.3); if it is not there, `?? null`
@@ -188,7 +188,7 @@ Saves a day, replacing the one with the same date or adding it if it was not the
 It is the only place where the days change.
 
 **When it is called**
-By the activity and extra windows, in `save()` (5.9 and 7.6), to add or
+By the activity and extra windows, in `save()` (5.7 and 7.6), to add or
 edit; by the day page, in `confirmActivityDelete()` and `confirmExtraDelete()`
 (4.11), to delete.
 

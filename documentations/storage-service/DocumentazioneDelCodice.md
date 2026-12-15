@@ -158,7 +158,7 @@ Restituisce la giornata di una data, se esiste.
 **Quando viene chiamato**
 Dalla home, per le attività di oggi; dalla pagina del giorno, per le altre informazioni
 (`extra`, 4.4) e prima di eliminare un'attività o una voce (4.11); dalle finestre delle
-attività e degli extra, prima di salvare (`save()`, 5.9 e 7.6).
+attività e degli extra, prima di salvare (`save()`, 5.7 e 7.6).
 
 **Come funziona**
 Cerca la data tra le chiavi di `daysState` (6.3); se non c'è, `?? null` restituisce
@@ -186,7 +186,7 @@ Salva una giornata, sostituendo quella con la stessa data o aggiungendola se non
 È l'unico punto in cui le giornate cambiano.
 
 **Quando viene chiamato**
-Dalle finestre delle attività e degli extra, in `save()` (5.9 e 7.6), per aggiungere o
+Dalle finestre delle attività e degli extra, in `save()` (5.7 e 7.6), per aggiungere o
 modificare; dalla pagina del giorno, in `confirmActivityDelete()` e `confirmExtraDelete()`
 (4.11), per eliminare.
 

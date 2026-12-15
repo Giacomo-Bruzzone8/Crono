@@ -174,7 +174,7 @@ Da Angular, una sola volta ciascuno: `ngOnInit` appena gli input sono disponibil
   (titolo del form, "Annulla" al posto di "Pulisci modulo"), `save` (7.6) e `toExtra` (7.7).
 - `patchValue` copia solo le proprietà che hanno un campo con lo stesso nome
   (`type`, `note`, `amount`, `category`, `message`, `time`) e ignora le altre, come `id`.
-  Per questo non serve lo `switch` di `DayActivityEditor` (5.7): i nomi del modello
+  Per questo non serve lo `switch` di `DayActivityEditor` (5.5): i nomi del modello
   e del form coincidono.
 - Copiando `type`, scatta l'ascolto di 7.1: il template mostra i campi giusti
   e le regole di validazione si aggiornano.
@@ -236,7 +236,7 @@ Svuota il form, lasciando scelto il tipo attuale.
    il valore che aveva: chi inserisce più spese di fila non deve sceglierlo ogni volta.
 
 **Note**
-- Diverso da `DayActivityEditor` (5.8), che torna sempre al tipo predefinito
+- Diverso da `DayActivityEditor` (5.6), che torna sempre al tipo predefinito
   e imposta come inizio l'ora attuale: qui non ci sono orari.
 
 ### 7.6 — save()
@@ -309,7 +309,7 @@ o premendo Invio in un campo.
   Il test "adds an entry without touching the timed activities" sorveglia proprio questo punto.
 - Le voci si riconoscono dall'`id`, non dall'oggetto: `saveDay` salva una copia della
   giornata, quindi dopo un salvataggio gli oggetti cambiano, mentre l'`id` resta lo stesso.
-- Rispetto a `DayActivityEditor` (5.9) non ci sono controlli su orari e sovrapposizioni,
+- Rispetto a `DayActivityEditor` (5.7) non ci sono controlli su orari e sovrapposizioni,
   e le voci restano nell'ordine di inserimento.
 
 ### 7.7 — toExtra()
@@ -349,7 +349,7 @@ Solo dall'interno del componente (`private`): da `save` (7.6).
 - `value.amount ?? 0` serve solo a TypeScript, che vede l'importo come possibile `null`:
   il validatore di 7.8 garantisce già che sia presente e maggiore di zero.
 - I campi degli altri tipi rimasti nel form non finiscono nella voce salvata.
-- Stesso schema di `DayActivityEditor` (5.15).
+- Stesso schema di `DayActivityEditor` (5.10).
 
 ### 7.8 — updateRequiredFields(type)
 
@@ -413,4 +413,4 @@ della finestra e a ogni cambio del tipo di voce.
 - La nota è obbligatoria per `Memo` e facoltativa per `Reminder`: è lo stesso campo,
   e il template la annuncia come obbligatoria solo per `Memo`.
 - Il test "does not save an expense without a positive amount" sorveglia la regola dell'importo.
-- Stesso schema di `DayActivityEditor` (5.13), con in più la regola dell'importo.
+- Stesso schema di `DayActivityEditor` (5.8), con in più la regola dell'importo.

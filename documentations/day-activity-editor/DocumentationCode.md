@@ -172,8 +172,8 @@ By Angular, only once each: `ngOnInit` as soon as the inputs are available,
 `ngAfterViewInit` as soon as the window template has been rendered.
 
 **How it works**
-1. `resetForm()` (5.8) prepares the form for a new activity, with the current time as the start.
-2. If the `item` input contains an activity, `edit(item)` (5.7) loads it into the form
+1. `resetForm()` (5.6) prepares the form for a new activity, with the current time as the start.
+2. If the `item` input contains an activity, `edit(item)` (5.5) loads it into the form
    and the window starts in "Edit activity" mode; if it is `null`, it stays in
    "Add activity" mode.
 3. `@ViewChild('closeButton')` looks in the template for the element marked with
@@ -213,7 +213,7 @@ By the user, in four ways:
 - click on the "Cancel" button under the form, present only while editing
   (template, `(click)="close()"`, text `DayActivityEditor.Cancel`).
 
-From the code: by `save()` (5.9), after saving an edit.
+From the code: by `save()` (5.7), after saving an edit.
 
 **How it works**
 1. `@HostListener('document:keydown.escape')` listens for the Esc key on the whole page
@@ -227,7 +227,7 @@ From the code: by `save()` (5.9), after saving an edit.
 - A click inside the window does not close it, because the `<section>` stops the click
   with `$event.stopPropagation()` before it reaches the background.
 
-### 5.7 — edit(event)
+### 5.5 — edit(event)
 
 ```ts
 edit(event: TimelineEvent): void
@@ -268,7 +268,7 @@ When the window opens, from `ngOnInit` (5.3), if the page passed an activity to 
 **How it works**
 1. The first `patchValue` loads the fields common to all types: type, start, end and note.
    For start and end it loads only the time (`slice(11, 16)`, e.g. `23:00`), because the
-   form fields are of type `time`; the date is rebuilt on save (see 5.16).
+   form fields are of type `time`; the date is rebuilt on save (see 5.11).
    If the note is missing (`?? ''`), the field stays empty.
 2. The `switch` loads the fields specific to the type (e.g. book and author for `Reading`).
    `Work` has no specific fields.
@@ -279,10 +279,10 @@ When the window opens, from `ngOnInit` (5.3), if the page passed an activity to 
 - `patchValue` updates only the given fields and leaves the others as they are:
   this is why it can be called twice, first for the common fields and then for those of the type.
 - `edit` only fills the form: whether the window is in "Edit" mode is decided by the
-  `item` input, read by the template and by `save` (5.9). The form has already been cleared by
+  `item` input, read by the template and by `save` (5.7). The form has already been cleared by
   `resetForm()` in `ngOnInit` (5.3), just before.
 
-### 5.8 — resetForm()
+### 5.6 — resetForm()
 
 ```ts
 resetForm(): void
@@ -319,7 +319,7 @@ From several points of the component:
 - The reset triggers the listeners of 5.1: the type `Work` updates the required
   fields through `updateRequiredFields`.
 
-### 5.9 — save()
+### 5.7 — save()
 
 ```ts
 save(): void
@@ -395,11 +395,11 @@ the error and stops, without saving anything.
    marks all the fields as "touched" and `invalidFields` shows the
    "required fields" message.
 2. **Times**
-   `getRawValue()` reads the form values. `isValidInterval` (see 5.14) checks
+   `getRawValue()` reads the form values. `isValidInterval` (see 5.9) checks
    that start and end are different; if not, `invalidInterval` shows the
    invalid interval message.
 3. **Overlaps**
-   `toEvent` (see 5.15) builds the activity straight away, with start and end including
+   `toEvent` (see 5.10) builds the activity straight away, with start and end including
    the date. `day` is the day in which the activity is (or will be) saved, that is `startDay()`:
    the window's day for a new activity, its start day for one
    being edited. `current` is that saved day; `timeline` is a **copy** of its activities.
@@ -423,7 +423,7 @@ the error and stops, without saving anything.
    If it was an edit, `close()` (see 5.4) closes the window and `return` exits straight away:
    clearing the form or showing a notice would be pointless, because the window disappears.
 7. **Restart and notice after an addition**
-   `resetForm()` (see 5.8) prepares the form for a new activity.
+   `resetForm()` (see 5.6) prepares the form for a new activity.
    Right after, `savedMessage` receives the key of the message `DayActivityEditor.Added`.
    `setTimeout` sets it back to `null` after the time given in the code,
    so the notice disappears by itself.
@@ -460,7 +460,7 @@ the error and stops, without saving anything.
 - After an edit there is no notice: the window closes and the day page
   moves the focus back to the button that opened it, where the updated activity is visible.
 
-### 5.13 — updateRequiredFields(type)
+### 5.8 — updateRequiredFields(type)
 
 ```ts
 private updateRequiredFields(type: TimelineEvent['type']): void
@@ -504,7 +504,7 @@ type in the form changes (drop-down, `resetForm` or `edit`).
   In the HTML the required fields only have `aria-required="true"`, which must
   match these validators.
 
-### 5.14 — isValidInterval(start, end)
+### 5.9 — isValidInterval(start, end)
 
 ```ts
 private isValidInterval(start: string, end: string): boolean
@@ -517,7 +517,7 @@ private isValidInterval(start: string, end: string): boolean
 Checks that the entered interval is valid: start and end must be different.
 
 **When it is called**
-Only from inside the component (`private`): from `save()` (5.9, point 2),
+Only from inside the component (`private`): from `save()` (5.7, point 2),
 after the required fields check.
 
 **How it works**
@@ -527,10 +527,10 @@ Returns `true` if `start` and `end` are different.
 - The other checks are already done elsewhere: the `HH:mm` format is guaranteed
   by the `type="time"` fields, an empty field is blocked by `Validators.required`.
 - Any pair of different times is valid: if the end comes before
-  the start, the activity ends the next day (see 5.16).
+  the start, the activity ends the next day (see 5.11).
 - The method stays separate for readability and to host any future rules.
 
-### 5.15 — toEvent(value)
+### 5.10 — toEvent(value)
 
 ```ts
 private toEvent(value: ActivityFormValue): TimelineEvent
@@ -556,7 +556,7 @@ Turns the form values into the activity object expected by the
 `TimelineEvent` model, with only the fields of the chosen type.
 
 **When it is called**
-Only from inside the component (`private`): from `save()` (5.9, point 3),
+Only from inside the component (`private`): from `save()` (5.7, point 3),
 before the overlap check.
 
 **How it works**
@@ -567,7 +567,7 @@ before the overlap check.
    activity `item()` is `null`, `?.` returns `undefined` and `??` falls
    back to `crypto.randomUUID()`, which creates a random, unique code.
 3. `interval` gathers the common data: the `id`, start and end including the date,
-   calculated by `toDateTimes` (see 5.16), and, if not empty, the note.
+   calculated by `toDateTimes` (see 5.11), and, if not empty, the note.
 4. The `switch` chooses the type and builds the final object:
    - `...interval` copies the common data;
    - `type` indicates the activity type;
@@ -579,15 +579,15 @@ before the overlap check.
   only if it has a value: if it is empty, the field does not appear in the object at all
   (instead of appearing as an empty string).
 - The required fields (e.g. `subject`, `book`) are always present: the form
-  has already guaranteed that they are not empty (5.13).
+  has already guaranteed that they are not empty (5.8).
 - The `default` should never be reached: it is a safety net in case
   an unexpected type arrives.
 - The object created is always new, but when editing it carries the same `id`
-  as the original: `save()` (5.9) puts it in place of the previous version.
+  as the original: `save()` (5.7) puts it in place of the previous version.
   The `id` will be used by the browser storage and, in the future, by the database
   to know which activity to edit or delete.
 
-### 5.16 — toDateTimes(start, end)
+### 5.11 — toDateTimes(start, end)
 
 ```ts
 private toDateTimes(start: string, end: string): { start: string; end: string }
@@ -603,13 +603,13 @@ Turns the two times of the form (e.g. `23:00` and `07:00`) into full dates.
 It is the only place where it is decided whether an activity ends the next day.
 
 **When it is called**
-Only from inside the component (`private`): from `toEvent()` (5.15).
+Only from inside the component (`private`): from `toEvent()` (5.10).
 
 **How it works**
 1. `day` is the start day, `startDay()`: the window's day for
    a new activity, the original start day for one being edited.
 2. If the end is after the start (`end > start`), the end is on the same day;
-   otherwise it is on the next day, calculated with `shiftDay(day, 1)` (see 5.17).
+   otherwise it is on the next day, calculated with `shiftDay(day, 1)` (see 5.12).
 3. It returns the full start and end, e.g.
    `{ start: '2026-11-15T23:00', end: '2026-11-16T07:00' }`.
 
@@ -620,13 +620,13 @@ Only from inside the component (`private`): from `toEvent()` (5.15).
   day an activity started the day before, the form times are read
   relative to the start day (e.g. from the 19th: `22:34` and `09:00` become
   `2026-11-18T22:34` → `2026-11-19T09:00`).
-- Maximum duration: less than 24 hours. Equal start and end are rejected by 5.14.
+- Maximum duration: less than 24 hours. Equal start and end are rejected by 5.9.
 - The `type="time"` fields accept hours from 00 to 23: 24:00 cannot be entered.
   For this reason the window header shows, under the date, the message
   `DayActivityEditor.MidnightHint`: to start an activity at 24:00, open
   the next day and enter it with a start time of 00:00.
 
-### 5.17 — shiftDay(day, days)
+### 5.12 — shiftDay(day, days)
 
 ```ts
 private shiftDay(day: string, days: number): string
@@ -640,8 +640,8 @@ Returns the date shifted by a given number of days,
 e.g. `shiftDay('2026-11-19', -1)` → `'2026-11-18'`.
 
 **When it is called**
-Only from inside the component (`private`): from `save()` (5.9, neighbouring days
-for the overlaps) and from `toDateTimes()` (5.16, next day).
+Only from inside the component (`private`): from `save()` (5.7, neighbouring days
+for the overlaps) and from `toDateTimes()` (5.11, next day).
 
 **How it works**
 1. `dayjs(day)` reads the date in the `YYYY-MM-DD` format.

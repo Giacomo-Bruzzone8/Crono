@@ -117,7 +117,7 @@ export class DayActivityEditor {
     this.closed.emit();
   }
 
-  // 5.7
+  // 5.5
   edit(event: TimelineEvent): void
   {
     this.form.patchValue({
@@ -144,7 +144,7 @@ export class DayActivityEditor {
     }
   }
 
-  // 5.8
+  // 5.6
   resetForm(): void
   {
     this.invalidFields.set(false);
@@ -152,7 +152,7 @@ export class DayActivityEditor {
     this.form.reset({ start: dayjs().format('HH:mm') });
   }
 
-  // 5.9
+  // 5.7
   save(): void
   {
     if (this.form.invalid) {
@@ -208,7 +208,7 @@ export class DayActivityEditor {
     setTimeout(() => this.savedMessage.set(null), 2500);
   }
 
-  // 5.13
+  // 5.8
   private updateRequiredFields(type: TimelineEvent['type']): void
   {
     const required = REQUIRED_BY_TYPE[type];
@@ -221,13 +221,13 @@ export class DayActivityEditor {
     }
   }
 
-  // 5.14
+  // 5.9
   private isValidInterval(start: string, end: string): boolean
   {
     return start !== end;
   }
 
-  // 5.15
+  // 5.10
   private toEvent(value: ActivityFormValue): TimelineEvent
   {
     const note = value.note.trim();
@@ -245,7 +245,7 @@ export class DayActivityEditor {
     }
   }
 
-  // 5.16
+  // 5.11
   private toDateTimes(start: string, end: string): { start: string; end: string }
   {
     const day = this.startDay();
@@ -253,7 +253,7 @@ export class DayActivityEditor {
     return { start: `${day}T${start}`, end: `${endDay}T${end}` };
   }
 
-  // 5.17
+  // 5.12
   private shiftDay(day: string, days: number): string
   {
     return formatDate(dayjs(day).add(days, 'day').toDate());

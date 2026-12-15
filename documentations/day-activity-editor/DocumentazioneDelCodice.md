@@ -172,8 +172,8 @@ Da Angular, una sola volta ciascuno: `ngOnInit` appena gli input sono disponibil
 `ngAfterViewInit` appena il template della finestra è stato disegnato.
 
 **Come funziona**
-1. `resetForm()` (5.8) prepara il form per una nuova attività, con l'ora attuale come inizio.
-2. Se l'input `item` contiene un'attività, `edit(item)` (5.7) la carica nel form
+1. `resetForm()` (5.6) prepara il form per una nuova attività, con l'ora attuale come inizio.
+2. Se l'input `item` contiene un'attività, `edit(item)` (5.5) la carica nel form
    e la finestra parte in modalità "Modifica attività"; se è `null`, resta in
    modalità "Aggiungi attività".
 3. `@ViewChild('closeButton')` cerca nel template l'elemento segnato con
@@ -213,7 +213,7 @@ Dall'utente, in quattro modi:
 - clic sul pulsante "Annulla" sotto il form, presente solo durante una modifica
   (template, `(click)="close()"`, testo `DayActivityEditor.Cancel`).
 
-Dal codice: da `save()` (5.9), dopo aver salvato una modifica.
+Dal codice: da `save()` (5.7), dopo aver salvato una modifica.
 
 **Come funziona**
 1. `@HostListener('document:keydown.escape')` ascolta il tasto Esc su tutta la pagina
@@ -227,7 +227,7 @@ Dal codice: da `save()` (5.9), dopo aver salvato una modifica.
 - Un clic dentro la finestra non la chiude, perché la `<section>` blocca il clic
   con `$event.stopPropagation()` prima che arrivi allo sfondo.
 
-### 5.7 — edit(event)
+### 5.5 — edit(event)
 
 ```ts
 edit(event: TimelineEvent): void
@@ -268,7 +268,7 @@ All'apertura, da `ngOnInit` (5.3), se la pagina ha passato un'attività da modif
 **Come funziona**
 1. Il primo `patchValue` carica i campi comuni a tutti i tipi: tipo, inizio, fine e nota.
    Di inizio e fine carica solo l'ora (`slice(11, 16)`, es. `23:00`), perché i campi
-   del form sono di tipo `time`; la data viene ricostruita al salvataggio (vedi 5.16).
+   del form sono di tipo `time`; la data viene ricostruita al salvataggio (vedi 5.11).
    Se la nota manca (`?? ''`), il campo resta vuoto.
 2. Lo `switch` carica i campi specifici del tipo (es. libro e autore per `Reading`).
    `Work` non ha campi specifici.
@@ -279,10 +279,10 @@ All'apertura, da `ngOnInit` (5.3), se la pagina ha passato un'attività da modif
 - `patchValue` aggiorna solo i campi indicati e lascia gli altri come sono:
   per questo può essere chiamato due volte, prima per i campi comuni e poi per quelli del tipo.
 - `edit` riempie solo il form: che la finestra sia in modalità "Modifica" lo decide l'input
-  `item`, letto dal template e da `save` (5.9). Il form è già stato ripulito da `resetForm()`
+  `item`, letto dal template e da `save` (5.7). Il form è già stato ripulito da `resetForm()`
   in `ngOnInit` (5.3), subito prima.
 
-### 5.8 — resetForm()
+### 5.6 — resetForm()
 
 ```ts
 resetForm(): void
@@ -319,7 +319,7 @@ Da diversi punti del componente:
 - Il reset fa scattare gli ascolti del 5.1: il tipo `Work` aggiorna i campi
   obbligatori tramite `updateRequiredFields`.
 
-### 5.9 — save()
+### 5.7 — save()
 
 ```ts
 save(): void
@@ -395,11 +395,11 @@ l'errore e si ferma, senza salvare nulla.
    segna tutti i campi come "toccati" e `invalidFields` mostra il messaggio
    "campi obbligatori".
 2. **Orari**
-   `getRawValue()` legge i valori del form. `isValidInterval` (vedi 5.14) controlla
+   `getRawValue()` legge i valori del form. `isValidInterval` (vedi 5.9) controlla
    che inizio e fine siano diversi; se no, `invalidInterval` mostra il messaggio
    di intervallo non valido.
 3. **Sovrapposizioni**
-   `toEvent` (vedi 5.15) costruisce subito l'attività, con inizio e fine completi
+   `toEvent` (vedi 5.10) costruisce subito l'attività, con inizio e fine completi
    di data. `day` è il giorno in cui l'attività è (o sarà) salvata, cioè `startDay()`:
    il giorno della finestra per un'attività nuova, il suo giorno di inizio per una
    in modifica. `current` è quel giorno salvato; `timeline` è una **copia** delle sue attività.
@@ -423,7 +423,7 @@ l'errore e si ferma, senza salvare nulla.
    Se era una modifica, `close()` (vedi 5.4) chiude la finestra e `return` esce subito:
    azzerare il form o mostrare un avviso non servirebbe, perché la finestra sparisce.
 7. **Ripartenza e avviso dopo un'aggiunta**
-   `resetForm()` (vedi 5.8) prepara il form per una nuova attività.
+   `resetForm()` (vedi 5.6) prepara il form per una nuova attività.
    Subito dopo, `savedMessage` riceve la chiave del messaggio `DayActivityEditor.Added`.
    `setTimeout` lo riporta a `null` dopo il tempo indicato nel codice,
    così l'avviso sparisce da solo.
@@ -460,7 +460,7 @@ l'errore e si ferma, senza salvare nulla.
 - Dopo una modifica non c'è un avviso: la finestra si chiude e la pagina del giorno
   riporta il focus sul pulsante che l'aveva aperta, dove si vede l'attività aggiornata.
 
-### 5.13 — updateRequiredFields(type)
+### 5.8 — updateRequiredFields(type)
 
 ```ts
 private updateRequiredFields(type: TimelineEvent['type']): void
@@ -504,7 +504,7 @@ il tipo nel form (tendina, `resetForm` o `edit`).
   Nell'HTML i campi obbligatori hanno solo `aria-required="true"`, che deve
   corrispondere a questi validatori.
 
-### 5.14 — isValidInterval(start, end)
+### 5.9 — isValidInterval(start, end)
 
 ```ts
 private isValidInterval(start: string, end: string): boolean
@@ -517,7 +517,7 @@ private isValidInterval(start: string, end: string): boolean
 Controlla che l'intervallo inserito sia valido: inizio e fine devono essere diversi.
 
 **Quando viene chiamato**
-Solo dall'interno del componente (`private`): da `save()` (5.9, punto 2),
+Solo dall'interno del componente (`private`): da `save()` (5.7, punto 2),
 dopo il controllo dei campi obbligatori.
 
 **Come funziona**
@@ -527,10 +527,10 @@ Restituisce `true` se `start` ed `end` sono diversi.
 - Gli altri controlli li fanno già altri: il formato `HH:mm` è garantito
   dai campi `type="time"`, un campo vuoto è bloccato da `Validators.required`.
 - Qualsiasi coppia di orari diversi è valida: se la fine viene prima
-  dell'inizio, l'attività finisce il giorno dopo (vedi 5.16).
+  dell'inizio, l'attività finisce il giorno dopo (vedi 5.11).
 - Il metodo resta separato per leggibilità e per ospitare eventuali regole future.
 
-### 5.15 — toEvent(value)
+### 5.10 — toEvent(value)
 
 ```ts
 private toEvent(value: ActivityFormValue): TimelineEvent
@@ -556,7 +556,7 @@ Trasforma i valori del form nell'oggetto attività previsto dal modello
 `TimelineEvent`, con solo i campi del tipo scelto.
 
 **Quando viene chiamato**
-Solo dall'interno del componente (`private`): da `save()` (5.9, punto 3),
+Solo dall'interno del componente (`private`): da `save()` (5.7, punto 3),
 prima del controllo delle sovrapposizioni.
 
 **Come funziona**
@@ -567,7 +567,7 @@ prima del controllo delle sovrapposizioni.
    un'attività nuova `item()` è `null`, il `?.` restituisce `undefined`
    e il `??` passa a `crypto.randomUUID()`, che crea un codice casuale e unico.
 3. `interval` raccoglie i dati comuni: l'`id`, inizio e fine completi di data,
-   calcolati da `toDateTimes` (vedi 5.16), e, se non vuota, la nota.
+   calcolati da `toDateTimes` (vedi 5.11), e, se non vuota, la nota.
 4. Lo `switch` sceglie il tipo e costruisce l'oggetto finale:
    - `...interval` copia i dati comuni;
    - `type` indica il tipo di attività;
@@ -579,15 +579,15 @@ prima del controllo delle sovrapposizioni.
   solo se ha un valore: se è vuoto, il campo non compare affatto nell'oggetto
   (invece di comparire come stringa vuota).
 - I campi obbligatori (es. `subject`, `book`) sono sempre presenti: il form
-  ha già garantito che non siano vuoti (5.13).
+  ha già garantito che non siano vuoti (5.8).
 - Il `default` non dovrebbe mai scattare: è una rete di sicurezza nel caso
   arrivi un tipo non previsto.
 - L'oggetto creato è sempre nuovo, ma in modifica porta lo stesso `id`
-  dell'originale: `save()` (5.9) lo mette al posto della versione precedente.
+  dell'originale: `save()` (5.7) lo mette al posto della versione precedente.
   L'`id` servirà al salvataggio nel browser e, in futuro, al database per sapere
   quale attività modificare o eliminare.
 
-### 5.16 — toDateTimes(start, end)
+### 5.11 — toDateTimes(start, end)
 
 ```ts
 private toDateTimes(start: string, end: string): { start: string; end: string }
@@ -603,13 +603,13 @@ Trasforma i due orari del form (es. `23:00` e `07:00`) in date complete.
 È l'unico punto in cui si decide se un'attività finisce il giorno dopo.
 
 **Quando viene chiamato**
-Solo dall'interno del componente (`private`): da `toEvent()` (5.15).
+Solo dall'interno del componente (`private`): da `toEvent()` (5.10).
 
 **Come funziona**
 1. `day` è il giorno di inizio, `startDay()`: il giorno della finestra per
    un'attività nuova, il giorno di inizio originale per una in modifica.
 2. Se la fine è dopo l'inizio (`end > start`), la fine è nello stesso giorno;
-   altrimenti è nel giorno dopo, calcolato con `shiftDay(day, 1)` (vedi 5.17).
+   altrimenti è nel giorno dopo, calcolato con `shiftDay(day, 1)` (vedi 5.12).
 3. Restituisce inizio e fine completi, es.
    `{ start: '2026-11-15T23:00', end: '2026-11-16T07:00' }`.
 
@@ -620,13 +620,13 @@ Solo dall'interno del componente (`private`): da `toEvent()` (5.15).
   di fine un'attività iniziata il giorno prima, gli orari del form si leggono
   rispetto al giorno di inizio (es. dal 19: `22:34` e `09:00` diventano
   `2026-11-18T22:34` → `2026-11-19T09:00`).
-- Durata massima: meno di 24 ore. Inizio e fine uguali sono rifiutati da 5.14.
+- Durata massima: meno di 24 ore. Inizio e fine uguali sono rifiutati da 5.9.
 - I campi `type="time"` accettano ore da 00 a 23: non si può scrivere 24:00.
   Per questo l'intestazione della finestra mostra, sotto la data, il messaggio
   `DayActivityEditor.MidnightHint`: per iniziare un'attività alle 24:00 si apre
   il giorno successivo e la si inserisce con inizio alle 00:00.
 
-### 5.17 — shiftDay(day, days)
+### 5.12 — shiftDay(day, days)
 
 ```ts
 private shiftDay(day: string, days: number): string
@@ -640,8 +640,8 @@ Restituisce la data spostata di un certo numero di giorni,
 es. `shiftDay('2026-11-19', -1)` → `'2026-11-18'`.
 
 **Quando viene chiamato**
-Solo dall'interno del componente (`private`): da `save()` (5.9, giorni vicini
-per le sovrapposizioni) e da `toDateTimes()` (5.16, giorno successivo).
+Solo dall'interno del componente (`private`): da `save()` (5.7, giorni vicini
+per le sovrapposizioni) e da `toDateTimes()` (5.11, giorno successivo).
 
 **Come funziona**
 1. `dayjs(day)` legge la data nel formato `YYYY-MM-DD`.

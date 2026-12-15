@@ -174,7 +174,7 @@ By Angular, only once each: `ngOnInit` as soon as the inputs are available,
   (form title, "Cancel" instead of "Clear form"), by `save` (7.6) and by `toExtra` (7.7).
 - `patchValue` copies only the properties that have a field with the same name
   (`type`, `note`, `amount`, `category`, `message`, `time`) and ignores the others, such as `id`.
-  This is why the `switch` of `DayActivityEditor` (5.7) is not needed: the names of the model
+  This is why the `switch` of `DayActivityEditor` (5.5) is not needed: the names of the model
   and of the form are the same.
 - Copying `type` triggers the listener of 7.1: the template shows the right fields
   and the validation rules are updated.
@@ -236,7 +236,7 @@ Empties the form, keeping the current type selected.
    the value it had: whoever enters several expenses in a row does not have to choose it every time.
 
 **Notes**
-- Different from `DayActivityEditor` (5.8), which always goes back to the default type
+- Different from `DayActivityEditor` (5.6), which always goes back to the default type
   and sets the current time as start: here there are no times.
 
 ### 7.6 — save()
@@ -309,7 +309,7 @@ or by pressing Enter in a field.
   The test "adds an entry without touching the timed activities" watches exactly this point.
 - Entries are recognised by their `id`, not by the object: `saveDay` saves a copy of the
   day, so after a save the objects change, while the `id` stays the same.
-- Compared with `DayActivityEditor` (5.9) there are no checks on times and overlaps,
+- Compared with `DayActivityEditor` (5.7) there are no checks on times and overlaps,
   and the entries stay in the order they were added.
 
 ### 7.7 — toExtra()
@@ -349,7 +349,7 @@ Only from inside the component (`private`): from `save` (7.6).
 - `value.amount ?? 0` is only for TypeScript, which sees the amount as possibly `null`:
   the validator of 7.8 already guarantees that it is present and greater than zero.
 - The fields of the other types left in the form do not end up in the saved entry.
-- Same pattern as `DayActivityEditor` (5.15).
+- Same pattern as `DayActivityEditor` (5.10).
 
 ### 7.8 — updateRequiredFields(type)
 
@@ -413,4 +413,4 @@ opens and on every change of the entry type.
 - The note is required for `Memo` and optional for `Reminder`: it is the same field,
   and the template announces it as required only for `Memo`.
 - The test "does not save an expense without a positive amount" watches the amount rule.
-- Same pattern as `DayActivityEditor` (5.13), with the amount rule in addition.
+- Same pattern as `DayActivityEditor` (5.8), with the amount rule in addition.
