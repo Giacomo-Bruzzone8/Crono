@@ -462,8 +462,8 @@ From the template, with the buttons of a card of the "Expenses, notes and other 
 - `afterNextRender` waits for Angular to redraw the card before moving the focus:
   until then the button to reach does not exist yet. Outside the `constructor`
   it needs the `Injector`, which the class obtains with `inject(Injector)`.
-- The panel title has `tabindex="-1"`: it can receive the focus from the code,
-  but not from the Tab key, so normal navigation does not change.
+- The titles of the two panels (`#extra-title`, `#activities-title`) have `tabindex="-1"`:
+  they can receive the focus from the code, but not from the Tab key, so normal navigation does not change.
 - `saveDay` replaces the whole day (block 6.6 of `StorageService`): `...current`
   copies the `timeline` too, so the timed activities are not lost.
   The test "deletes an extra entry from its card and keeps the timed activities" watches this.

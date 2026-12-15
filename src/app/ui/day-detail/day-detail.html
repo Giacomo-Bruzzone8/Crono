@@ -31,7 +31,7 @@
     </section>
 
     <section class="activities-panel">
-      <h2>{{ 'DayDetailComponent.Activities' | translate }}</h2>
+      <h2 id="activities-title" tabindex="-1">{{ 'DayDetailComponent.Activities' | translate }}</h2>
       @if (activityPortions().length) {
         <p class="summary">{{ 'DayDetailComponent.Summary' | translate: { count: activityPortions().length, minutes: totalMinutes() } }}</p>
         <ul class="activity-list">

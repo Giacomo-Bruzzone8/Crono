@@ -462,8 +462,8 @@ Dal template, con i pulsanti di una card del pannello "Spese, note e altre info"
 - `afterNextRender` aspetta che Angular abbia ridisegnato la card prima di spostare il focus:
   prima di allora il pulsante da raggiungere non esiste ancora. Fuori dal `constructor`
   ha bisogno dell'`Injector`, che la classe ottiene con `inject(Injector)`.
-- Il titolo del pannello ha `tabindex="-1"`: può ricevere il focus dal codice,
-  ma non dal tasto Tab, quindi la navigazione normale non cambia.
+- I titoli dei due pannelli (`#extra-title`, `#activities-title`) hanno `tabindex="-1"`:
+  possono ricevere il focus dal codice, ma non dal tasto Tab, quindi la navigazione normale non cambia.
 - `saveDay` sostituisce la giornata intera (blocco 6.6 di `StorageService`): `...current`
   ricopia anche la `timeline`, così le attività con orario non si perdono.
   Lo sorveglia il test "deletes an extra entry from its card and keeps the timed activities".
