@@ -13,7 +13,7 @@ limited to the hours of the day shown.
 The buttons under the date open the activity window (`DayActivityEditor`) and the window
 of expenses, notes and other information (`DayExtraEditor`); the "Edit" button of
 an activity or of an entry opens the matching window already filled in, while "Delete"
-of an entry removes it from the page itself, after a confirmation. The page updates by itself after every save or deletion,
+removes it from the page itself, after a confirmation. The page updates by itself after every save or deletion,
 because it reads the days from `StorageService` through signals.
 It is designed to be usable with the keyboard and with a screen reader.
 
@@ -401,7 +401,7 @@ only if the text is not empty.
   `activityTitle`, that is `eventTitle` from `functions/event-presentation`.
 - `Work` and `FreeTime` only have the note.
 
-### 4.11 — deleting the extra entries
+### 4.11 — deleting from the cards
 
 ```ts
 requestDelete(item: TimelineEvent | NonTimelineEvent): void {
@@ -435,24 +435,27 @@ confirmActivityDelete(event: TimelineEvent): void {
 ```
 
 **Purpose**
-They delete an entry without a time directly from its card, asking for confirmation first,
-so a wrong click deletes nothing.
+They delete an activity or an entry without a time directly from its card, asking for
+confirmation first, so a wrong click deletes nothing.
 
 **When it is called**
-From the template, with the buttons of a card of the "Expenses, notes and other info" panel:
-- `requestDelete`: "Delete" button;
+From the template, with the buttons of the cards of the activities panel and of the "Expenses, notes and other info" panel:
+- `requestDelete`: "Delete" button of an activity or of an entry;
 - `cancelDelete`: "Cancel" button of the confirmation question;
-- `confirmExtraDelete`: "Confirm" button of the confirmation question.
+- `confirmExtraDelete`: "Confirm" button in the card of an entry;
+- `confirmActivityDelete`: "Confirm" button in the card of an activity.
 
 **How it works**
-1. `itemToDelete` remembers which card shows the question "Delete this entry?":
-   the template compares it with each entry (`itemToDelete()?.id === item.id`) and,
-   for that card, shows the question with "Confirm" and "Cancel" instead of "Edit" and "Delete".
-   Being a single signal, only one card at a time is in confirmation.
-2. `requestDelete` sets the entry and moves the focus to "Cancel", the safe choice.
+1. `itemToDelete` remembers which card shows the question ("Delete this activity?" or
+   "Delete this entry?"): the template compares it with each activity and each entry
+   (`itemToDelete()?.id === activity.id` and `=== item.id`) and, for that card, shows the question
+   with "Confirm" and "Cancel" instead of "Edit" and "Delete".
+   Being a single signal for the two lists, only one card at a time, in the whole page, is in confirmation.
+2. `requestDelete` sets the activity or the entry and moves the focus to "Cancel", the safe choice.
 3. `cancelDelete` sets `itemToDelete` back to `null` and the focus back to the "Delete" button
-   of the card, found by its `id` (`delete-` followed by the `id` of the entry).
-4. `confirmExtraDelete` reads the saved day, saves it again without that entry
+   of the card, found by its `id` (`delete-` followed by the `id` of the activity or of the entry;
+   the `id`s are created with `crypto.randomUUID()`, so they do not repeat across the two lists).
+4. `confirmExtraDelete` reads the day shown, saves it again without that entry
    and moves the focus to the panel title (`#extra-title`), because the card no longer exists.
 5. `confirmActivityDelete` does the same for an activity, but reads and saves again the day it
    starts on (`event.start.slice(0, 10)`), which for an activity past midnight is the day before
@@ -465,8 +468,14 @@ From the template, with the buttons of a card of the "Expenses, notes and other 
 - The titles of the two panels (`#extra-title`, `#activities-title`) have `tabindex="-1"`:
   they can receive the focus from the code, but not from the Tab key, so normal navigation does not change.
 - `saveDay` replaces the whole day (block 6.6 of `StorageService`): `...current`
-  copies the `timeline` too, so the timed activities are not lost.
-  The test "deletes an extra entry from its card and keeps the timed activities" watches this.
-- Accessibility: "Delete" is described by the card title (`aria-describedby`), so the
-  screen reader says which entry it is about; "Cancel" is described by the confirmation question.
-- There is no need to update the list by hand: `extra` (4.4) reads the data through signals.
+  also copies the part that does not change (the `timeline` when an entry is deleted, the `extra`
+  when an activity is deleted), so nothing is lost. The tests
+  "deletes an extra entry from its card and keeps the timed activities" and
+  "deletes an activity from its card and keeps the extra entries" watch this.
+- An activity past midnight is saved only once, on the day it starts: deleted from
+  either of the two days, it disappears from both. The test
+  "deletes an activity past midnight from the card of the following day" watches this.
+- Accessibility: "Delete" is described by the card header (`aria-describedby`: the title
+  for the entries, title and time for the activities), so the screen reader says which item it
+  is about; "Cancel" is described by the confirmation question.
+- There is no need to update the lists by hand: `timeline` and `extra` (4.4) read the data through signals.

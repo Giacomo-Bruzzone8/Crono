@@ -13,7 +13,7 @@ limitate alle ore del giorno mostrato.
 I pulsanti sotto la data aprono la finestra delle attività (`DayActivityEditor`) e quella
 di spese, note e altre informazioni (`DayExtraEditor`); il pulsante "Modifica" di
 un'attività o di una voce apre la rispettiva finestra già compilata, mentre "Elimina"
-di una voce la cancella dalla pagina stessa, dopo una conferma. La pagina si aggiorna da sola dopo ogni salvataggio o eliminazione,
+la cancella dalla pagina stessa, dopo una conferma. La pagina si aggiorna da sola dopo ogni salvataggio o eliminazione,
 perché legge le giornate da `StorageService` tramite signal.
 È pensata per essere usabile da tastiera e con screen reader.
 
@@ -401,7 +401,7 @@ solo se il testo non è vuoto.
   `activityTitle`, cioè `eventTitle` di `functions/event-presentation`.
 - `Work` e `FreeTime` hanno solo la nota.
 
-### 4.11 — eliminazione delle voci extra
+### 4.11 — eliminazione dalle card
 
 ```ts
 requestDelete(item: TimelineEvent | NonTimelineEvent): void {
@@ -435,24 +435,27 @@ confirmActivityDelete(event: TimelineEvent): void {
 ```
 
 **Scopo**
-Eliminano una voce senza orario direttamente dalla sua card, chiedendo prima conferma,
-così un clic sbagliato non cancella nulla.
+Eliminano un'attività o una voce senza orario direttamente dalla sua card, chiedendo prima
+conferma, così un clic sbagliato non cancella nulla.
 
 **Quando viene chiamato**
-Dal template, con i pulsanti di una card del pannello "Spese, note e altre info":
-- `requestDelete`: pulsante "Elimina";
+Dal template, con i pulsanti delle card dei pannelli delle attività e di "Spese, note e altre info":
+- `requestDelete`: pulsante "Elimina" di un'attività o di una voce;
 - `cancelDelete`: pulsante "Annulla" della domanda di conferma;
-- `confirmExtraDelete`: pulsante "Conferma" della domanda di conferma.
+- `confirmExtraDelete`: pulsante "Conferma" nella card di una voce;
+- `confirmActivityDelete`: pulsante "Conferma" nella card di un'attività.
 
 **Come funziona**
-1. `itemToDelete` ricorda quale card mostra la domanda "Eliminare questa voce?":
-   il template la confronta con ogni voce (`itemToDelete()?.id === item.id`) e,
-   per quella card, mostra la domanda con "Conferma" e "Annulla" al posto di "Modifica" ed "Elimina".
-   Essendo un solo signal, una sola card per volta è in conferma.
-2. `requestDelete` imposta la voce e porta il focus su "Annulla", la scelta sicura.
+1. `itemToDelete` ricorda quale card mostra la domanda ("Eliminare questa attività?" o
+   "Eliminare questa voce?"): il template la confronta con ogni attività e ogni voce
+   (`itemToDelete()?.id === activity.id` e `=== item.id`) e, per quella card, mostra la domanda
+   con "Conferma" e "Annulla" al posto di "Modifica" ed "Elimina".
+   Essendo un solo signal per i due elenchi, una sola card per volta, in tutta la pagina, è in conferma.
+2. `requestDelete` imposta l'attività o la voce e porta il focus su "Annulla", la scelta sicura.
 3. `cancelDelete` riporta `itemToDelete` a `null` e il focus sul pulsante "Elimina"
-   della card, ritrovato con il suo `id` (`delete-` seguito dall'`id` della voce).
-4. `confirmExtraDelete` legge la giornata salvata, la risalva senza quella voce
+   della card, ritrovato con il suo `id` (`delete-` seguito dall'`id` dell'attività o della voce;
+   gli `id` sono creati con `crypto.randomUUID()`, quindi non si ripetono tra i due elenchi).
+4. `confirmExtraDelete` legge la giornata mostrata, la risalva senza quella voce
    e porta il focus sul titolo del pannello (`#extra-title`), perché la card non esiste più.
 5. `confirmActivityDelete` fa lo stesso per un'attività, ma legge e risalva la giornata del suo
    giorno d'inizio (`event.start.slice(0, 10)`), che per un'attività oltre la mezzanotte è il giorno
@@ -465,8 +468,14 @@ Dal template, con i pulsanti di una card del pannello "Spese, note e altre info"
 - I titoli dei due pannelli (`#extra-title`, `#activities-title`) hanno `tabindex="-1"`:
   possono ricevere il focus dal codice, ma non dal tasto Tab, quindi la navigazione normale non cambia.
 - `saveDay` sostituisce la giornata intera (blocco 6.6 di `StorageService`): `...current`
-  ricopia anche la `timeline`, così le attività con orario non si perdono.
-  Lo sorveglia il test "deletes an extra entry from its card and keeps the timed activities".
-- Accessibilità: "Elimina" è descritto dal titolo della card (`aria-describedby`), quindi lo
-  screen reader dice di quale voce si tratta; "Annulla" è descritto dalla domanda di conferma.
-- Non serve aggiornare l'elenco a mano: `extra` (4.4) legge i dati tramite signal.
+  ricopia anche la parte che non cambia (la `timeline` quando si elimina una voce, gli `extra`
+  quando si elimina un'attività), così non si perde nulla. Lo sorvegliano i test
+  "deletes an extra entry from its card and keeps the timed activities" e
+  "deletes an activity from its card and keeps the extra entries".
+- Un'attività oltre la mezzanotte è salvata una volta sola, nel suo giorno d'inizio: eliminata da
+  uno dei due giorni, sparisce da entrambi. Lo sorveglia il test
+  "deletes an activity past midnight from the card of the following day".
+- Accessibilità: "Elimina" è descritto dall'intestazione della card (`aria-describedby`: il titolo
+  per le voci, titolo e orario per le attività), quindi lo screen reader dice di quale elemento si
+  tratta; "Annulla" è descritto dalla domanda di conferma.
+- Non serve aggiornare gli elenchi a mano: `timeline` ed `extra` (4.4) leggono i dati tramite signal.
