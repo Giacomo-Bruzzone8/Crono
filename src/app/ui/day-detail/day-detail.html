@@ -70,7 +70,7 @@
             }
             <span>{{ extraDetails(item) }}</span>
             <div class="item-actions">
-              @if (extraToDelete()?.id === item.id) {
+              @if (itemToDelete()?.id === item.id) {
                 <p id="confirm-extra-delete">{{ 'DayDetailComponent.ConfirmDeleteExtra' | translate }}</p>
                 <button type="button" class="confirm-delete" (click)="confirmExtraDelete(item)">{{ 'DayDetailComponent.Confirm' | translate }}</button>
                 <button type="button" class="cancel-delete" aria-describedby="confirm-extra-delete"

@@ -405,12 +405,12 @@ solo se il testo non è vuoto.
 
 ```ts
 requestExtraDelete(item: NonTimelineEvent): void {
-  this.extraToDelete.set(item);
+  this.itemToDelete.set(item);
   afterNextRender(() => document.querySelector<HTMLElement>('.cancel-delete')?.focus(), { injector: this.injector });
 }
 
 cancelExtraDelete(item: NonTimelineEvent): void {
-  this.extraToDelete.set(null);
+  this.itemToDelete.set(null);
   afterNextRender(() => document.querySelector<HTMLElement>(`#delete-extra-${item.id}`)?.focus(), { injector: this.injector });
 }
 
@@ -419,7 +419,7 @@ confirmExtraDelete(item: NonTimelineEvent): void {
   if (current) {
     this.storage.saveDay({ ...current, extra: current.extra.filter(extra => extra.id !== item.id) });
   }
-  this.extraToDelete.set(null);
+  this.itemToDelete.set(null);
   afterNextRender(() => document.querySelector<HTMLElement>('#extra-title')?.focus(), { injector: this.injector });
 }
 ```
@@ -435,12 +435,12 @@ Dal template, con i pulsanti di una card del pannello "Spese, note e altre info"
 - `confirmExtraDelete`: pulsante "Conferma" della domanda di conferma.
 
 **Come funziona**
-1. `extraToDelete` ricorda quale card mostra la domanda "Eliminare questa voce?":
-   il template la confronta con ogni voce (`extraToDelete()?.id === item.id`) e,
+1. `itemToDelete` ricorda quale card mostra la domanda "Eliminare questa voce?":
+   il template la confronta con ogni voce (`itemToDelete()?.id === item.id`) e,
    per quella card, mostra la domanda con "Conferma" e "Annulla" al posto di "Modifica" ed "Elimina".
    Essendo un solo signal, una sola card per volta è in conferma.
 2. `requestExtraDelete` imposta la voce e porta il focus su "Annulla", la scelta sicura.
-3. `cancelExtraDelete` riporta `extraToDelete` a `null` e il focus sul pulsante "Elimina"
+3. `cancelExtraDelete` riporta `itemToDelete` a `null` e il focus sul pulsante "Elimina"
    della card, ritrovato con il suo `id` (`delete-extra-` seguito dall'`id` della voce).
 4. `confirmExtraDelete` legge la giornata salvata, la risalva senza quella voce
    e porta il focus sul titolo del pannello (`#extra-title`), perché la card non esiste più.

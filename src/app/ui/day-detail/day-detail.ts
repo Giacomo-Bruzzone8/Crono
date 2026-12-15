@@ -40,8 +40,8 @@ export class DayDetailComponent {
   activityToEdit = signal<TimelineEvent | null>(null);
   // Voce aperta in modifica nella finestra degli extra; null quando si aggiunge.
   extraToEdit = signal<NonTimelineEvent | null>(null);
-  // Voce la cui card mostra la domanda di conferma dell'eliminazione; null se nessuna.
-  extraToDelete = signal<NonTimelineEvent | null>(null);
+  // Attività o voce la cui card mostra la domanda di conferma dell'eliminazione; null se nessuna.
+  itemToDelete = signal<TimelineEvent | NonTimelineEvent | null>(null);
 
   // COMPUTED SIGNAL
   // 4.2
@@ -125,12 +125,12 @@ export class DayDetailComponent {
 
   // 4.11
   requestExtraDelete(item: NonTimelineEvent): void {
-    this.extraToDelete.set(item);
+    this.itemToDelete.set(item);
     afterNextRender(() => document.querySelector<HTMLElement>('.cancel-delete')?.focus(), { injector: this.injector });
   }
 
   cancelExtraDelete(item: NonTimelineEvent): void {
-    this.extraToDelete.set(null);
+    this.itemToDelete.set(null);
     afterNextRender(() => document.querySelector<HTMLElement>(`#delete-extra-${item.id}`)?.focus(), { injector: this.injector });
   }
 
@@ -139,7 +139,7 @@ export class DayDetailComponent {
     if (current) {
       this.storage.saveDay({ ...current, extra: current.extra.filter(extra => extra.id !== item.id) });
     }
-    this.extraToDelete.set(null);
+    this.itemToDelete.set(null);
     afterNextRender(() => document.querySelector<HTMLElement>('#extra-title')?.focus(), { injector: this.injector });
   }
 }
