@@ -456,7 +456,8 @@ l'errore e si ferma, senza salvare nulla.
   il messaggio di intervallo. Senza questo controllo, modificando dal giorno di
   fine un'attività iniziata il giorno prima con orari che non oltrepassano più
   la mezzanotte, l'attività si sposterebbe tutta nel giorno precedente e
-  sparirebbe dalla finestra. Per spostarla basta eliminarla e ricrearla.
+  sparirebbe dalla pagina del giorno da cui la si sta modificando.
+  Per spostarla basta eliminarla e ricrearla.
 - Dopo una modifica non c'è un avviso: la finestra si chiude e la pagina del giorno
   riporta il focus sul pulsante che l'aveva aperta, dove si vede l'attività aggiornata.
 

@@ -9,8 +9,9 @@ and the weekday, marks today, and links to the previous and next day.
 The buttons under the date open the windows to manage the timed activities
 and the expenses, notes and other information of the day; after saving, the
 page updates straight away.
-An activity that continues past midnight appears on both days, each time
-limited to the hours of the day shown.
+An activity that continues past midnight appears on both days: its card shows
+the full time with the start or end day, while the timeline and the duration
+count only the hours of the day shown.
 "‹ Calendar" returns to the calendar on the month of the day shown.
 The page can be used entirely with the keyboard and with a screen reader:
 the day links are read with their full date, and closing a window brings
@@ -18,7 +19,7 @@ the focus back to the button that opened it.
 
 ### What it shows
 - **Timeline**: the circular timeline of the day, split into day and night.
-- **Activities**: each timed activity with its time range on the day,
+- **Activities**: each timed activity with its time range,
   type, duration and details, plus a summary of how many activities and
   minutes have been recorded. The "Edit" button of each card opens the
   window with that activity ready to be changed; the "Delete" button removes it
@@ -50,8 +51,9 @@ al giorno precedente e successivo.
 I pulsanti sotto la data aprono le finestre per gestire le attività con
 orario e le spese, note e altre informazioni del giorno; dopo il
 salvataggio la pagina si aggiorna subito.
-Un'attività che prosegue oltre la mezzanotte compare in entrambi i giorni,
-ogni volta limitata alle ore del giorno mostrato.
+Un'attività che prosegue oltre la mezzanotte compare in entrambi i giorni: la sua
+card mostra l'orario intero con il giorno di inizio o di fine, mentre la timeline
+e la durata contano solo le ore del giorno mostrato.
 "‹ Calendario" riporta al calendario sul mese del giorno mostrato.
 La pagina è utilizzabile interamente da tastiera e con screen reader:
 i link ai giorni vengono letti con la data completa e, chiudendo una
@@ -59,7 +61,7 @@ finestra, il focus torna sul pulsante che l'ha aperta.
 
 ### Cosa mostra
 - **Timeline**: la timeline circolare della giornata, divisa tra giorno e notte.
-- **Attività**: ogni attività con orario, con la sua fascia oraria nel giorno,
+- **Attività**: ogni attività con orario, con la sua fascia oraria,
   il tipo, la durata e i dettagli, più un riepilogo di quante attività e
   quanti minuti sono stati registrati. Il pulsante "Modifica" di ogni card apre
   la finestra con quell'attività pronta da cambiare; il pulsante "Elimina" la cancella

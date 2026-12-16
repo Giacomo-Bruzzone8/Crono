@@ -8,8 +8,9 @@ with the links to the previous and next day and the link to go back to the calen
 on the month of the day shown.
 It contains three panels: the circular timeline (component `CircularTimeline`),
 the list of timed activities and the list of information without a time.
-Activities that continue past midnight appear on both days,
-limited to the hours of the day shown.
+Activities that continue past midnight appear on both days:
+the card shows the full time with the start or end day, while the circular
+timeline, the duration and the summary count only the hours of the day shown.
 The buttons under the date open the activity window (`DayActivityEditor`) and the window
 of expenses, notes and other information (`DayExtraEditor`); the "Edit" button of
 an activity or of an entry opens the matching window already filled in, while "Delete"

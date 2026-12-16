@@ -4,7 +4,8 @@
 
 Keeps the user's days, with their activities, and shares them with the whole app.
 It is a single Angular service for the whole application: the calendar, the day page,
-the activity editor and the home page receive the same instance and see the same data.
+the two editing windows (activities and other information) and the home page receive
+the same instance and see the same data.
 The days are kept in a signal, indexed by date (`YYYY-MM-DD`): the components
 read them and Angular updates the page when they change.
 The data survives a reload because it is saved in the browser's `localStorage`,
@@ -13,7 +14,7 @@ are turned into JSON text and written under a single key; at startup the text is
 read again and turned back into objects.
 On the first visit, or if the saved text cannot be read, the app starts without days.
 The days change only through `saveDay`, which replaces the whole day: adding,
-editing and deleting an activity all go through it.
+editing and deleting an activity or an entry all go through it.
 The data stays in the user's browser: it is not sent to any server.
 
 ## 2. Libraries and imports
@@ -133,9 +134,8 @@ readonly days = this.daysState.asReadonly();
 Exposes the days to the components as read-only.
 
 **When it is called**
-It is read by the calendar, to mark the days with content, and by the day page
-and the activity editor, to find the activities of a day including those
-that started the day before.
+It is read by the calendar, to mark the days with content, and by the day page,
+to find the activities of a day including those that started the day before.
 
 **How it works**
 `asReadonly()` creates a version of the signal that can be read but not changed:

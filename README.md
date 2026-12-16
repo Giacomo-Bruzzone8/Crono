@@ -15,10 +15,12 @@ with timed activities shown on a 24-hour pixel-art dial. The project has two aim
 ## What it does today
 - **Calendar** — monthly grid; each day opens its detail page. Keyboard
   navigation with the arrow keys.
-- **Day detail** — the day's activities, a circular 24-hour timeline and
-  links to the previous and next day.
+- **Day detail** — the day's activities and its expenses, notes and other info,
+  a circular 24-hour timeline and links to the previous and next day.
 - **Activity editor** — add and edit timed activities, including
   activities that continue past midnight (they are deleted from their card).
+- **Expenses, notes and other info** — add and edit the entries without a time:
+  notes, reminders, expenses and incomes (they are deleted from their card).
 - **Two languages** — Italian and English, switchable at any time.
 - **8-bit style** — pixel fonts, pixel-art icons, frames and a starry navbar;
   on phones the navigation becomes a bottom bar.
@@ -130,10 +132,12 @@ Il progetto ha due scopi:
 ## Cosa fa oggi
 - **Calendario** — griglia mensile; ogni giorno apre la sua pagina di dettaglio.
   Navigazione da tastiera con le frecce.
-- **Dettaglio del giorno** — le attività del giorno, una timeline circolare da 24 ore
-  e i link al giorno precedente e successivo.
+- **Dettaglio del giorno** — le attività del giorno e le sue spese, note e altre info,
+  una timeline circolare da 24 ore e i link al giorno precedente e successivo.
 - **Gestione attività** — aggiungere e modificare attività a orario,
   anche quelle che proseguono oltre la mezzanotte (si eliminano dalla loro card).
+- **Spese, note e altre info** — aggiungere e modificare le voci senza orario:
+  note, promemoria, spese ed entrate (si eliminano dalla loro card).
 - **Due lingue** — italiano e inglese, cambiabili in qualsiasi momento.
 - **Stile 8-bit** — font pixel, icone, cornici e una navbar stellata in pixel art;
   su telefono la navigazione diventa una barra in basso.

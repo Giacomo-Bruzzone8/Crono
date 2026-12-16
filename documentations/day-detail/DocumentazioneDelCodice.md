@@ -8,8 +8,9 @@ con i link al giorno precedente e successivo e il link per tornare al calendario
 sul mese del giorno mostrato.
 Contiene tre pannelli: la timeline circolare (componente `CircularTimeline`),
 l'elenco delle attività con orario e l'elenco delle informazioni senza orario.
-Le attività che proseguono oltre la mezzanotte compaiono in entrambi i giorni,
-limitate alle ore del giorno mostrato.
+Le attività che proseguono oltre la mezzanotte compaiono in entrambi i giorni:
+la card mostra l'orario intero con il giorno di inizio o di fine, mentre la timeline
+circolare, la durata e il riepilogo contano solo le ore del giorno mostrato.
 I pulsanti sotto la data aprono la finestra delle attività (`DayActivityEditor`) e quella
 di spese, note e altre informazioni (`DayExtraEditor`); il pulsante "Modifica" di
 un'attività o di una voce apre la rispettiva finestra già compilata, mentre "Elimina"

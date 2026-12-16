@@ -456,7 +456,8 @@ the error and stops, without saving anything.
   interval message is shown. Without this check, when editing from the end day
   an activity started the day before with times that no longer cross
   midnight, the activity would move entirely to the previous day and
-  disappear from the window. To move it, simply delete it and create it again.
+  disappear from the day detail page it is being edited from.
+  To move it, simply delete it and create it again.
 - After an edit there is no notice: the window closes and the day page
   moves the focus back to the button that opened it, where the updated activity is visible.
 

@@ -4,7 +4,8 @@
 
 Conserva le giornate dell'utente, con le loro attività, e le condivide con tutta l'app.
 È un servizio Angular unico per tutta l'applicazione: calendario, pagina del giorno,
-editor delle attività e home ricevono la stessa istanza e vedono gli stessi dati.
+le due finestre di modifica (attività e altre informazioni) e home ricevono la stessa
+istanza e vedono gli stessi dati.
 Le giornate stanno in un signal, indicizzate per data (`YYYY-MM-DD`): i componenti
 le leggono e Angular aggiorna la pagina quando cambiano.
 I dati sopravvivono alla ricarica perché vengono salvati nel `localStorage` del browser,
@@ -13,7 +14,7 @@ le giornate vengono trasformate in testo JSON e scritte sotto un'unica chiave; a
 il testo viene riletto e ritrasformato in oggetti.
 Alla prima visita, o se il testo salvato è illeggibile, l'app parte senza giornate.
 Le giornate si modificano solo con `saveDay`, che sostituisce la giornata intera:
-aggiungere, modificare ed eliminare un'attività passano tutte da lì.
+aggiungere, modificare ed eliminare un'attività o una voce passano tutte da lì.
 I dati restano nel browser dell'utente: non vengono inviati a nessun server.
 
 ## 2. Librerie e import
@@ -132,9 +133,8 @@ readonly days = this.daysState.asReadonly();
 Espone le giornate ai componenti in sola lettura.
 
 **Quando viene chiamato**
-Lo leggono il calendario, per segnare i giorni con contenuti, la pagina del giorno
-e l'editor delle attività, per trovare le attività di un giorno comprese quelle
-iniziate il giorno prima.
+Lo leggono il calendario, per segnare i giorni con contenuti, e la pagina del giorno,
+per trovare le attività di un giorno comprese quelle iniziate il giorno prima.
 
 **Come funziona**
 `asReadonly()` crea una versione del signal che si può leggere ma non modificare:
