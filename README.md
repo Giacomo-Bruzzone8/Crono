@@ -101,11 +101,6 @@ npm run build      # production build in dist/calendarioNG/browser
 npm test           # unit tests with Vitest
 ```
 
-## Deploy
-The app is published on Cloudflare Workers as static assets. `wrangler.jsonc` points
-to the build folder and enables single-page fallback, so every address of the app
-can be reloaded. Cloudflare runs `npm run build` and then `npx wrangler deploy`.
-
 ## Roadmap
 - 8-bit restyling of the remaining components;
 - database with authentication, user roles and dashboards;
@@ -218,11 +213,6 @@ npm start          # server di sviluppo su http://localhost:4200
 npm run build      # build di produzione in dist/calendarioNG/browser
 npm test           # test unitari con Vitest
 ```
-
-## Pubblicazione
-L'app è pubblicata su Cloudflare Workers come file statici. `wrangler.jsonc` indica la
-cartella del build e attiva il ritorno all'app per ogni indirizzo, così ogni pagina si può
-ricaricare. Cloudflare esegue `npm run build` e poi `npx wrangler deploy`.
 
 ## Prossimi passi
 - restyling 8-bit dei componenti rimanenti;
