@@ -11,7 +11,7 @@ the list of timed activities and the list of information without a time.
 Activities that continue past midnight appear on both days:
 the card shows the full time with the start or end day, while the circular
 timeline, the duration and the summary count only the hours of the day shown.
-The "+ Add" buttons, next to the title of the two panels, open the activity window
+The "+ Add" buttons, under the title of the two panels, open the activity window
 (`DayActivityEditor`) and the window of expenses, notes and other information
 (`DayExtraEditor`); the "Edit" button of
 an activity or of an entry opens the matching window already filled in, while "Delete"
@@ -286,8 +286,8 @@ They open and close the two windows of the day shown: the activity window
 (`DayActivityEditor`) and the window of expenses, notes and other information (`DayExtraEditor`).
 
 **When it is called**
-- `openActivityEditor` and `openExtraEditor`: from the template, with the "+ Add" buttons next
-  to the title of the two panels (classes `manage-activities` and `manage-extra`);
+- `openActivityEditor` and `openExtraEditor`: from the template, with the "+ Add" buttons under
+  the title of the two panels (classes `manage-activities` and `manage-extra`);
 - `openActivityEditor(activity)` and `openExtraEditor(item)`: from the template, with the
   "Edit" button of a card of the "Activities" or "Notebook" panel;
 - `closeActivityEditor` and `closeExtraEditor`: from the template, when the window emits `closed`

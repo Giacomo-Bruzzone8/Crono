@@ -51,18 +51,41 @@
   &::after { content: " ]" / ""; }
 }
 
-// Titolo del pannello con il pulsante "+ Aggiungi" a destra; se non c'è spazio (telefono), il pulsante va sotto.
+// Intestazione del pannello: il titolo su un nastro centrato che sporge sopra il bordo,
+// il pulsante "+ Aggiungi" sotto, a tutta larghezza.
 .panel-head {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
+  flex-direction: column;
   gap: 12px;
   margin-bottom: 20px;
 
-  h2 { margin: 0; }
+  // Titoli "Attività" e "Taccuino" sul nastro (ribbon.png, 126×40). Le colonne 46-79 del disegno
+  // sono tutte uguali: border-image allunga solo quelle, così il nastro segue la lunghezza del titolo.
+  // Le code (21 pixel per lato) escono dal riquadro del testo grazie a border-image-outset.
+  // Altezza, spazio sopra e interlinea mettono il testo nella parte frontale (righe 19-39);
+  // il margine negativo porta il nastro 22 pixel del disegno sopra il bordo del pannello.
+  // Le misure del nastro usano --ribbon-pixel (vedi i pannelli più sotto).
+  h2 {
+    box-sizing: border-box;
+    align-self: center;
+    min-width: calc(var(--ribbon-pixel) * 50);
+    height: calc(var(--ribbon-pixel) * 40);
+    margin: calc(var(--surface-padding) * -1 - var(--icon-pixel) * 3 - var(--ribbon-pixel) * 22) calc(var(--ribbon-pixel) * 21) calc(var(--ribbon-pixel) * 4);
+    padding: calc(var(--ribbon-pixel) * 19) calc(var(--ribbon-pixel) * 4) 0;
+    border-image: url('/img/ui/ribbon.png') 0 46 fill / 0 calc(var(--ribbon-pixel) * 46) / 0 calc(var(--ribbon-pixel) * 21) stretch;
+    image-rendering: pixelated;
+    color: var(--surface-background);
+    font-size: 1.5rem;
+    line-height: calc(var(--ribbon-pixel) * 21);
+    text-align: center;
+    white-space: nowrap;
+    text-shadow: var(--icon-pixel) var(--icon-pixel) 0 var(--navbar-shadow);
+
+    @media (min-width: theme.$phone-width + 1) { font-size: 2rem; }
+  }
 }
-// Pulsanti "+ Aggiungi" dei pannelli delle attività e degli extra (su telefono a tutta larghezza, vedi in fondo).
+// Pulsanti "+ Aggiungi" dei pannelli delle attività e degli extra: sotto il nastro, a tutta larghezza
+// su telefono; sugli schermi più larghi centrati e larghi due terzi del pannello.
 .manage-activities, .manage-extra {
   @include theme.pixel-button;
   display: inline-flex;
@@ -73,6 +96,11 @@
   font: inherit;
   font-size: 1.25rem;
   &:focus-visible { outline: 2px solid var(--focus-color); outline-offset: 4px; }
+
+  @media (min-width: theme.$phone-width + 1) {
+    align-self: center;
+    width: 66%;
+  }
 }
 // "+" in pixel art: croce di 5×5 pixel del disegno, nel colore del testo del pulsante.
 .pixel-plus {
@@ -95,7 +123,15 @@
   text-align: center;
 }
 
-.activities-panel, .extra-panel { @include theme.surface; }
+// Pixel del nastro: ×2 come il resto della pixel art su telefono, ×3 sugli schermi più larghi.
+// Sopra i pannelli resta lo spazio per il nastro, che sporge di 22 pixel del disegno.
+.activities-panel, .extra-panel {
+  @include theme.surface;
+  --ribbon-pixel: var(--icon-pixel);
+  margin-top: calc(var(--ribbon-pixel) * 22);
+
+  @media (min-width: theme.$phone-width + 1) { --ribbon-pixel: calc(var(--icon-pixel) * 1.5); }
+}
 // Il pannello delle attività misura la propria larghezza: le card la usano (@container) per decidere dove mettere i pulsanti.
 .activities-panel { container-type: inline-size; }
 .extra-panel { grid-column: 1 / -1; }
@@ -165,6 +201,4 @@ h3 { margin: 0; font-size: 1rem; }
 
 @media (max-width: theme.$phone-width) {
   .day-content { grid-template-columns: minmax(0, 1fr); }
-  // Su telefono "+ Aggiungi" va sotto il titolo e occupa tutta la riga: più facile da toccare col pollice.
-  .manage-activities, .manage-extra { flex: 1 1 100%; }
 }

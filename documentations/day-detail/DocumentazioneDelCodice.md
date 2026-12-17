@@ -11,7 +11,7 @@ l'elenco delle attività con orario e l'elenco delle informazioni senza orario.
 Le attività che proseguono oltre la mezzanotte compaiono in entrambi i giorni:
 la card mostra l'orario intero con il giorno di inizio o di fine, mentre la timeline
 circolare, la durata e il riepilogo contano solo le ore del giorno mostrato.
-I pulsanti "+ Aggiungi", accanto al titolo dei due pannelli, aprono la finestra delle
+I pulsanti "+ Aggiungi", sotto il titolo dei due pannelli, aprono la finestra delle
 attività (`DayActivityEditor`) e quella di spese, note e altre informazioni
 (`DayExtraEditor`); il pulsante "Modifica" di
 un'attività o di una voce apre la rispettiva finestra già compilata, mentre "Elimina"
@@ -286,8 +286,8 @@ Aprono e chiudono le due finestre del giorno mostrato: quella delle attività
 (`DayActivityEditor`) e quella di spese, note e altre informazioni (`DayExtraEditor`).
 
 **Quando viene chiamato**
-- `openActivityEditor` e `openExtraEditor`: dal template, con i pulsanti "+ Aggiungi" accanto
-  al titolo dei due pannelli (classi `manage-activities` e `manage-extra`);
+- `openActivityEditor` e `openExtraEditor`: dal template, con i pulsanti "+ Aggiungi" sotto
+  il titolo dei due pannelli (classi `manage-activities` e `manage-extra`);
 - `openActivityEditor(activity)` e `openExtraEditor(item)`: dal template, con il pulsante
   "Modifica" di una card del pannello "Attività" o "Taccuino";
 - `closeActivityEditor` e `closeExtraEditor`: dal template, quando la finestra emette `closed`

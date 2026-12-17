@@ -6,7 +6,7 @@
 `DayDetail` is the page of a single day, opened by selecting a day in the
 calendar (address `/day/YYYY-MM-DD`; `/day` opens today). It shows the date
 and the weekday, marks today, and links to the previous and next day.
-The "+ Add" button next to the title of each panel opens the window to add
+The "+ Add" button under the title of each panel opens the window to add
 timed activities or expenses, notes and other information; after saving, the
 page updates straight away.
 An activity that continues past midnight appears on both days: its card shows
@@ -48,7 +48,7 @@ Code details: [DocumentationCode.md](DocumentationCode.md)
 giorno nel calendario (indirizzo `/day/YYYY-MM-DD`; `/day` apre oggi).
 Mostra la data e il giorno della settimana, segnala se è oggi e collega
 al giorno precedente e successivo.
-Il pulsante "+ Aggiungi" accanto al titolo di ciascun pannello apre la finestra
+Il pulsante "+ Aggiungi" sotto il titolo di ciascun pannello apre la finestra
 per aggiungere attività con orario oppure spese, note e altre informazioni; dopo
 il salvataggio la pagina si aggiorna subito.
 Un'attività che prosegue oltre la mezzanotte compare in entrambi i giorni: la sua
