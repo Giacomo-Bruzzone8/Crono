@@ -18,10 +18,6 @@
         {{ nextDay().format('D MMMM') }} <span class="pixel-arrow next" aria-hidden="true"></span>
       </a>
     </nav>
-    <div class="day-actions">
-      <button type="button" class="manage-activities" (click)="openActivityEditor()">{{ 'DayDetailComponent.ManageActivities' | translate }}</button>
-      <button type="button" class="manage-extra" (click)="openExtraEditor()">{{ 'DayDetailComponent.ManageExtra' | translate }}</button>
-    </div>
   </header>
 
   <div class="day-content">
@@ -31,7 +27,12 @@
     </section>
 
     <section class="activities-panel">
-      <h2 id="activities-title" tabindex="-1">{{ 'DayDetailComponent.Activities' | translate }}</h2>
+      <div class="panel-head">
+        <h2 id="activities-title" tabindex="-1">{{ 'DayDetailComponent.Activities' | translate }}</h2>
+        <button type="button" class="manage-activities" aria-describedby="activities-title" (click)="openActivityEditor()">
+          <span class="pixel-plus" aria-hidden="true"></span>{{ 'DayDetailComponent.Add' | translate }}
+        </button>
+      </div>
       @if (activityPortions().length) {
         <p class="summary">{{ 'DayDetailComponent.Summary' | translate: { count: activityPortions().length, minutes: totalMinutes() } }}</p>
         <ul class="activity-list">
@@ -70,7 +71,12 @@
     </section>
 
     <section class="extra-panel">
-      <h2 id="extra-title" tabindex="-1">{{ 'DayDetailComponent.Extra' | translate }}</h2>
+      <div class="panel-head">
+        <h2 id="extra-title" tabindex="-1">{{ 'DayDetailComponent.Extra' | translate }}</h2>
+        <button type="button" class="manage-extra" aria-describedby="extra-title" (click)="openExtraEditor()">
+          <span class="pixel-plus" aria-hidden="true"></span>{{ 'DayDetailComponent.Add' | translate }}
+        </button>
+      </div>
       <ul class="extra-list">
         @for (item of extra(); track item.id) {
           <li class="extra-item">

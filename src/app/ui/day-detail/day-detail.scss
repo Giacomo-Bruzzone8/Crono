@@ -51,12 +51,36 @@
   &::after { content: " ]" / ""; }
 }
 
-.day-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
-.day-actions button {
+// Titolo del pannello con il pulsante "+ Aggiungi" a destra; se non c'è spazio (telefono), il pulsante va sotto.
+.panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+
+  h2 { margin: 0; }
+}
+// Pulsanti "+ Aggiungi" dei pannelli delle attività e degli extra (su telefono a tutta larghezza, vedi in fondo).
+.manage-activities, .manage-extra {
   @include theme.pixel-button;
-  padding: calc(var(--icon-pixel) * 4) calc(var(--icon-pixel) * 6);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--icon-pixel) * 4);
+  padding: calc(var(--icon-pixel) * 5) calc(var(--icon-pixel) * 8);
   font: inherit;
-  &:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+  font-size: 1.25rem;
+  &:focus-visible { outline: 2px solid var(--focus-color); outline-offset: 4px; }
+}
+// "+" in pixel art: croce di 5×5 pixel del disegno, nel colore del testo del pulsante.
+.pixel-plus {
+  width: calc(var(--icon-pixel) * 5);
+  height: calc(var(--icon-pixel) * 5);
+  background:
+    linear-gradient(currentColor, currentColor) 50% 50% / 100% var(--icon-pixel) no-repeat,
+    linear-gradient(currentColor, currentColor) 50% 50% / var(--icon-pixel) 100% no-repeat;
 }
 
 .day-content {
@@ -141,4 +165,6 @@ h3 { margin: 0; font-size: 1rem; }
 
 @media (max-width: theme.$phone-width) {
   .day-content { grid-template-columns: minmax(0, 1fr); }
+  // Su telefono "+ Aggiungi" va sotto il titolo e occupa tutta la riga: più facile da toccare col pollice.
+  .manage-activities, .manage-extra { flex: 1 1 100%; }
 }
