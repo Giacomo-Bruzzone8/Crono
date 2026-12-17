@@ -3,12 +3,12 @@
 ## 1. Il componente in sintesi
 
 Finestra modale che la pagina del giorno (`DayDetail`) apre con il pulsante
-"Spese, note e altre info", accanto a quello delle attività temporali.
+"+ Aggiungi" del pannello "Spese, note e altre info".
 Contiene solo il form per aggiungere o modificare una voce senza orario di quel giorno:
 nota, spesa, entrata o promemoria.
 Ogni tipo ha i suoi campi; prima di salvare controlla quelli obbligatori del tipo scelto
 e, per spese ed entrate, che l'importo sia maggiore di zero.
-Si apre vuota dal pulsante in alto, oppure già compilata dal pulsante "Modifica"
+Si apre vuota da "+ Aggiungi", oppure già compilata dal pulsante "Modifica"
 di una card: le voci registrate, con "Modifica" ed "Elimina", sono mostrate dalla
 pagina del giorno.
 Salvando una voce cambia solo l'elenco delle voci senza orario:

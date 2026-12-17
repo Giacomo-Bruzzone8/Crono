@@ -2,8 +2,9 @@
 
 ## 1. The component at a glance
 
-Modal window that the day detail page (`DayDetail`) opens with the button under the date,
-to add an activity, or with the "Edit" button of a card, to edit it.
+Modal window that the day detail page (`DayDetail`) opens with the "+ Add" button
+of the activities panel, to add an activity, or with the "Edit" button of a card,
+to edit it.
 It lets the user add and edit the time-based activities of that day
 (Sleep, Work, Study, Reading, Sport, Free time, Custom activity);
 the activities are deleted from their card, in the day detail page.

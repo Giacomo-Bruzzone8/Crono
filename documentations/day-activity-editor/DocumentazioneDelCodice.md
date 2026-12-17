@@ -2,8 +2,9 @@
 
 ## 1. Il componente in sintesi
 
-Finestra modale che la pagina del giorno (`DayDetail`) apre con il pulsante sotto la data,
-per aggiungere un'attività, o con il pulsante "Modifica" di una card, per modificarla.
+Finestra modale che la pagina del giorno (`DayDetail`) apre con il pulsante "+ Aggiungi"
+del pannello delle attività, per aggiungere un'attività, o con il pulsante "Modifica" di
+una card, per modificarla.
 Permette di aggiungere e modificare le attività legate al tempo di quel giorno
 (Sonno, Lavoro, Studio, Lettura, Sport, Tempo libero, Attività personalizzata);
 le attività si eliminano dalla loro card, nella pagina del giorno.

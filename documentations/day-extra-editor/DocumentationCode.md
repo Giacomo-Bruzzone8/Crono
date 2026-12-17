@@ -3,12 +3,12 @@
 ## 1. The component at a glance
 
 Modal window that the day detail page (`DayDetail`) opens with the
-"Expenses, notes and other info" button, next to the timed activities one.
+"+ Add" button of the "Expenses, notes and other info" panel.
 It holds only the form to add or edit an entry without a time of that day:
 a note, an expense, an income or a reminder.
 Each type has its own fields; before saving, it checks the required ones of the chosen type
 and, for expenses and incomes, that the amount is greater than zero.
-It opens empty from the button at the top, or already filled in from the "Edit" button
+It opens empty from "+ Add", or already filled in from the "Edit" button
 of a card: the recorded entries, with "Edit" and "Delete", are shown by the
 day detail page.
 Saving an entry changes only the list of the entries without a time:

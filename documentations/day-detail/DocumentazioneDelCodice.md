@@ -11,8 +11,9 @@ l'elenco delle attività con orario e l'elenco delle informazioni senza orario.
 Le attività che proseguono oltre la mezzanotte compaiono in entrambi i giorni:
 la card mostra l'orario intero con il giorno di inizio o di fine, mentre la timeline
 circolare, la durata e il riepilogo contano solo le ore del giorno mostrato.
-I pulsanti sotto la data aprono la finestra delle attività (`DayActivityEditor`) e quella
-di spese, note e altre informazioni (`DayExtraEditor`); il pulsante "Modifica" di
+I pulsanti "+ Aggiungi", accanto al titolo dei due pannelli, aprono la finestra delle
+attività (`DayActivityEditor`) e quella di spese, note e altre informazioni
+(`DayExtraEditor`); il pulsante "Modifica" di
 un'attività o di una voce apre la rispettiva finestra già compilata, mentre "Elimina"
 la cancella dalla pagina stessa, dopo una conferma. La pagina si aggiorna da sola dopo ogni salvataggio o eliminazione,
 perché legge le giornate da `StorageService` tramite signal.
@@ -285,8 +286,8 @@ Aprono e chiudono le due finestre del giorno mostrato: quella delle attività
 (`DayActivityEditor`) e quella di spese, note e altre informazioni (`DayExtraEditor`).
 
 **Quando viene chiamato**
-- `openActivityEditor` e `openExtraEditor`: dal template, con i due pulsanti sotto la data
-  (classi `manage-activities` e `manage-extra`);
+- `openActivityEditor` e `openExtraEditor`: dal template, con i pulsanti "+ Aggiungi" accanto
+  al titolo dei due pannelli (classi `manage-activities` e `manage-extra`);
 - `openActivityEditor(activity)` e `openExtraEditor(item)`: dal template, con il pulsante
   "Modifica" di una card del pannello delle attività o di "Spese, note e altre info";
 - `closeActivityEditor` e `closeExtraEditor`: dal template, quando la finestra emette `closed`
@@ -302,13 +303,16 @@ Aprono e chiudono le due finestre del giorno mostrato: quella delle attività
    o una voce, `activityToEdit` o `extraToEdit` la ricorda e la finestra la riceve con
    `[item]="activityToEdit()"` o `[item]="extraToEdit()"`, aprendosi in modalità "Modifica".
 4. Alla chiusura, i signal della finestra tornano a `false` e a `null` e il focus torna sul
-   pulsante che ha aperto la finestra: `manage-activities` o `manage-extra` in alto, oppure
+   pulsante che ha aperto la finestra: `manage-activities` o `manage-extra` ("+ Aggiungi"), oppure
    il "Modifica" della card, ritrovato con il suo `id` (`edit-activity-` o `edit-extra-`
    seguito dall'`id` dell'attività o della voce).
 
 **Note**
 - Accessibilità: senza il punto 4, chiudendo la finestra il focus andrebbe perso e
   chi usa tastiera o screen reader ripartirebbe dall'inizio della pagina.
+- I due pulsanti "+ Aggiungi" hanno lo stesso testo: nel template `aria-describedby` li collega
+  al titolo del loro pannello (`activities-title`, `extra-title`), così lo screen reader legge
+  per esempio "Aggiungi, Attività della giornata".
 - `closeActivityEditor` e `closeExtraEditor` leggono `activityToEdit` ed `extraToEdit` prima
   di riportarli a `null`: serve per sapere quale pulsante deve ricevere il focus.
 - Dopo un salvataggio la card resta la stessa nella pagina, perché gli elenchi usano
