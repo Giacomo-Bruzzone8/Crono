@@ -79,7 +79,8 @@
     line-height: calc(var(--ribbon-pixel) * 21);
     text-align: center;
     white-space: nowrap;
-    text-shadow: var(--icon-pixel) var(--icon-pixel) 0 var(--navbar-shadow);
+    // Ombra del testo nel colore del contorno del nastro (ribbon.png), così fa parte del disegno.
+    text-shadow: var(--icon-pixel) var(--icon-pixel) 0 #2a0a16;
 
     @media (min-width: theme.$phone-width + 1) { font-size: 2rem; }
   }
