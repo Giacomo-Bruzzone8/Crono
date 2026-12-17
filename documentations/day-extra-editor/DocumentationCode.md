@@ -3,7 +3,7 @@
 ## 1. The component at a glance
 
 Modal window that the day detail page (`DayDetail`) opens with the
-"+ Add" button of the "Expenses, notes and other info" panel.
+"+ Add" button of the "Notebook" panel.
 It holds only the form to add or edit an entry without a time of that day:
 a note, an expense, an income or a reminder.
 Each type has its own fields; before saving, it checks the required ones of the chosen type
@@ -206,7 +206,7 @@ the window does not close by itself, it notifies the page, which removes it.
 1. `this.closed.emit()` sends the `closed` output event to the day detail page.
 2. The page receives it with `(closed)="closeExtraEditor()"` (block 4.7 of `DayDetail`):
    it sets `extraEditorOpen` to `false`, so the window is removed,
-   and brings the focus back to the "Expenses, notes and other info" button.
+   and brings the focus back to the "+ Add" button of the "Notebook" panel.
 
 **Notes**
 - A click inside the window does not close it, because the `<section>` stops the click

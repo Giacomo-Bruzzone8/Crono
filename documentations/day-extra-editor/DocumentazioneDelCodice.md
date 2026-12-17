@@ -3,7 +3,7 @@
 ## 1. Il componente in sintesi
 
 Finestra modale che la pagina del giorno (`DayDetail`) apre con il pulsante
-"+ Aggiungi" del pannello "Spese, note e altre info".
+"+ Aggiungi" del pannello "Taccuino".
 Contiene solo il form per aggiungere o modificare una voce senza orario di quel giorno:
 nota, spesa, entrata o promemoria.
 Ogni tipo ha i suoi campi; prima di salvare controlla quelli obbligatori del tipo scelto
@@ -206,7 +206,7 @@ la finestra non si chiude da sola, avvisa la pagina, che la rimuove.
 1. `this.closed.emit()` invia l'evento di output `closed` alla pagina del giorno.
 2. La pagina lo riceve con `(closed)="closeExtraEditor()"` (blocco 4.7 di `DayDetail`):
    imposta `extraEditorOpen` a `false`, così la finestra viene rimossa,
-   e riporta il focus sul pulsante "Spese, note e altre info".
+   e riporta il focus sul pulsante "+ Aggiungi" del pannello "Taccuino".
 
 **Note**
 - Un clic dentro la finestra non la chiude, perché la `<section>` blocca il clic

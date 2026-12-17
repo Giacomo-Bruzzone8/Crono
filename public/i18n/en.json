@@ -32,8 +32,8 @@
   },
   "DayDetailComponent": {
     "Timeline": "Daily timeline",
-    "Activities": "Daily activities",
-    "Extra": "Expenses, notes and other info",
+    "Activities": "Activities",
+    "Extra": "Notebook",
     "Summary": "{{count}} activities · {{minutes}} minutes recorded",
     "Duration": "{{minutes}} min",
     "Time": "{{time}}",

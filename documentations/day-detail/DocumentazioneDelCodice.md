@@ -172,7 +172,7 @@ Leggono i dati del giorno mostrato: `timeline` le attività con orario,
 Sono `computed`: Angular li ricalcola quando cambia il giorno (`dateKey`, 4.1)
 o quando cambiano le giornate salvate, per esempio dopo un salvataggio nella finestra
 delle attività. `timeline` è letto dalle porzioni (4.5) e dalla timeline circolare
-nel template; `extra` dal pannello "Spese, note e altre info".
+nel template; `extra` dal pannello "Taccuino".
 
 **Come funziona**
 1. `eventsOnDay` restituisce le attività che toccano il giorno, comprese quelle
@@ -196,7 +196,7 @@ totalMinutes = computed(() => this.activityPortions()
 ```
 
 **Scopo**
-Preparano l'elenco del pannello "Attività della giornata" e il suo riepilogo:
+Preparano l'elenco del pannello "Attività" e il suo riepilogo:
 le attività che cadono nel giorno mostrato e quanti minuti occupano in tutto.
 
 **Quando viene chiamato**
@@ -289,7 +289,7 @@ Aprono e chiudono le due finestre del giorno mostrato: quella delle attività
 - `openActivityEditor` e `openExtraEditor`: dal template, con i pulsanti "+ Aggiungi" accanto
   al titolo dei due pannelli (classi `manage-activities` e `manage-extra`);
 - `openActivityEditor(activity)` e `openExtraEditor(item)`: dal template, con il pulsante
-  "Modifica" di una card del pannello delle attività o di "Spese, note e altre info";
+  "Modifica" di una card del pannello "Attività" o "Taccuino";
 - `closeActivityEditor` e `closeExtraEditor`: dal template, quando la finestra emette `closed`
   (pulsante ×, Esc, clic sullo sfondo, "Annulla" durante una modifica, oppure dopo
   aver salvato una modifica).
@@ -312,7 +312,7 @@ Aprono e chiudono le due finestre del giorno mostrato: quella delle attività
   chi usa tastiera o screen reader ripartirebbe dall'inizio della pagina.
 - I due pulsanti "+ Aggiungi" hanno lo stesso testo: nel template `aria-describedby` li collega
   al titolo del loro pannello (`activities-title`, `extra-title`), così lo screen reader legge
-  per esempio "Aggiungi, Attività della giornata".
+  per esempio "Aggiungi, Attività".
 - `closeActivityEditor` e `closeExtraEditor` leggono `activityToEdit` ed `extraToEdit` prima
   di riportarli a `null`: serve per sapere quale pulsante deve ricevere il focus.
 - Dopo un salvataggio la card resta la stessa nella pagina, perché gli elenchi usano
@@ -474,7 +474,7 @@ Eliminano un'attività o una voce senza orario direttamente dalla sua card, chie
 conferma, così un clic sbagliato non cancella nulla.
 
 **Quando viene chiamato**
-Dal template, con i pulsanti delle card dei pannelli delle attività e di "Spese, note e altre info":
+Dal template, con i pulsanti delle card dei pannelli "Attività" e "Taccuino":
 - `requestDelete`: pulsante "Elimina" di un'attività o di una voce;
 - `cancelDelete`: pulsante "Annulla" della domanda di conferma;
 - `confirmExtraDelete`: pulsante "Conferma" nella card di una voce;

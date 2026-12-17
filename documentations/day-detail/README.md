@@ -24,7 +24,7 @@ the focus back to the button that opened it.
   minutes have been recorded. The "Edit" button of each card opens the
   window with that activity ready to be changed; the "Delete" button removes it
   after a confirmation shown in the card itself.
-- **Expenses, notes and other info**: reminders, notes, expenses and incomes
+- **Notebook**: reminders, notes, expenses and incomes
   of the day, which have no time range, each with the icon of its type and,
   for expenses and incomes, the amount with its sign. The "Edit" button of each
   card opens the window with that entry ready to be changed; the "Delete" button
@@ -66,7 +66,7 @@ finestra, il focus torna sul pulsante che l'ha aperta.
   quanti minuti sono stati registrati. Il pulsante "Modifica" di ogni card apre
   la finestra con quell'attività pronta da cambiare; il pulsante "Elimina" la cancella
   dopo una conferma mostrata nella card stessa.
-- **Spese, note e altre info**: promemoria, note, spese ed entrate del giorno,
+- **Taccuino**: promemoria, note, spese ed entrate del giorno,
   che non hanno una fascia oraria, ognuna con l'icona del suo tipo e, per spese
   ed entrate, l'importo con il segno. Il pulsante "Modifica" di ogni card apre
   la finestra con quella voce pronta da cambiare; il pulsante "Elimina" la cancella

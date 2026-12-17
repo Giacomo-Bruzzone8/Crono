@@ -172,7 +172,7 @@ They read the data of the day shown: `timeline` the timed activities,
 They are `computed`: Angular recalculates them when the day (`dateKey`, 4.1) changes
 or when the saved days change, for example after a save in the activity
 window. `timeline` is read by the portions (4.5) and by the circular timeline
-in the template; `extra` by the "Expenses, notes and other info" panel.
+in the template; `extra` by the "Notebook" panel.
 
 **How it works**
 1. `eventsOnDay` returns the activities that touch the day, including those
@@ -196,7 +196,7 @@ totalMinutes = computed(() => this.activityPortions()
 ```
 
 **Purpose**
-They prepare the list of the "Daily activities" panel and its summary:
+They prepare the list of the "Activities" panel and its summary:
 the activities that fall on the day shown and how many minutes they take in total.
 
 **When it is called**
@@ -289,7 +289,7 @@ They open and close the two windows of the day shown: the activity window
 - `openActivityEditor` and `openExtraEditor`: from the template, with the "+ Add" buttons next
   to the title of the two panels (classes `manage-activities` and `manage-extra`);
 - `openActivityEditor(activity)` and `openExtraEditor(item)`: from the template, with the
-  "Edit" button of a card of the activities panel or of the "Expenses, notes and other info" panel;
+  "Edit" button of a card of the "Activities" or "Notebook" panel;
 - `closeActivityEditor` and `closeExtraEditor`: from the template, when the window emits `closed`
   (× button, Esc, click on the background, "Cancel" while editing, or after
   saving an edit).
@@ -312,7 +312,7 @@ They open and close the two windows of the day shown: the activity window
   keyboard or screen reader users would start again from the top of the page.
 - The two "+ Add" buttons have the same text: in the template `aria-describedby` links them
   to the title of their panel (`activities-title`, `extra-title`), so the screen reader reads
-  for example "Add, Daily activities".
+  for example "Add, Activities".
 - `closeActivityEditor` and `closeExtraEditor` read `activityToEdit` and `extraToEdit` before
   setting them back to `null`: they need them to know which button must receive the focus.
 - After a save the card stays the same in the page, because the lists use
@@ -474,7 +474,7 @@ They delete an activity or an entry without a time directly from its card, askin
 confirmation first, so a wrong click deletes nothing.
 
 **When it is called**
-From the template, with the buttons of the cards of the activities panel and of the "Expenses, notes and other info" panel:
+From the template, with the buttons of the cards of the "Activities" and "Notebook" panels:
 - `requestDelete`: "Delete" button of an activity or of an entry;
 - `cancelDelete`: "Cancel" button of the confirmation question;
 - `confirmExtraDelete`: "Confirm" button in the card of an entry;

@@ -21,13 +21,9 @@ body
   font-synthesis: none;
 }
 
-// Intestazioni in Silkscreen, il font pixel "da titolo".
-h1, h2 {
-  font-family: var(--heading-font);
-}
-
-// VT323 ha solo il peso 400: i risalti usano Silkscreen 400 al posto del grassetto.
-h3, strong {
+// Intestazioni e risalti in Silkscreen, il font pixel "da titolo", sempre nel peso 400:
+// il 700 impasta le lettere e VT323 non ha il grassetto.
+h1, h2, h3, strong {
   font-family: var(--heading-font);
   font-weight: 400;
 }

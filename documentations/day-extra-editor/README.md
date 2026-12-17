@@ -5,8 +5,8 @@
 ### What it does
 `DayExtraEditor` is the form to add or edit an entry without a time of the
 selected day: a note, an expense, an income or a reminder. It opens from the day detail
-page: empty with the "+ Add" button of the "Expenses, notes and other info"
-panel, or filled in with the "Edit" button of an entry card. The entries,
+page: empty with the "+ Add" button of the "Notebook" panel, or filled in
+with the "Edit" button of an entry card. The entries,
 with their "Edit" and "Delete" buttons, are listed by the day detail page.
 Saving an entry never changes the timed activities of the day.
 The window can be used entirely with the keyboard and with a screen reader.
@@ -31,8 +31,8 @@ Code details: [DocumentationCode.md](DocumentationCode.md)
 ### Cosa fa
 `DayExtraEditor` è il form per aggiungere o modificare una voce senza orario
 del giorno selezionato: nota, spesa, entrata o promemoria. Si apre dalla pagina del
-giorno: vuoto con il pulsante "+ Aggiungi" del pannello "Spese, note e altre info",
-oppure già compilato con il pulsante "Modifica" di una card. Le voci, con i
+giorno: vuoto con il pulsante "+ Aggiungi" del pannello "Taccuino", oppure
+già compilato con il pulsante "Modifica" di una card. Le voci, con i
 pulsanti "Modifica" ed "Elimina", sono elencate dalla pagina del giorno.
 Salvare una voce non cambia mai le attività con orario del giorno.
 La finestra è utilizzabile interamente da tastiera e con screen reader.
