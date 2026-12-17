@@ -22,7 +22,9 @@
 
   <div class="day-content">
     <section class="timeline-panel">
-      <h2>{{ 'DayDetailComponent.Timeline' | translate }}</h2>
+      <div class="panel-head">
+        <h2>{{ 'DayDetailComponent.Timeline' | translate }}</h2>
+      </div>
       <app-circular-timeline [events]="timeline()" [date]="date()" />
     </section>
 

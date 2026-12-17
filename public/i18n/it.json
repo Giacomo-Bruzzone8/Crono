@@ -31,7 +31,7 @@
     "OpenCalendar": "Apri il calendario"
   },
   "DayDetailComponent": {
-    "Timeline": "Timeline della giornata",
+    "Timeline": "Timeline",
     "Activities": "Attività",
     "Extra": "Taccuino",
     "Summary": "{{count}} attività · {{minutes}} minuti registrati",

@@ -31,7 +31,7 @@
     "OpenCalendar": "Open calendar"
   },
   "DayDetailComponent": {
-    "Timeline": "Daily timeline",
+    "Timeline": "Timeline",
     "Activities": "Activities",
     "Extra": "Notebook",
     "Summary": "{{count}} activities · {{minutes}} minutes recorded",

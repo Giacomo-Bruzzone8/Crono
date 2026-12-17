@@ -51,15 +51,15 @@
   &::after { content: " ]" / ""; }
 }
 
-// Intestazione del pannello: il titolo su un nastro centrato che sporge sopra il bordo,
-// il pulsante "+ Aggiungi" sotto, a tutta larghezza.
+// Intestazione dei pannelli: il titolo su un nastro centrato che sporge sopra il bordo
+// e, nei pannelli "Attività" e "Taccuino", il pulsante "+ Aggiungi" sotto.
 .panel-head {
   display: flex;
   flex-direction: column;
   gap: 12px;
   margin-bottom: 20px;
 
-  // Titoli "Attività" e "Taccuino" sul nastro (ribbon.png, 126×40). Le colonne 46-79 del disegno
+  // Titoli dei pannelli sul nastro (ribbon.png, 126×40). Le colonne 46-79 del disegno
   // sono tutte uguali: border-image allunga solo quelle, così il nastro segue la lunghezza del titolo.
   // Le code (21 pixel per lato) escono dal riquadro del testo grazie a border-image-outset.
   // Altezza, spazio sopra e interlinea mettono il testo nella parte frontale (righe 19-39);
@@ -123,11 +123,11 @@
   @include theme.panel;
   text-align: center;
 }
+.activities-panel, .extra-panel { @include theme.surface; }
 
 // Pixel del nastro: ×2 come il resto della pixel art su telefono, ×3 sugli schermi più larghi.
 // Sopra i pannelli resta lo spazio per il nastro, che sporge di 22 pixel del disegno.
-.activities-panel, .extra-panel {
-  @include theme.surface;
+.timeline-panel, .activities-panel, .extra-panel {
   --ribbon-pixel: var(--icon-pixel);
   margin-top: calc(var(--ribbon-pixel) * 22);
 
@@ -136,7 +136,6 @@
 // Il pannello delle attività misura la propria larghezza: le card la usano (@container) per decidere dove mettere i pulsanti.
 .activities-panel { container-type: inline-size; }
 .extra-panel { grid-column: 1 / -1; }
-h2 { margin: 0 0 20px; font-size: 1.4rem; }
 h3 { margin: 0; font-size: 1rem; }
 .summary, .empty-state, .activity-category { color: var(--surface-muted); }
 .activity-list, .extra-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 16px; }
