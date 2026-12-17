@@ -2,10 +2,12 @@
 
 :host { display: block; }
 
+// Sugli schermi larghi il contenuto occupa il 90% della finestra, fino a 1600 px: non restano grandi vuoti ai lati.
 .day-detail {
-  max-width: 1000px;
   margin: 0 auto;
   padding: 32px 16px;
+
+  @media (min-width: theme.$wide-width) { max-width: min(90%, 1600px); }
 }
 
 .header {
@@ -82,7 +84,7 @@
     // Ombra del testo nel colore del contorno del nastro (ribbon.png), così fa parte del disegno.
     text-shadow: var(--icon-pixel) var(--icon-pixel) 0 #2a0a16;
 
-    @media (min-width: theme.$phone-width + 1) { font-size: 2rem; }
+    @media (min-width: theme.$wide-width) { font-size: 2rem; }
   }
 }
 // Pulsanti "+ Aggiungi" dei pannelli delle attività e degli extra: sotto il nastro, a tutta larghezza
@@ -98,7 +100,7 @@
   font-size: 1.25rem;
   &:focus-visible { outline: 2px solid var(--focus-color); outline-offset: 4px; }
 
-  @media (min-width: theme.$phone-width + 1) {
+  @media (min-width: theme.$wide-width) {
     align-self: center;
     width: 66%;
   }
@@ -131,7 +133,7 @@
   --ribbon-pixel: var(--icon-pixel);
   margin-top: calc(var(--ribbon-pixel) * 22);
 
-  @media (min-width: theme.$phone-width + 1) { --ribbon-pixel: calc(var(--icon-pixel) * 1.5); }
+  @media (min-width: theme.$wide-width) { --ribbon-pixel: calc(var(--icon-pixel) * 1.5); }
 }
 // Il pannello delle attività misura la propria larghezza: le card la usano (@container) per decidere dove mettere i pulsanti.
 .activities-panel { container-type: inline-size; }

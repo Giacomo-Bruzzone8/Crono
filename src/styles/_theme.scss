@@ -2,6 +2,8 @@
 
 // Larghezza massima dello schermo "telefono" (variabile SCSS: si può usare nelle media query).
 $phone-width: 700px;
+// Larghezza minima degli schermi più larghi del telefono: il primo pixel dopo $phone-width.
+$wide-width: $phone-width + 1;
 
 @mixin tokens {
   --app-background: #1f1f22;
